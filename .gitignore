@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.env*
+.venv/
+*.sqlite*
+*.db*
+*.log
+*.eprj*
+*.epcb*
+*.esch*
+*.ecfg
+*.epan*
+*.zip
+.local/
+runs/
+private/

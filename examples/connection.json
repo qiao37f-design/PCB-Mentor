@@ -1,0 +1,44 @@
+{
+  "title": "三种阻值的并联测试网络",
+  "parts": [
+    {
+      "ref": "R1",
+      "name": "0603WAF1001T5E",
+      "supplier": "C21190",
+      "footprint": "R0603",
+      "x": 370,
+      "y": 430,
+      "rotation": 90
+    },
+    {
+      "ref": "R2",
+      "name": "0603WAF2001T5E",
+      "supplier": "C22975",
+      "footprint": "R0603",
+      "x": 520,
+      "y": 430,
+      "rotation": 90
+    },
+    {
+      "ref": "R3",
+      "name": "0603WAF1002T5E",
+      "supplier": "C25804",
+      "footprint": "R0603",
+      "x": 670,
+      "y": 430,
+      "rotation": 90
+    }
+  ],
+  "nets": {
+    "BUS_A": [
+      "R1.1",
+      "R2.1",
+      "R3.1"
+    ],
+    "BUS_B": [
+      "R1.2",
+      "R2.2",
+      "R3.2"
+    ]
+  }
+}

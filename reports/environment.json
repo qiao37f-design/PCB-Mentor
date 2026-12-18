@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-18T09:48:37+08:00",
+  "system": "Windows-11-10.0.26200-SP0",
+  "python": "3.14.3",
+  "sqlite": "3.50.4",
+  "git": "git version 2.53.0.windows.1",
+  "node": "v24.22.3",
+  "npm": null,
+  "on_path": false,
+  "editor": "4.1.78.34f5b8d9",
+  "bridge": {
+    "connected": true,
+    "versionMatch": true,
+    "bridgeVersion": "4.1.78.34f5b8d9",
+    "resultChannel": true
+  },
+  "commands": {
+    "session list": true,
+    "open": true,
+    "invoke": true,
+    "doc api": true
+  },
+  "create": "创建工程",
+  "active": 1,
+  "status": "已验证桥接版本，空闲通道需在新窗口中复查"
+}

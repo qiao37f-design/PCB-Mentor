@@ -152,9 +152,18 @@ class Client:
                     check(probe["offline"] and probe["empty"],"新会话不是全离线空白窗口")
                 return
             except Refusal as exc:
-                if ordinal or "REQUEST_TIMEOUT" not in str(exc) or not self.events or self.events[-1]["action"]!="close":
+                if ordinal:
                     raise
-                self.record(action="cold-read-timeout",closed=True)
+                if "BRIDGE_NOT_READY" in str(exc) and not self.events:
+                    # 只读冷启动没有返回窗口标识时，绝不猜测或关闭已有窗口。
+                    state=self.call("doctor")
+                    check(state.get("connected") and state.get("versionMatch") and not self.active(),
+                          "启动失败后存在未知会话或版本不匹配")
+                    self.record(action="cold-bridge-not-ready",active=0)
+                elif "REQUEST_TIMEOUT" in str(exc) and self.events and self.events[-1]["action"]=="close":
+                    self.record(action="cold-read-timeout",closed=True)
+                else:
+                    raise
 
     @contextlib.contextmanager
     def session(self, index=None, *, write=False):

@@ -2,7 +2,7 @@
 import hashlib
 from pathlib import Path
 import time
-from .client import check, clone, load, manifest, save
+from .client import check, clone, load, manifest, save, Refusal
 from src.schematic.nets import parallel, normal, verify, verify_schematic
 
 HOME = Path(__file__).resolve().parents[2]
@@ -17,7 +17,14 @@ def resolve_parts(cli, spec):
             if key not in catalog:
                 # 本机检索是模糊查询。换关键词补查，任何情况下都不得自动替换物料。
                 for q in (item["supplier"], item["name"]):
-                    rows = win.step("lookup",query=q)["items"]
+                    try:
+                        rows = win.step("lookup",query=q)["items"]
+                    except Refusal as err:
+                        # 本机系统库偶发空值异常，仅允许下一次换词只读查询，绝不重发工程写入。
+                        if q!=item["supplier"] or "reading 'type'" not in str(err):
+                            raise
+                        cli.record(action="catalog-null",query=q)
+                        continue
                     catalog[key] = [p for p in rows if (p.get("supplier"),p.get("name"),p.get("footprint"))==key]
                     cli.record(action="match",query=q,candidates=len(rows),matched=len(catalog[key]))
                     if catalog[key]:

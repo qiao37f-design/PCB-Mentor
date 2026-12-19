@@ -1,0 +1,54 @@
+{
+  "case": "03",
+  "protocol": "冻结单变量试验意图。每项另建临时副本，正常对照使用相同对象。",
+  "faults": [
+    {
+      "id": "F1",
+      "rule": "OUTSIDE",
+      "refs": [
+        "R1"
+      ],
+      "target": "左板边"
+    },
+    {
+      "id": "F2",
+      "rule": "OVERLAP",
+      "refs": [
+        "R1",
+        "R2"
+      ],
+      "target": "同侧外形交叠"
+    },
+    {
+      "id": "F3",
+      "rule": "OPEN",
+      "net": "BUS_B",
+      "target": "R3.2 末端"
+    },
+    {
+      "id": "F4",
+      "rule": "SHORT",
+      "nets": [
+        "BUS_A",
+        "BUS_B"
+      ],
+      "target": "R1 和 R2 之间"
+    },
+    {
+      "id": "F5",
+      "rule": "WIDTH",
+      "net": "BUS_A",
+      "target": "R1 至 R2"
+    },
+    {
+      "id": "F6",
+      "rule": "LOCKED",
+      "refs": [
+        "J1"
+      ],
+      "target": "写前拒绝"
+    }
+  ],
+  "repair": "F3 恢复 R3.2，复查网络和 DRC。另造不达焊盘的短线候选，丢弃并复查缺陷基线。",
+  "normal": "前五项在同一正常底板分别检查；第六项通过授权移动非锁定 R1 的预检。"
+}

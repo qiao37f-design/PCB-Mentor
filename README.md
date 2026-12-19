@@ -31,3 +31,18 @@ py -3 -X utf8 mentor.py --out runs/connected layout runs/connection
 第一条测试创建三只电阻，预期 3 件、6 焊盘、BUS_A 和 BUS_B 各 3 端点，四组网络检查均匹配，故意不连接时准确检出六个断开焊盘。第二条复制这块板、移动电阻并锁定 R3、生成板框和走线，预期两网接通，原生检查无明细。输出目录有完整原始数据，不要上传。重复运行换新目录。
 
 使用 `py -3 -X utf8 mentor.py --out runs/read read "已授权且已经关闭的工程索引.eprj3"` 可只读核验单板单页副本，不打开原件。当前接口按索引文件名与工程友好名相等校验。
+
+## 离线查看正常与异常样本
+
+不需要安装 EDA 即可复算以下记录。这两个 JSON 是实机重开后的数据，已去掉工程和封装库身份。程序从数据计算结果。
+
+```powershell
+py -3 -X utf8 mentor.py --out runs/good review examples/connected.json
+py -3 -X utf8 mentor.py --out runs/open review examples/open.json
+```
+
+正常样板应有 2/2 必连网、0 条原生违规、4 段线合计 18.288 mm 和 1 个过孔，退出码 0。缺少板框的未布线样板应为 0/2、六条原生断开，退出码 3。输出目录中包含中文 review.md 与机器可读的 review.json。输入或操作异常用退出码 2。支持的几何范围见[已连接报告](reports/review-connected/review.md)和[断路报告](reports/review-open/review.md)。
+
+![编辑器导出的两层样板](reports/layout-1219/board.png)
+
+上图使用本机嘉立创 EDA 直接导出，仅作读数复核。此样板未做上电和生产验证。

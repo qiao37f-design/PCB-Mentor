@@ -1,0 +1,29 @@
+{
+  "before": {
+    "panel/Panel1.epan2": "11cb49cf8709a61ee6882745da4fd0467154990ba30d881ca7c29feaa6cb9d9c",
+    "pcb/PCB1.epcb2": "56184d95e085499301adc3f5e45d49506dd79d030ea2091f780a32056103946c",
+    "PM-61f481ff5394.eprj3": "dbda87f3c2ae0e7e8590c2c76ac99706317e18f07b9897ffc9e2e653527762d6",
+    "sch/Schematic1/P1.esch2": "699056cd81bd77d3a590efcd9f159f3b8e1a36d1c16634da75d4c1ab2746bc8b",
+    "sch/Schematic1/Schematic1.ecfg": "3a0974393bc4a00581ed51dafda126849cd93b30291c1f4dd067f64ec69edd70",
+    "sch/Schematic2/P1.esch2": "829a802a8a5c1e2eab11f04a73d1ffb0f0940f2b56cea3b0d93063a6e65c5069",
+    "sch/Schematic2/Schematic2.ecfg": "a2d864c07f51a087c4b58a4d64486a73b264151369bd3fc0083c11a5e919d58d"
+  },
+  "after": {
+    "panel/Panel1.epan2": "11cb49cf8709a61ee6882745da4fd0467154990ba30d881ca7c29feaa6cb9d9c",
+    "pcb/PCB1.epcb2": "56184d95e085499301adc3f5e45d49506dd79d030ea2091f780a32056103946c",
+    "PM-61f481ff5394.eprj3": "dbda87f3c2ae0e7e8590c2c76ac99706317e18f07b9897ffc9e2e653527762d6",
+    "sch/Schematic1/P1.esch2": "699056cd81bd77d3a590efcd9f159f3b8e1a36d1c16634da75d4c1ab2746bc8b",
+    "sch/Schematic1/Schematic1.ecfg": "3a0974393bc4a00581ed51dafda126849cd93b30291c1f4dd067f64ec69edd70",
+    "sch/Schematic2/P1.esch2": "829a802a8a5c1e2eab11f04a73d1ffb0f0940f2b56cea3b0d93063a6e65c5069",
+    "sch/Schematic2/Schematic2.ecfg": "a2d864c07f51a087c4b58a4d64486a73b264151369bd3fc0083c11a5e919d58d"
+  },
+  "backup": {
+    "panel/Panel1.epan2": "11cb49cf8709a61ee6882745da4fd0467154990ba30d881ca7c29feaa6cb9d9c",
+    "pcb/PCB1.epcb2": "56184d95e085499301adc3f5e45d49506dd79d030ea2091f780a32056103946c",
+    "PM-61f481ff5394.eprj3": "dbda87f3c2ae0e7e8590c2c76ac99706317e18f07b9897ffc9e2e653527762d6",
+    "sch/Schematic1/P1.esch2": "699056cd81bd77d3a590efcd9f159f3b8e1a36d1c16634da75d4c1ab2746bc8b",
+    "sch/Schematic1/Schematic1.ecfg": "3a0974393bc4a00581ed51dafda126849cd93b30291c1f4dd067f64ec69edd70",
+    "sch/Schematic2/P1.esch2": "829a802a8a5c1e2eab11f04a73d1ffb0f0940f2b56cea3b0d93063a6e65c5069",
+    "sch/Schematic2/Schematic2.ecfg": "a2d864c07f51a087c4b58a4d64486a73b264151369bd3fc0083c11a5e919d58d"
+  }
+}

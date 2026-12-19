@@ -1,0 +1,64 @@
+{
+  "title": "Case 03 · 带锁定测试端子的两层缺陷对照板",
+  "parts": [
+    {
+      "ref": "R1",
+      "supplier": "C21190",
+      "name": "0603WAF1001T5E",
+      "footprint": "R0603",
+      "x": 370,
+      "y": 430,
+      "rotation": 90
+    },
+    {
+      "ref": "R2",
+      "supplier": "C22975",
+      "name": "0603WAF2001T5E",
+      "footprint": "R0603",
+      "x": 520,
+      "y": 430,
+      "rotation": 90
+    },
+    {
+      "ref": "R3",
+      "supplier": "C25804",
+      "name": "0603WAF1002T5E",
+      "footprint": "R0603",
+      "x": 670,
+      "y": 430,
+      "rotation": 90
+    },
+    {
+      "ref": "J1",
+      "name": "B-2100S02P-A110",
+      "supplier": "C124375",
+      "footprint": "HDR-TH_2P-P2.54-V-M-1",
+      "x": 860,
+      "y": 430
+    }
+  ],
+  "nets": {
+    "BUS_A": [
+      "J1.1",
+      "R1.1",
+      "R2.1",
+      "R3.1"
+    ],
+    "BUS_B": [
+      "J1.2",
+      "R1.2",
+      "R2.2",
+      "R3.2"
+    ]
+  },
+  "protected": [
+    "J1"
+  ],
+  "frame": [
+    0,
+    -900,
+    600,
+    0
+  ],
+  "purpose": "无源、未接电的软件故障注入样本。框和坐标按项目试验空间定义。"
+}

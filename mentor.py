@@ -17,7 +17,12 @@ def main():
                         help="全离线客户端默认工程目录，只用于创建随机命名的空白底稿")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("doctor", help="只读检测版本和命令")
+    review = sub.add_parser("review", help="用重开记录或脱敏样本生成中文离线审查报告")
+    review.add_argument("source",type=Path)
     sub.add_parser("connection", help="新建离线并联网络，验证保存、重开与六个未连焊盘")
+    sub.add_parser("fault-seed", help="创建 Case 03 含测试端子的独立工程")
+    control=sub.add_parser("fault-base", help="布通 Case 03 正常对照并锁住 J1")
+    control.add_argument("source",type=Path)
     inspect = sub.add_parser("read", help="读取已关闭的授权 .eprj3 副本，输出原始检查结果")
     inspect.add_argument("index",type=Path)
     layout = sub.add_parser("layout", help="把 connection 样板的副本布通，换窗口验证并导出")
@@ -29,6 +34,11 @@ def main():
         result = audit(args.exe)
         if args.out:
             save(fresh_dir(args.out)/"environment.json", result)
+    elif args.command == "review":
+        from src.inspection.bundle import review as review_board
+        root=fresh_dir(args.out)
+        print("本次输出",root,flush=True)
+        result=review_board(args.source,root)
     else:
         root = fresh_dir(args.out)
         print("本次输出", root, flush=True)
@@ -36,6 +46,12 @@ def main():
         cli.prepare()
         if args.command == "connection":
             result = connection(cli,args.projects)
+        if args.command == "fault-seed":
+            from src.pcb.defects import prototype
+            result = prototype(cli,args.projects)
+        if args.command == "fault-base":
+            from src.pcb.defects import reference
+            result = reference(cli,args.source)
         if args.command == "read":
             result = inspect_copy(cli,args.index)
         if args.command == "layout":
@@ -48,6 +64,8 @@ def main():
                     result[q] = win.step("lookup", query=q)["items"]
             save(root/"catalog.json", result)
     print(json.dumps(result, ensure_ascii=False, indent=2))
+    if args.command=="review" and not result["ok"]:
+        sys.exit(3)
 
 
 if __name__ == "__main__":

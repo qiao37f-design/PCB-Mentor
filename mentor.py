@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 from src.eda.client import DEFAULT, Client, fresh_dir, save, Refusal
 from src.eda.environment import audit
+from src.eda.flow import connection, inspect_copy
 
 
 def main():
@@ -16,6 +17,11 @@ def main():
                         help="全离线客户端默认工程目录，只用于创建随机命名的空白底稿")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("doctor", help="只读检测版本和命令")
+    sub.add_parser("connection", help="新建离线并联网络，验证保存、重开与六个未连焊盘")
+    inspect = sub.add_parser("read", help="读取已关闭的授权 .eprj3 副本，输出原始检查结果")
+    inspect.add_argument("index",type=Path)
+    layout = sub.add_parser("layout", help="把 connection 样板的副本布通，换窗口验证并导出")
+    layout.add_argument("source", type=Path, help="connection 输出目录")
     find = sub.add_parser("library", help="在独立隐藏会话查询系统器件库")
     find.add_argument("parts", nargs="+")
     args = parser.parse_args()
@@ -27,6 +33,14 @@ def main():
         root = fresh_dir(args.out)
         print("本次输出", root, flush=True)
         cli = Client(root, args.exe)
+        cli.prepare()
+        if args.command == "connection":
+            result = connection(cli,args.projects)
+        if args.command == "read":
+            result = inspect_copy(cli,args.index)
+        if args.command == "layout":
+            from src.pcb.actions import run_layout
+            result = run_layout(cli,args.source)
         if args.command == "library":
             result = {}
             with cli.session() as win:

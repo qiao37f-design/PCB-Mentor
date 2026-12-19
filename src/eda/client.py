@@ -138,7 +138,23 @@ class Client:
             check(state.get("versionMatch") is True, "版本不匹配")
             for row in self.active().values():
                 if row.get("path"):
-                    check(Path(row["path"]).resolve() != Path(src).resolve(), "原工程仍在编辑器中打开")
+                    path=Path(row["path"]).resolve()
+                    check(path not in {Path(src).resolve(),Path(src).resolve().parent}, "原工程仍在编辑器中打开")
+
+    def prepare(self):
+        """首次连接易受冷启动干扰，先在只读空窗口检查。一旦发出写请求，不会进入这里。"""
+        if self.call("doctor")["connected"]:
+            return
+        for ordinal in range(2):
+            try:
+                with self.session() as win:
+                    probe=win.step("env",budget=20000)
+                    check(probe["offline"] and probe["empty"],"新会话不是全离线空白窗口")
+                return
+            except Refusal as exc:
+                if ordinal or "REQUEST_TIMEOUT" not in str(exc) or not self.events or self.events[-1]["action"]!="close":
+                    raise
+                self.record(action="cold-read-timeout",closed=True)
 
     @contextlib.contextmanager
     def session(self, index=None, *, write=False):
@@ -150,7 +166,8 @@ class Client:
             index = plain(index)
             check(index.is_relative_to(self.output.resolve()) and index.suffix.lower() == ".eprj3",
                   "只允许本轮隔离副本")
-            check(not any(matches(v, index) for v in old.values()), "副本正在使用")
+            check(not any(v.get("path") and Path(v["path"]).resolve() in {index,index.parent}
+                          for v in old.values()), "副本正在使用")
             args.extend(["--path", index.as_posix()])
         new = self.call(*args)
         sid = new["sessionId"]
@@ -220,7 +237,7 @@ class Window:
         row = self.cli.active().get(self.sid)
         check(matches(row, self.index) and row.get("origin") == "cli", "非本轮自建窗口，保留现场")
 
-    def step(self, action, **kwargs):
+    def step(self, action, budget=115000, **kwargs):
         writing = action not in READS
         if writing:
             check(self.write and not self.uncertain, "禁止写入或重放状态未明的操作")
@@ -232,21 +249,23 @@ class Window:
         if self.index:
             args["expected"] = self.index.stem
         start = time.monotonic()
+        received = False
         try:
             result = self.cli.call("invoke", "--session", self.sid, "--code-file",
                                    (HERE / "bridge.js").as_posix(), "--args",
                                    json.dumps(args, separators=(",", ":"), allow_nan=False),
-                                   "--timeout", "115000")
+                                   "--timeout", str(budget))
             check(isinstance(result, dict) and "error" not in result, f"{action} 回执不明确")
             if action != "tree":
                 check(result.get("ready") is not False, "工程未就绪，不能将此结果用于决策")
             if writing:
                 check(result.get("saved") is True, f"{action} 未确认保存")
                 self.uncertain = False
+            received = True
             return result
         finally:
             self.cli.record(action=action, window=self.serial, elapsed=round(time.monotonic()-start, 3),
-                            unconfirmed=self.uncertain)
+                            received=received,unconfirmed=self.uncertain)
 
     def attach(self):
         for _ in range(15):

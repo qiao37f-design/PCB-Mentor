@@ -3,7 +3,8 @@ const {action, context, data, expected} = __CLI__.args;
 const env = eda.sys_Environment, project = eda.dmt_Project, ui = eda.dmt_EditorControl;
 const requireState = (ok, why) => { if (!ok) throw Error(why); };
 requireState(env.isOfflineMode() && !env.isOnlineMode() && !env.isHalfOfflineMode(), '只在全离线模式中运行');
-const current = await project.getCurrentProjectInfo();
+// 空白窗口启动时可能没有文档类型。系统库查询与工程树无关，不要求激活图纸。
+const current = action==='lookup' ? null : await project.getCurrentProjectInfo();
 const version = env.getEditorCurrentVersion();
 if (action === 'env') return {version, offline:true, empty:!current};
 if (action === 'new') {
@@ -188,5 +189,85 @@ if(action==='saveBoard'){
     const refs=(await PC.getAll()).map(v=>v.getState_Designator()).sort();
     requireState(refs.length&&refs.join()===data.refs.slice().sort().join(),'保存前物料不符');
     return {saved:await eda.pcb_Document.save(),refs};
+}
+if (action==='edit') {
+    // 编辑指令只接受数据白名单。再次核对实际位号、图元、网络和锁定状态后才允许写入。
+    const {ops,policy}=data;
+    requireState(Array.isArray(ops)&&ops.length>0&&ops.length<=350,'无操作或超出本次修改上限');
+    const known = new Set(await eda.pcb_Net.getAllNetsName());
+    const parts = new Map((await PC.getAll()).map(c=>[c.getState_Designator(),c]));
+    requireState(parts.size>0 && [...parts.keys()].sort().join()===policy.inventory.slice().sort().join(),'物料清单与授权不一致');
+    const idsAllowed = new Set(policy.tracks||[]);
+    const results=[];
+    const rect = box=>{
+        const [x,y,u,v]=box;
+        requireState(box.length===4 && x<u && y<v && box.every(Number.isFinite),'无效矩形');
+        return eda.pcb_MathPolygon.createPolygon([x,y,'L',u,y,u,v,x,v,x,y]);
+    };
+    const allowedNet=net=>known.has(net)&&policy.nets.includes(net);
+    const isPoint=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite);
+    for(const o of ops){
+        let obj;
+        requireState(policy.kinds.includes(o.kind),'未授权图元操作 '+o.kind);
+        if(o.kind==='move'){
+            const item=parts.get(o.ref);
+            requireState(item && policy.refs.includes(o.ref) && !item.getState_PrimitiveLock(),'禁止移动 '+o.ref);
+            requireState(idOf(item)===o.id && isPoint(o.to),'目标器件标识异常');
+            const args={x:o.to[0],y:o.to[1]};
+            if(o.rot!==undefined){
+                requireState([0,90,180,270].includes(o.rot),'不支持该角度');
+                args.rotation=o.rot;
+            }
+            if(o.lock===true){
+                requireState(policy.init,'只在建立基准时设置锁');
+                args.primitiveLock=true;
+            }
+            obj=await PC.modify(o.id,args);
+            parts.set(o.ref,obj);
+        }else if(o.kind==='frame'){
+            const PLy=eda.pcb_PrimitivePolyline,L=EPCB_LayerId.BOARD_OUTLINE;
+            requireState(policy.init && !(await PLy.getAll(undefined,L)).length && o.width>0,'板框非空');
+            obj=await PLy.create('',L,rect(o.box),o.width,false);
+        }else if(o.kind==='layers'){
+            requireState(policy.init && [4,6,8].includes(o.count) && await layers.getTheNumberOfCopperLayers()===2,'不允许调整板层');
+            await layers.setTheNumberOfCopperLayers(o.count);
+            requireState(await layers.getTheNumberOfCopperLayers()===o.count,'层数设置未生效');
+            results.push({kind:o.kind,count:o.count});
+            continue;
+        }else{
+            requireState(allowedNet(o.net),'网络不在授权内 '+o.net);
+            if(o.kind==='line'){
+                requireState(isPoint(o.start)&&isPoint(o.end)&&o.start.join()!==o.end.join()&&o.width>0,'走线非法');
+                obj=await PL.create(o.net,o.layer,...o.start,...o.end,o.width,false);
+            }else if(o.kind==='via'){
+                requireState(isPoint(o.at)&&o.diameter>o.hole&&o.hole>0,'过孔参数非法');
+                obj=await PV.create(o.net,...o.at,o.hole,o.diameter);
+            }else if(o.kind==='fill'){
+                requireState(policy.init,'不允许更换参考面');
+                obj=await eda.pcb_PrimitiveFill.create(o.layer,rect(o.box),o.net,0,o.width,false);
+            }else if(o.kind==='pour'){
+                requireState(policy.init,'不允许覆盖铜面');
+                obj=await eda.pcb_PrimitivePour.create(o.net,o.layer,rect(o.box),'solid',false,'PM_REF',5,o.width,false);
+            }else if(o.kind==='trim' || o.kind==='remove'){
+                const original=await PL.get(o.id);
+                requireState(original && idsAllowed.has(o.id) && original.getState_Net()===o.net &&
+                    !original.getState_PrimitiveLock(),'不可修改此走线');
+                if(o.kind==='remove'){
+                    requireState(await PL.delete(o.id),'未确认移除');
+                    results.push({kind:o.kind,id:o.id});
+                    continue;
+                }
+                const args={};
+                if(o.end){requireState(isPoint(o.end),'端点错误');[args.endX,args.endY]=o.end;}
+                if(o.start){requireState(isPoint(o.start),'起点错误');[args.startX,args.startY]=o.start;}
+                if(o.width!==undefined){requireState(o.width>0,'非法线宽');args.lineWidth=o.width;}
+                requireState(Object.keys(args).length>0,'无有效变更');
+                obj=await PL.modify(o.id,args);
+            }else throw Error('未知修改类型');
+        }
+        requireState(obj&&idOf(obj),'未确认操作 '+o.kind);
+        results.push({kind:o.kind,id:idOf(obj)});
+    }
+    return {results,saved:await eda.pcb_Document.save()};
 }
 throw Error('不支持的命令');

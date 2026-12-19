@@ -17,3 +17,17 @@ py -3 -X utf8 mentor.py library 0603WAF1001T5E ADS1115IDGSR
 ```
 
 也可执行 `.\scripts\check.ps1`。安装位置不同请在子命令前指定 `--exe '安装目录\lceda-pro.exe'`。doctor 未连接时只验证静态命令。library 使用新建的全离线空白窗口，查询系统库并关闭，匹配时需复核完整厂家型号和供应商编号。
+
+## 新建与重新打开
+
+在专业版全离线模式下，将环境变量 `PCB_MENTOR_PROJECTS` 设为当前客户端真实的默认工程目录。也可以在子命令前传 `--projects`。创建接口无法指定任意路径，因此先在默认目录创建一个 PM- 随机名的离线空白底稿，关闭后只在新输出目录的 design 子目录继续。默认目录中的空白工程不会删除。既有目录一律拒绝覆盖。
+
+```powershell
+$env:PCB_MENTOR_PROJECTS = Read-Host "嘉立创EDA专业版默认工程目录"
+py -3 -X utf8 mentor.py --out runs/connection connection
+py -3 -X utf8 mentor.py --out runs/connected layout runs/connection
+```
+
+第一条测试创建三只电阻，预期 3 件、6 焊盘、BUS_A 和 BUS_B 各 3 端点，四组网络检查均匹配，故意不连接时准确检出六个断开焊盘。第二条复制这块板、移动电阻并锁定 R3、生成板框和走线，预期两网接通，原生检查无明细。输出目录有完整原始数据，不要上传。重复运行换新目录。
+
+使用 `py -3 -X utf8 mentor.py --out runs/read read "已授权且已经关闭的工程索引.eprj3"` 可只读核验单板单页副本，不打开原件。当前接口按索引文件名与工程友好名相等校验。

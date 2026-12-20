@@ -103,10 +103,16 @@ def issues(board,spec,sch,bodies):
                    str(err.get("kind") or err["group"])+" "+str(err.get("ref",""))+" "+str(target),
                    "编辑器 "+str(err.get("rule",""))+" / "+err["group"],"当前规则检查不通过",
                    "依据原生明细定位并修正冲突对象","在同一规则配置下重跑详细和布尔检查"))
+        rows[-1]["identity"]=dict(group=err["group"],kind=err.get("kind"),rule=err.get("rule"),
+                                  objects=sorted(target),net=err["name"])
     return rows,net_checks,copper
 
 
 def audit_board(index,spec,sch,board,bodies=None):
+    from src.geometry.drill import file_view
+    holes=[]
+    if index:
+        board,holes=file_view(index,board)
     if bodies is None:
         bodies=outlines(index,board)
     items,checks,copper=issues(board,spec,sch,bodies)
@@ -115,7 +121,7 @@ def audit_board(index,spec,sch,board,bodies=None):
     drc=board["drc"]
     valid=drc["pass"] is True and not drc["groups"] and not drc["issues"]
     allowed=valid and all(c["ok"] for c in checks.values()) and copper["ok"] and not items
-    return dict(editor=board["editor"],unit="mil",checks=checks,physical=copper,bodies=bodies,
+    return dict(editor=board["editor"],unit="mil",checks=checks,physical=copper,bodies=bodies,holes=holes,
                 drc_ok=valid,drc_details=len(drc["issues"]),drc_groups=len(drc["groups"]),
                 length_mm=round(length*MIL,6),vias=len(board["vias"]),findings=items,ok=allowed)
 
@@ -140,7 +146,11 @@ def report(result,target):
                       f"- 依据为{v['source']}。{v['impact']}。",f"- {v['fix']}。{v['verify']}。",""])
     if not result["findings"]:
         lines.extend(["本次已实现且有充分输入的检查没有发现问题。",""])
+    for drill in result.get("holes",[]):
+        if not drill["consistent"]:
+            lines.extend([f"孔径复核 · {drill['pin']} 接口原值 {drill['api_raw']}，"
+                          f"封装孔径 {drill['library_mil']} mil。计算采用已关闭文件中的封装数据，制板前另核钻孔表。",""])
     lines.extend(["范围限于给定连接表、可识别铜几何、矩形板框与器件外形、当前规则及原生检查。"
                   "此结论未评估全部电气参数、热设计、信号完整性或量产可行性。",""])
     with target.open("x",encoding="utf-8") as f:
-        f.write("\n".join(lines))
+        f.write("\n".join(row.rstrip() for row in lines))

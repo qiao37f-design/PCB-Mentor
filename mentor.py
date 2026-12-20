@@ -17,12 +17,33 @@ def main():
                         help="全离线客户端默认工程目录，只用于创建随机命名的空白底稿")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("doctor", help="只读检测版本和命令")
+    sub.add_parser("benchmark",help="离线复算 Case 03 已封存的重开读数")
     review = sub.add_parser("review", help="用重开记录或脱敏样本生成中文离线审查报告")
     review.add_argument("source",type=Path)
     sub.add_parser("connection", help="新建离线并联网络，验证保存、重开与六个未连焊盘")
     sub.add_parser("fault-seed", help="创建 Case 03 含测试端子的独立工程")
+    led=sub.add_parser("indicator-seed",help="从明确的低压指示灯描述生成原理图并导入两层 PCB")
+    led.add_argument("--request",help="采用样板机械定位，依照示例提供完整的中文电气要求")
+    led.add_argument("--blank-from",type=Path,help="仅复制确认建成且关闭、从未绘制的同一空白底稿")
+    build=sub.add_parser("indicator",help="一键生成低压指示板并重开复查")
+    build.add_argument("--request",help="按案例明确提供受支持的电气要求")
+    board=sub.add_parser("indicator-layout",help="在未布线的指示板副本上选布局、布线并复查")
+    board.add_argument("source",type=Path)
     control=sub.add_parser("fault-base", help="布通 Case 03 正常对照并锁住 J1")
     control.add_argument("source",type=Path)
+    compact=sub.add_parser("compact",help="只在正常 Case 03 副本中平移 R3 并缩短末端两线")
+    compact.add_argument("source",type=Path)
+    barrier=sub.add_parser("barrier",help="在 F3 副本加入异网障碍，验证限定直连的写前拒绝和备份")
+    barrier.add_argument("source",type=Path)
+    recover=sub.add_parser("recover-negative",help="从 F3 半程补线已关闭的中断点只读复查，不重发写入")
+    recover.add_argument("source",type=Path)
+    recover.add_argument("trial",type=Path)
+    faults=sub.add_parser("faults", help="在已验证正常底板的独立副本上逐一注入缺陷并重开检测")
+    faults.add_argument("source",type=Path)
+    faults.add_argument("--only",nargs="+",choices=["F1","F2","F3","F4","F5"])
+    repair=sub.add_parser("repair",help="复验 Case 03 断线修复或受控失败回退")
+    repair.add_argument("source",type=Path)
+    repair.add_argument("--negative-control",action="store_true",help="仅针对测试板，故意保留间隙并验证回退")
     inspect = sub.add_parser("read", help="读取已关闭的授权 .eprj3 副本，输出原始检查结果")
     inspect.add_argument("index",type=Path)
     layout = sub.add_parser("layout", help="把 connection 样板的副本布通，换窗口验证并导出")
@@ -30,10 +51,23 @@ def main():
     find = sub.add_parser("library", help="在独立隐藏会话查询系统器件库")
     find.add_argument("parts", nargs="+")
     args = parser.parse_args()
+    if args.command in ("indicator-seed","indicator"):
+        from src.schematic.indicator import design,generate
+        from src.eda.flow import HOME
+        from src.eda.client import load
+        data=load(HOME/"examples/indicator.json")
+        if args.request is not None:
+            data["request"]=args.request
+        design(data)
     if args.command == "doctor":
         result = audit(args.exe)
         if args.out:
             save(fresh_dir(args.out)/"environment.json", result)
+    elif args.command=="benchmark":
+        from src.inspection.benchmark import replay
+        root=fresh_dir(args.out)
+        print("本次输出",root,flush=True)
+        result=replay(root)
     elif args.command == "review":
         from src.inspection.bundle import review as review_board
         root=fresh_dir(args.out)
@@ -46,12 +80,35 @@ def main():
         cli.prepare()
         if args.command == "connection":
             result = connection(cli,args.projects)
+        if args.command == "indicator-seed":
+            result=generate(cli,args.projects,data,blank_from=args.blank_from)
+        if args.command == "indicator":
+            from src.pcb.indicator import full
+            result=full(cli,args.projects,data)
+        if args.command == "indicator-layout":
+            from src.pcb.indicator import layout as board_layout
+            result=board_layout(cli,args.source)
         if args.command == "fault-seed":
             from src.pcb.defects import prototype
             result = prototype(cli,args.projects)
         if args.command == "fault-base":
             from src.pcb.defects import reference
             result = reference(cli,args.source)
+        if args.command == "compact":
+            from src.optimization.compact import compact as optimize
+            result=optimize(cli,args.source)
+        if args.command == "barrier":
+            from src.optimization.barrier import exercise
+            result=exercise(cli,args.source)
+        if args.command == "recover-negative":
+            from src.optimization.recover import reconcile
+            result=reconcile(cli,args.source,args.trial)
+        if args.command == "faults":
+            from src.pcb.defects import suite
+            result = suite(cli,args.source,args.only)
+        if args.command == "repair":
+            from src.optimization.repair import try_one
+            result=try_one(cli,args.source,short_trial=args.negative_control)
         if args.command == "read":
             result = inspect_copy(cli,args.index)
         if args.command == "layout":

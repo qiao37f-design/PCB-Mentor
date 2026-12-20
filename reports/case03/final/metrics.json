@@ -1,0 +1,232 @@
+{
+  "method": "实机快照离线复算，未调用 EDA",
+  "editor": "4.1.78",
+  "tests": {
+    "F1": {
+      "rule": "OUTSIDE",
+      "detected": true,
+      "hits": [
+        {
+          "code": "OUTSIDE",
+          "refs": [
+            "R1"
+          ],
+          "nets": [
+            "BUS_A",
+            "BUS_B"
+          ],
+          "position": [
+            -19.496,
+            -360.748,
+            43.495999999999995,
+            -329.252
+          ],
+          "unit": "mil",
+          "actual": "左边越界 19.4960 mil",
+          "source": "板框层与封装实体层投影",
+          "level": "错误",
+          "impact": "器件可能伸出板外",
+          "fix": "核对允许悬边范围，按授权内移并重布",
+          "verify": "重开并测四边余量，另查装配图"
+        }
+      ],
+      "only_expected_change": true,
+      "drc": 5,
+      "other_codes": [
+        "OPEN",
+        "OPEN",
+        "DRC",
+        "DRC",
+        "DRC",
+        "DRC",
+        "DRC"
+      ]
+    },
+    "F2": {
+      "rule": "OVERLAP",
+      "detected": true,
+      "hits": [
+        {
+          "code": "OVERLAP",
+          "refs": [
+            "R1",
+            "R2"
+          ],
+          "nets": [
+            "BUS_A",
+            "BUS_B"
+          ],
+          "position": [
+            268.504,
+            -360.748,
+            331.496,
+            -339.252
+          ],
+          "unit": "mil",
+          "actual": "层 1，重叠 1354.076 mil²",
+          "source": "同侧实体层矩形相交",
+          "level": "错误",
+          "impact": "贴装干涉",
+          "fix": "分离元件并复核布线",
+          "verify": "复查重叠面积和装配间距"
+        }
+      ],
+      "only_expected_change": true,
+      "drc": 0,
+      "other_codes": []
+    },
+    "F3": {
+      "rule": "OPEN",
+      "detected": true,
+      "hits": [
+        {
+          "code": "OPEN",
+          "refs": [
+            "J1",
+            "R1",
+            "R2",
+            "R3"
+          ],
+          "nets": [
+            "BUS_B"
+          ],
+          "position": {
+            "J1.2": [
+              350,
+              -135
+            ],
+            "R1.2": [
+              329.7,
+              -345
+            ],
+            "R2.2": [
+              329.7,
+              -550
+            ],
+            "R3.2": [
+              329.7,
+              -755
+            ]
+          },
+          "unit": "mil",
+          "actual": "2 组独立焊盘 [['J1.2', 'R1.2', 'R2.2'], ['R3.2']]，缺失 []",
+          "source": "预期连接表与同层铜接触、通孔连通分量",
+          "level": "错误",
+          "impact": "同名焊盘实际断开",
+          "fix": "沿同网铜线排查悬空端，按间距补线",
+          "verify": "重开后须为单一连通分量并通过原生检查"
+        }
+      ],
+      "only_expected_change": true,
+      "drc": 2,
+      "other_codes": [
+        "DRC",
+        "DRC"
+      ]
+    },
+    "F4": {
+      "rule": "SHORT",
+      "detected": true,
+      "hits": [
+        {
+          "code": "SHORT",
+          "refs": [
+            "J1",
+            "R1",
+            "R2",
+            "R3"
+          ],
+          "nets": [
+            "BUS_A",
+            "BUS_B"
+          ],
+          "position": [
+            329.7,
+            -447.5
+          ],
+          "unit": "mil",
+          "actual": "层 [1] 上异网接触，图元 ['9388dea826be5ed2', '4507e575a97e4860']，几何间隙指标 -10.0 mil",
+          "source": "铜图元的同层相交，点为相交包围盒中心",
+          "level": "错误",
+          "impact": "不同网络短接",
+          "fix": "移开冲突铜线并按原规则复核",
+          "verify": "重开后无异网接触，核对 DRC 的冲突对象"
+        }
+      ],
+      "only_expected_change": true,
+      "drc": 1,
+      "other_codes": [
+        "DRC"
+      ]
+    },
+    "F5": {
+      "rule": "WIDTH",
+      "detected": true,
+      "hits": [
+        {
+          "code": "WIDTH",
+          "refs": [
+            "J1",
+            "R1",
+            "R2",
+            "R3"
+          ],
+          "nets": [
+            "BUS_A"
+          ],
+          "position": [
+            [
+              270.3,
+              -345
+            ],
+            [
+              270.3,
+              -550
+            ]
+          ],
+          "unit": "mil",
+          "actual": "层 1，4 mil，允许范围 5 至 100 mil",
+          "source": "JLCPCB Capability(Two Layers Board) / copperThickness1oz / Track",
+          "level": "错误",
+          "impact": "违反当前板的线宽限制",
+          "fix": "按原规则修改该段，禁止降低硬性限制",
+          "verify": "重开后复测线宽及原生检查"
+        }
+      ],
+      "only_expected_change": true,
+      "drc": 1,
+      "other_codes": [
+        "DRC"
+      ]
+    }
+  },
+  "hits": 5,
+  "total": 5,
+  "missed": 0,
+  "negatives": {
+    "F1": true,
+    "F2": true,
+    "F3": true,
+    "F4": true,
+    "F5": true,
+    "F6": true
+  },
+  "false_positive": 0,
+  "locked_refused": true,
+  "repair": {
+    "accepted": true,
+    "new": 0,
+    "change_mm": 2.159,
+    "drc": [
+      2,
+      0
+    ],
+    "partial_drc": 2,
+    "partial_rejected": true,
+    "partial_new": 0
+  },
+  "barrier_refused": true,
+  "placement_ok": true,
+  "length_saved_mm": 4.064,
+  "ok": true
+}

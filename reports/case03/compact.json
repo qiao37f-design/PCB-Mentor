@@ -1,0 +1,504 @@
+{
+  "command": "py -3 -X utf8 mentor.py --out compact3 compact fbase2",
+  "editor": "4.1.78",
+  "timing": {
+    "start": "2026-12-20T16:58:01+08:00",
+    "end": "2026-12-20T16:59:02+08:00",
+    "interval_s": 61.0,
+    "bridge": [
+      "4.1.78.34f5b8d9"
+    ],
+    "closed": 2,
+    "edits": 1,
+    "calls": [
+      {
+        "action": "tree",
+        "seconds": 1.315,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.318,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.24,
+        "received": true
+      },
+      {
+        "action": "openSCH",
+        "seconds": 1.973,
+        "received": true
+      },
+      {
+        "action": "sch",
+        "seconds": 1.329,
+        "received": true
+      },
+      {
+        "action": "openPCB",
+        "seconds": 4.576,
+        "received": true
+      },
+      {
+        "action": "pcb",
+        "seconds": 2.871,
+        "received": true
+      },
+      {
+        "action": "edit",
+        "seconds": 2.28,
+        "received": true
+      },
+      {
+        "action": "saveBoard",
+        "seconds": 1.236,
+        "received": true
+      },
+      {
+        "action": "pcb",
+        "seconds": 2.716,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.398,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.346,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.238,
+        "received": true
+      },
+      {
+        "action": "openSCH",
+        "seconds": 1.839,
+        "received": true
+      },
+      {
+        "action": "sch",
+        "seconds": 1.284,
+        "received": true
+      },
+      {
+        "action": "openPCB",
+        "seconds": 4.714,
+        "received": true
+      },
+      {
+        "action": "pcb",
+        "seconds": 2.795,
+        "received": true
+      },
+      {
+        "action": "export",
+        "seconds": 1.921,
+        "received": true
+      },
+      {
+        "action": "view",
+        "seconds": 2.956,
+        "received": true
+      }
+    ]
+  },
+  "files": 5,
+  "stable": true,
+  "saved_sha256": [
+    "37bf005c1d8567e9e8944b5149959a185e80b0d048d5dc531528973e1b040aac",
+    "426ac00601e53881e520a1b75b8528ab316cee7abf7555ae2379468bcb25756a",
+    "d012a3b82bd8650b1102c855bdd7df461a723d9777a91a74c4907cc236a60a3d",
+    "e00fc7299561b676816123b7a9c6e996d469701ebdb186321b8208aa62fbb9a5",
+    "e1370f2d4a40539bb062cbe2049133e6562a57004b1b2b084ea1328117c34ad0"
+  ],
+  "checks": {
+    "schematic": {
+      "ok": true,
+      "matched": 2,
+      "total": 2,
+      "errors": {}
+    },
+    "sch_pads": {
+      "ok": true,
+      "matched": 2,
+      "total": 2,
+      "errors": {}
+    },
+    "board_pads": {
+      "ok": true,
+      "matched": 2,
+      "total": 2,
+      "errors": {}
+    },
+    "pad_membership": {
+      "ok": true,
+      "matched": 2,
+      "total": 2,
+      "errors": {}
+    }
+  },
+  "drc_details": 0,
+  "length_mm": 27.859154,
+  "vias": 0,
+  "copper": {
+    "nets": {
+      "BUS_A": {
+        "groups": [
+          [
+            "J1.1",
+            "R1.1",
+            "R2.1",
+            "R3.1"
+          ]
+        ],
+        "missing": [],
+        "shorted": false,
+        "connected": true
+      },
+      "BUS_B": {
+        "groups": [
+          [
+            "J1.2",
+            "R1.2",
+            "R2.2",
+            "R3.2"
+          ]
+        ],
+        "missing": [],
+        "shorted": false,
+        "connected": true
+      }
+    },
+    "shorts": [],
+    "unknown": [],
+    "matched": 2,
+    "total": 2,
+    "ok": true
+  },
+  "codes": [],
+  "accepted_by_review": true,
+  "reopen_delta": [],
+  "unchanged_files": 5,
+  "source_sha256": [
+    "027ba0827d76de6fa9b08113195432fd0e09328b211d05ce61981be4baec16ac",
+    "37bf005c1d8567e9e8944b5149959a185e80b0d048d5dc531528973e1b040aac",
+    "426ac00601e53881e520a1b75b8528ab316cee7abf7555ae2379468bcb25756a",
+    "aee5dabb7062c1848c0509fd943d020bfb3672f891a855b96a2515d45c90f9f9",
+    "e00fc7299561b676816123b7a9c6e996d469701ebdb186321b8208aa62fbb9a5"
+  ],
+  "proposal": {
+    "access": {
+      "inventory": [
+        "J1",
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "refs": [
+        "R3"
+      ],
+      "nets": [
+        "BUS_A",
+        "BUS_B"
+      ],
+      "kinds": [
+        "move",
+        "trim"
+      ],
+      "tracks": [
+        "38972876c660ce0d",
+        "bad898f38e8fab39"
+      ],
+      "init": false
+    },
+    "options": [
+      {
+        "dy_mil": 120,
+        "body_gap_mil": 53.504,
+        "reduction_mm": 6.096,
+        "ops": [
+          {
+            "kind": "trim",
+            "net": "BUS_A",
+            "id": "bad898f38e8fab39",
+            "end": [
+              270.3,
+              -635
+            ]
+          },
+          {
+            "kind": "trim",
+            "net": "BUS_B",
+            "id": "38972876c660ce0d",
+            "end": [
+              329.7,
+              -635
+            ]
+          },
+          {
+            "kind": "move",
+            "ref": "R3",
+            "id": "ca5e40b3ce4208ad",
+            "to": [
+              300,
+              -635
+            ],
+            "lock": false
+          }
+        ],
+        "silk_risks": [
+          {
+            "code": "SILK_PAD",
+            "ref": "R3",
+            "pin": "R2.1",
+            "layer": 3,
+            "region_mil": [
+              254.4,
+              -567.0,
+              274.1736,
+              -559.1283
+            ],
+            "vertices_in_pad_box": 15,
+            "source": "GTO 顶层文字正片轮廓与导出的 PCB 焊盘包围框重叠",
+            "impact": "位号可能覆盖焊接区或被裁剪",
+            "fix": "增大间隔或单独移动位号，再导出复核"
+          }
+        ]
+      },
+      {
+        "dy_mil": 80,
+        "body_gap_mil": 93.504,
+        "reduction_mm": 4.064,
+        "ops": [
+          {
+            "kind": "trim",
+            "net": "BUS_A",
+            "id": "bad898f38e8fab39",
+            "end": [
+              270.3,
+              -675
+            ]
+          },
+          {
+            "kind": "trim",
+            "net": "BUS_B",
+            "id": "38972876c660ce0d",
+            "end": [
+              329.7,
+              -675
+            ]
+          },
+          {
+            "kind": "move",
+            "ref": "R3",
+            "id": "ca5e40b3ce4208ad",
+            "to": [
+              300,
+              -675
+            ],
+            "lock": false
+          }
+        ],
+        "silk_risks": []
+      },
+      {
+        "dy_mil": 40,
+        "body_gap_mil": 133.504,
+        "reduction_mm": 2.032,
+        "ops": [
+          {
+            "kind": "trim",
+            "net": "BUS_A",
+            "id": "bad898f38e8fab39",
+            "end": [
+              270.3,
+              -715
+            ]
+          },
+          {
+            "kind": "trim",
+            "net": "BUS_B",
+            "id": "38972876c660ce0d",
+            "end": [
+              329.7,
+              -715
+            ]
+          },
+          {
+            "kind": "move",
+            "ref": "R3",
+            "id": "ca5e40b3ce4208ad",
+            "to": [
+              300,
+              -715
+            ],
+            "lock": false
+          }
+        ],
+        "silk_risks": []
+      }
+    ],
+    "attempt_limit": 1
+  },
+  "decision": {
+    "accepted": true,
+    "reasons": [],
+    "delta": {
+      "moves": [
+        {
+          "ref": "R3",
+          "before": [
+            300,
+            -755,
+            0,
+            1
+          ],
+          "after": [
+            300,
+            -675,
+            0,
+            1
+          ],
+          "locked": false
+        }
+      ],
+      "lines": [
+        {
+          "id": "38972876c660ce0d",
+          "before": {
+            "id": "38972876c660ce0d",
+            "net": "BUS_B",
+            "layer": 1,
+            "locked": false,
+            "start": [
+              329.7,
+              -550
+            ],
+            "end": [
+              329.7,
+              -755
+            ],
+            "width": 10
+          },
+          "after": {
+            "id": "38972876c660ce0d",
+            "net": "BUS_B",
+            "layer": 1,
+            "locked": false,
+            "start": [
+              329.7,
+              -550
+            ],
+            "end": [
+              329.7,
+              -675
+            ],
+            "width": 10
+          }
+        },
+        {
+          "id": "bad898f38e8fab39",
+          "before": {
+            "id": "bad898f38e8fab39",
+            "net": "BUS_A",
+            "layer": 1,
+            "locked": false,
+            "start": [
+              270.3,
+              -550
+            ],
+            "end": [
+              270.3,
+              -755
+            ],
+            "width": 10
+          },
+          "after": {
+            "id": "bad898f38e8fab39",
+            "net": "BUS_A",
+            "layer": 1,
+            "locked": false,
+            "start": [
+              270.3,
+              -550
+            ],
+            "end": [
+              270.3,
+              -675
+            ],
+            "width": 10
+          }
+        }
+      ],
+      "vias": [],
+      "fields": [
+        "components",
+        "lines"
+      ]
+    },
+    "reopen_changes": [],
+    "new_issues": [],
+    "length_change_mm": -4.064,
+    "drc_before": 0,
+    "drc_after": 0,
+    "silk": {
+      "scope": "顶层可见水平位号正片与顶面焊盘包围盒，不含其余线条或工厂裁剪",
+      "refs": [
+        "J1",
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "contours": 8,
+      "issues": [],
+      "ok": true
+    },
+    "selected": "design",
+    "execution_seconds": 70.51
+  },
+  "holes-verified": [
+    {
+      "pin": "J1.2",
+      "api_raw": [
+        "ROUND",
+        3.937,
+        3.937
+      ],
+      "library_mil": 39.37,
+      "position_mil": [
+        350,
+        -135
+      ],
+      "consistent": false,
+      "probe_mil": 39.37,
+      "drill_mm": 1.0,
+      "probe_rows": 2,
+      "file_match": true
+    },
+    {
+      "pin": "J1.1",
+      "api_raw": [
+        "ROUND",
+        3.937,
+        3.937
+      ],
+      "library_mil": 39.37,
+      "position_mil": [
+        250,
+        -135
+      ],
+      "consistent": false,
+      "probe_mil": 39.37,
+      "drill_mm": 1.0,
+      "probe_rows": 2,
+      "file_match": true
+    }
+  ],
+  "image_sha256": "c397cf11a7a4d91a4be880a527897942ee5174e4593aad8cdaa98d2d36dcb606"
+}

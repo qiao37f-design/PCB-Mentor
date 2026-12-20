@@ -23,3 +23,9 @@
 - 分别运行 `py -3 -X utf8 mentor.py --out reports/review-connected review examples/connected.json` 和对应 open 负例。已连样板返回 0，未布线样板按约定返回 3。两者的网表都匹配，铜图元结果从 0/2 变为 2/2。生成了[通过报告](reports/review-connected/review.md)与[拒绝报告](reports/review-open/review.md)。这是离线复算。
 - 14:33，故障实验的独立四器件原理图与 PCB 重开通过，初态无走线，8 个断开焊盘。首次器件查询异常，换用完整型号复查后通过，严格核对封装和料号。
 - 19:30，系统冷启动打开空白会话时返回 BRIDGE_NOT_READY，未返回会话 ID，未写工程。检查桥接版本与零活动会话后另开副本。新增预热保护的两条测试为模拟。运行 `py -3 -X utf8 -m unittest discover -s tests`，27 项离线测试全部通过。
+
+## 2026-12-19 至 20 日 · V0.4
+
+[实机记录、失败样例与命令](reports/case03/README.md)和[复算](reports/case03/final/metrics.json)。fault-seed、fault-base、faults、repair、compact、barrier 在 4.1.78 上取得各自的关闭、重开和摘要证据。第一次批测的 F1 和 F4 检出但单变量校验失败，修正比较方式后分别在全新副本复测。5/5 板级检出、1/1 权限拒绝，0/6 正常对照误报。原件每次 5/5 文件未改。完整补线后 2 条原生错误降至零，半程补线被拒。另一次中断的半程候选用 recover-negative 只读重开，原来的 2 条错误仍在，新增 0，回退差异为空。
+
+首版 compact 的平移 120 mil 方案表面合格，复看图像并逐字形核对 GTO 发现文字压到 R2.1。追加丝印预检，重跑 compact 后移动 80 mil，修改两段线，锁不变，DRC 0 → 0，缩短 4.064 mm。[证据](reports/case03/compact.json)。`py -3 -X utf8 -m unittest discover -s tests` 共 50 项离线测试通过。没有仿真或实物结论。

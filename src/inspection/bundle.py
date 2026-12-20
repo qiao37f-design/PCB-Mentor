@@ -1,6 +1,7 @@
 """从本项目自建样板生成可回放读数，不复制本机工程索引或库身份。"""
 from src.eda.client import load,save,check,manifest,plain
 from src.geometry.bodies import outlines
+from src.geometry.drill import file_view
 from .review import audit_board,report
 
 
@@ -11,9 +12,9 @@ def read_run(root):
     path=paths[0]
     matches=load(root/"design-hashes.json")
     check(matches["saved"]==matches["reopened"]==manifest(path.parent),"工程摘要变化，请重新读取")
-    board=load(root/"re-pcb.json")
+    board,holes=file_view(path,load(root/"re-pcb.json"))
     sch=load(root/"re-sch.json")
-    return dict(spec=load(root/"intent.json"),sch=sch,board=board,bodies=outlines(path,board))
+    return dict(spec=load(root/"intent.json"),sch=sch,board=board,bodies=outlines(path,board),holes=holes)
 
 
 def archive(root,target):
@@ -33,6 +34,7 @@ def review(source,output):
         data=read_run(source)
         kind="已保存工程与重开记录离线复核"
     result=audit_board(None,data["spec"],data["sch"],data["board"],data["bodies"])
+    result["holes"]=data.get("holes",[])
     result["method"]=kind
     save(output/"review.json",result)
     report(result,output/"review.md")

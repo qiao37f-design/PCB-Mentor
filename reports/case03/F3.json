@@ -1,0 +1,324 @@
+{
+  "command": "py -3 -X utf8 mentor.py --out suite1 faults fbase2",
+  "editor": "4.1.78",
+  "timing": {
+    "start": "2026-12-19T19:33:41+08:00",
+    "end": "2026-12-19T19:35:18+08:00",
+    "interval_s": 97.0,
+    "bridge": [
+      "4.1.78.34f5b8d9"
+    ],
+    "closed": 2,
+    "edits": 1,
+    "calls": [
+      {
+        "action": "tree",
+        "seconds": 1.362,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.375,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.302,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.465,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.341,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.306,
+        "received": true
+      },
+      {
+        "action": "openSCH",
+        "seconds": 2.599,
+        "received": true
+      },
+      {
+        "action": "sch",
+        "seconds": 1.452,
+        "received": true
+      },
+      {
+        "action": "openPCB",
+        "seconds": 10.064,
+        "received": true
+      },
+      {
+        "action": "pcb",
+        "seconds": 5.845,
+        "received": true
+      },
+      {
+        "action": "edit",
+        "seconds": 2.605,
+        "received": true
+      },
+      {
+        "action": "saveBoard",
+        "seconds": 1.33,
+        "received": true
+      },
+      {
+        "action": "pcb",
+        "seconds": 6.338,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.562,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.67,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.293,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.339,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.269,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.346,
+        "received": true
+      },
+      {
+        "action": "openSCH",
+        "seconds": 2.593,
+        "received": true
+      },
+      {
+        "action": "sch",
+        "seconds": 1.59,
+        "received": true
+      },
+      {
+        "action": "openPCB",
+        "seconds": 10.127,
+        "received": true
+      },
+      {
+        "action": "pcb",
+        "seconds": 5.869,
+        "received": true
+      },
+      {
+        "action": "view",
+        "seconds": 4.72,
+        "received": true
+      }
+    ]
+  },
+  "files": 5,
+  "stable": true,
+  "saved_sha256": [
+    "2f7455b67efd0a8cc9eed4bb0cfd3b2f92194a70a689c38df951400862681f97",
+    "37bf005c1d8567e9e8944b5149959a185e80b0d048d5dc531528973e1b040aac",
+    "3fd1e45d6fcb3841b8a45fb5f05a9529f5abf8cca3bf0ce892051954a916edd3",
+    "426ac00601e53881e520a1b75b8528ab316cee7abf7555ae2379468bcb25756a",
+    "e00fc7299561b676816123b7a9c6e996d469701ebdb186321b8208aa62fbb9a5"
+  ],
+  "checks": {
+    "schematic": {
+      "ok": true,
+      "matched": 2,
+      "total": 2,
+      "errors": {}
+    },
+    "sch_pads": {
+      "ok": true,
+      "matched": 2,
+      "total": 2,
+      "errors": {}
+    },
+    "board_pads": {
+      "ok": true,
+      "matched": 2,
+      "total": 2,
+      "errors": {}
+    },
+    "pad_membership": {
+      "ok": true,
+      "matched": 2,
+      "total": 2,
+      "errors": {}
+    }
+  },
+  "drc_details": 2,
+  "length_mm": 29.764154,
+  "vias": 0,
+  "copper": {
+    "nets": {
+      "BUS_A": {
+        "groups": [
+          [
+            "J1.1",
+            "R1.1",
+            "R2.1",
+            "R3.1"
+          ]
+        ],
+        "missing": [],
+        "shorted": false,
+        "connected": true
+      },
+      "BUS_B": {
+        "groups": [
+          [
+            "J1.2",
+            "R1.2",
+            "R2.2"
+          ],
+          [
+            "R3.2"
+          ]
+        ],
+        "missing": [],
+        "shorted": false,
+        "connected": false
+      }
+    },
+    "shorts": [],
+    "unknown": [],
+    "matched": 1,
+    "total": 2,
+    "ok": false
+  },
+  "codes": [
+    "OPEN",
+    "DRC",
+    "DRC"
+  ],
+  "accepted_by_review": false,
+  "reopen_delta": [],
+  "unchanged_files": 5,
+  "source_sha256": [
+    "027ba0827d76de6fa9b08113195432fd0e09328b211d05ce61981be4baec16ac",
+    "37bf005c1d8567e9e8944b5149959a185e80b0d048d5dc531528973e1b040aac",
+    "426ac00601e53881e520a1b75b8528ab316cee7abf7555ae2379468bcb25756a",
+    "aee5dabb7062c1848c0509fd943d020bfb3672f891a855b96a2515d45c90f9f9",
+    "e00fc7299561b676816123b7a9c6e996d469701ebdb186321b8208aa62fbb9a5"
+  ],
+  "test": {
+    "id": "F3",
+    "detected": true,
+    "matches": [
+      {
+        "code": "OPEN",
+        "refs": [
+          "J1",
+          "R1",
+          "R2",
+          "R3"
+        ],
+        "nets": [
+          "BUS_B"
+        ],
+        "position": {
+          "J1.2": [
+            350,
+            -135
+          ],
+          "R1.2": [
+            329.7,
+            -345
+          ],
+          "R2.2": [
+            329.7,
+            -550
+          ],
+          "R3.2": [
+            329.7,
+            -755
+          ]
+        },
+        "unit": "mil",
+        "actual": "2 组独立焊盘 [['J1.2', 'R1.2', 'R2.2'], ['R3.2']]，缺失 []",
+        "source": "预期连接表与同层铜接触、通孔连通分量",
+        "level": "错误",
+        "impact": "同名焊盘实际断开",
+        "fix": "沿同网铜线排查悬空端，按间距补线",
+        "verify": "重开后须为单一连通分量并通过原生检查"
+      }
+    ],
+    "changed_on_reopen": [],
+    "codes": [
+      "OPEN",
+      "DRC",
+      "DRC"
+    ],
+    "drc": [
+      {
+        "name": "Connection Error",
+        "count": 2
+      }
+    ],
+    "diff": {
+      "moves": [],
+      "lines": [
+        {
+          "id": "38972876c660ce0d",
+          "before": {
+            "id": "38972876c660ce0d",
+            "net": "BUS_B",
+            "layer": 1,
+            "locked": false,
+            "start": [
+              329.7,
+              -550
+            ],
+            "end": [
+              329.7,
+              -755
+            ],
+            "width": 10
+          },
+          "after": {
+            "id": "38972876c660ce0d",
+            "net": "BUS_B",
+            "layer": 1,
+            "locked": false,
+            "start": [
+              329.7,
+              -550
+            ],
+            "end": [
+              329.7,
+              -670
+            ],
+            "width": 10
+          }
+        }
+      ],
+      "vias": [],
+      "fields": [
+        "lines"
+      ]
+    }
+  },
+  "image_sha256": "d54efd87e30d8f8148ac4ebb06b1eb9d2123419dfb996c1ba92546004e4d5ce3"
+}

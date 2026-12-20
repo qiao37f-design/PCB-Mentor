@@ -9,7 +9,7 @@ from src.eda.client import check, save, manifest, clone, Client
 from src.eda.flow import stable, read_pair, describe
 
 MIL = .0254
-INIT = {"frame","layers","fill","pour"}
+INIT = {"frame","layers","fill","pour","legend","label"}
 
 
 def by_ref(board):
@@ -78,11 +78,14 @@ def validate(board,ops,access,*,fault=False):
         k=op["kind"]
         check(k in access["kinds"],"操作类型超出范围 "+k)
         check(k not in INIT or access["init"],"不允许更换板框或叠层")
-        if k=="move":
+        if k in ("move","label"):
             c=members.get(op["ref"])
             check(c and c["id"]==op["id"] and c["ref"] in access["refs"],"位号或标识超出范围")
             check(c["locked"] is False,"锁定件禁止移动 "+c["ref"])
             check(not op.get("lock") or access["init"],"不可更改锁定状态")
+        elif k=="legend":
+            check(op.get("text") in ("3V3","GND","PCB-MENTOR") and "to" in op,
+                  "只在指示板使用已声明的标记")
         elif k not in {"frame","layers"}:
             check(op["net"] in access["nets"] and op["net"] in board["nets"], "网络越权")
             if k in ("trim","remove"):

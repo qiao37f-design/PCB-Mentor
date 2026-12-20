@@ -34,6 +34,8 @@ py -3 -X utf8 mentor.py --out runs/connected layout runs/connection
 
 ## 离线查看正常与异常样本
 
+首选 `py -3 -X utf8 mentor.py --out runs/metrics benchmark` 复算五项缺陷、权限、受阻拒绝、局部修改与回退对照。[Case 03 报告与完整实机步骤](reports/case03/README.md)含编辑器原图和未采纳方案。备份重开证据在实际测试档案中，离线复算不会再次打开 EDA。
+
 不需要安装 EDA 即可复算以下记录。这两个 JSON 是实机重开后的数据，已去掉工程和封装库身份。程序从数据计算结果。
 
 ```powershell

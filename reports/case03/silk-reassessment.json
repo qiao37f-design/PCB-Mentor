@@ -1,0 +1,33 @@
+{
+  "accepted": false,
+  "previous": "compact-initial.json",
+  "comparison": {
+    "scope": "顶层可见水平位号正片与顶面焊盘包围盒，不含其余线条或工厂裁剪",
+    "refs": [
+      "J1",
+      "R1",
+      "R2",
+      "R3"
+    ],
+    "contours": 8,
+    "issues": [
+      {
+        "code": "SILK_PAD",
+        "ref": "R3",
+        "pin": "R2.1",
+        "layer": 3,
+        "region_mil": [
+          254.4,
+          -567.0,
+          274.1736,
+          -559.1283
+        ],
+        "vertices_in_pad_box": 15,
+        "source": "GTO 顶层文字正片轮廓与导出的 PCB 焊盘包围框重叠",
+        "impact": "位号可能覆盖焊接区或被裁剪",
+        "fix": "增大间隔或单独移动位号，再导出复核"
+      }
+    ],
+    "ok": false
+  }
+}

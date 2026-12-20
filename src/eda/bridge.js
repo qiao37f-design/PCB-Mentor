@@ -224,6 +224,18 @@ if (action==='edit') {
             }
             obj=await PC.modify(o.id,args);
             parts.set(o.ref,obj);
+        }else if(o.kind==='label'){
+            const part=parts.get(o.ref);
+            requireState(policy.init && policy.refs.includes(o.ref) && part && idOf(part)===o.id &&
+                !part.getState_PrimitiveLock() && isPoint(o.to),'未授权移动位号');
+            const attrs=(await eda.pcb_PrimitiveAttribute.getAll(o.id,3)).filter(a=>
+                a.getState_Key()==='Designator' && a.getState_Value()===o.ref);
+            requireState(attrs.length===1 && attrs[0].getState_PrimitiveLock()===false,'位号未唯一确定或锁定');
+            obj=await eda.pcb_PrimitiveAttribute.modify(idOf(attrs[0]),{x:o.to[0],y:o.to[1],rotation:0});
+        }else if(o.kind==='legend'){
+            requireState(policy.init && ['3V3','GND','PCB-MENTOR'].includes(o.text) && isPoint(o.to),
+                '未授权标记');
+            obj=await eda.pcb_PrimitiveString.create(3,...o.to,o.text,'Arial',42,6,3,0,false,0,false,false);
         }else if(o.kind==='frame'){
             const PLy=eda.pcb_PrimitivePolyline,L=EPCB_LayerId.BOARD_OUTLINE;
             requireState(policy.init && !(await PLy.getAll(undefined,L)).length && o.width>0,'板框非空');

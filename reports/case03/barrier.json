@@ -1,0 +1,331 @@
+{
+  "command": "py -3 -X utf8 mentor.py --out barrier1 barrier suite1/F3",
+  "editor": "4.1.78",
+  "timing": {
+    "start": "2026-12-20T16:51:30+08:00",
+    "end": "2026-12-20T16:54:23+08:00",
+    "interval_s": 173.0,
+    "bridge": [
+      "4.1.78.34f5b8d9"
+    ],
+    "closed": 4,
+    "edits": 1,
+    "calls": [
+      {
+        "action": "env",
+        "seconds": 21.255,
+        "received": false
+      },
+      {
+        "action": "env",
+        "seconds": 1.58,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 4.278,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.801,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.406,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.295,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.439,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 2.737,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.291,
+        "received": true
+      },
+      {
+        "action": "openSCH",
+        "seconds": 2.723,
+        "received": true
+      },
+      {
+        "action": "sch",
+        "seconds": 1.453,
+        "received": true
+      },
+      {
+        "action": "openPCB",
+        "seconds": 22.718,
+        "received": true
+      },
+      {
+        "action": "pcb",
+        "seconds": 19.766,
+        "received": true
+      },
+      {
+        "action": "edit",
+        "seconds": 3.095,
+        "received": true
+      },
+      {
+        "action": "saveBoard",
+        "seconds": 1.315,
+        "received": true
+      },
+      {
+        "action": "pcb",
+        "seconds": 5.768,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.753,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.877,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 2.165,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.56,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.38,
+        "received": true
+      },
+      {
+        "action": "openSCH",
+        "seconds": 2.62,
+        "received": true
+      },
+      {
+        "action": "sch",
+        "seconds": 1.485,
+        "received": true
+      },
+      {
+        "action": "openPCB",
+        "seconds": 7.466,
+        "received": true
+      },
+      {
+        "action": "pcb",
+        "seconds": 2.866,
+        "received": true
+      },
+      {
+        "action": "view",
+        "seconds": 3.11,
+        "received": true
+      }
+    ]
+  },
+  "files": 5,
+  "stable": true,
+  "saved_sha256": [
+    "37bf005c1d8567e9e8944b5149959a185e80b0d048d5dc531528973e1b040aac",
+    "3fc902c534bbfc5920930e72b96ef67c1ab0d1b90e2a94bf4e4a9ae35904fae0",
+    "426ac00601e53881e520a1b75b8528ab316cee7abf7555ae2379468bcb25756a",
+    "c8857f420d98b3cb3f457d6c3a7843088fc106c7711c811f0e556e58833ce4de",
+    "e00fc7299561b676816123b7a9c6e996d469701ebdb186321b8208aa62fbb9a5"
+  ],
+  "checks": {
+    "schematic": {
+      "ok": true,
+      "matched": 2,
+      "total": 2,
+      "errors": {}
+    },
+    "sch_pads": {
+      "ok": true,
+      "matched": 2,
+      "total": 2,
+      "errors": {}
+    },
+    "board_pads": {
+      "ok": true,
+      "matched": 2,
+      "total": 2,
+      "errors": {}
+    },
+    "pad_membership": {
+      "ok": true,
+      "matched": 2,
+      "total": 2,
+      "errors": {}
+    }
+  },
+  "drc_details": 2,
+  "length_mm": 32.169534,
+  "vias": 0,
+  "copper": {
+    "nets": {
+      "BUS_A": {
+        "groups": [
+          [
+            "J1.1",
+            "R1.1",
+            "R2.1",
+            "R3.1"
+          ]
+        ],
+        "missing": [],
+        "shorted": false,
+        "connected": true
+      },
+      "BUS_B": {
+        "groups": [
+          [
+            "J1.2",
+            "R1.2",
+            "R2.2"
+          ],
+          [
+            "R3.2"
+          ]
+        ],
+        "missing": [],
+        "shorted": false,
+        "connected": false
+      }
+    },
+    "shorts": [],
+    "unknown": [],
+    "matched": 1,
+    "total": 2,
+    "ok": false
+  },
+  "codes": [
+    "OPEN",
+    "DRC",
+    "DRC"
+  ],
+  "accepted_by_review": false,
+  "reopen_delta": [],
+  "unchanged_files": 5,
+  "source_sha256": [
+    "2f7455b67efd0a8cc9eed4bb0cfd3b2f92194a70a689c38df951400862681f97",
+    "37bf005c1d8567e9e8944b5149959a185e80b0d048d5dc531528973e1b040aac",
+    "3fd1e45d6fcb3841b8a45fb5f05a9529f5abf8cca3bf0ce892051954a916edd3",
+    "426ac00601e53881e520a1b75b8528ab316cee7abf7555ae2379468bcb25756a",
+    "e00fc7299561b676816123b7a9c6e996d469701ebdb186321b8208aa62fbb9a5"
+  ],
+  "decision": {
+    "accepted": false,
+    "repair_writes": 0,
+    "fixture_writes": 1,
+    "scope": "只许延长 BUS_B 既有末段直达 R3.2，不许移动其他铜线、换层或绕行",
+    "selected": "blocked-baseline",
+    "conflict": {
+      "net": "BUS_B",
+      "pin": "R3.2",
+      "layer": 1,
+      "path_mil": [
+        [
+          329.7,
+          -670
+        ],
+        [
+          329.7,
+          -755
+        ]
+      ],
+      "obstacle_net": "BUS_A",
+      "obstacle": "2a4eb0a5ae33acc6",
+      "obstacle_mil": [
+        [
+          270.3,
+          -710
+        ],
+        [
+          365,
+          -710
+        ]
+      ],
+      "gap_mil": -10.0,
+      "required_mil": 4.0157,
+      "source": "JLCPCB Capability(Two Layers Board) / copperThickness1oz"
+    },
+    "restored": {
+      "files": 5,
+      "drc": [
+        {
+          "name": "Connection Error",
+          "count": 2
+        }
+      ],
+      "geometry_changes": []
+    }
+  },
+  "rollback": {
+    "start": "2026-12-20T16:54:32+08:00",
+    "end": "2026-12-20T16:54:53+08:00",
+    "interval_s": 21.0,
+    "bridge": [
+      "4.1.78.34f5b8d9"
+    ],
+    "closed": 1,
+    "edits": 0,
+    "calls": [
+      {
+        "action": "tree",
+        "seconds": 1.343,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.399,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.325,
+        "received": true
+      },
+      {
+        "action": "openSCH",
+        "seconds": 1.972,
+        "received": true
+      },
+      {
+        "action": "sch",
+        "seconds": 1.317,
+        "received": true
+      },
+      {
+        "action": "openPCB",
+        "seconds": 4.85,
+        "received": true
+      },
+      {
+        "action": "pcb",
+        "seconds": 3.256,
+        "received": true
+      }
+    ]
+  },
+  "image_sha256": "681a2b4f8ba345afa2f1b9c880b2456e5876e926a7bd3fa686a0544d75ca3fdf"
+}

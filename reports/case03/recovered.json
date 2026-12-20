@@ -1,0 +1,163 @@
+{
+  "command": "py -3 -X utf8 mentor.py --out recovered1 recover-negative suite1/F3 rollback2",
+  "timing": {
+    "start": "2026-12-20T16:55:14+08:00",
+    "end": "2026-12-20T16:55:33+08:00",
+    "interval_s": 19.0,
+    "bridge": [
+      "4.1.78.34f5b8d9"
+    ],
+    "closed": 1,
+    "edits": 0,
+    "calls": [
+      {
+        "action": "tree",
+        "seconds": 1.32,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.297,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.242,
+        "received": true
+      },
+      {
+        "action": "openSCH",
+        "seconds": 1.887,
+        "received": true
+      },
+      {
+        "action": "sch",
+        "seconds": 1.287,
+        "received": true
+      },
+      {
+        "action": "openPCB",
+        "seconds": 4.445,
+        "received": true
+      },
+      {
+        "action": "pcb",
+        "seconds": 2.724,
+        "received": true
+      }
+    ]
+  },
+  "rollback": {
+    "start": "2026-12-20T16:55:42+08:00",
+    "end": "2026-12-20T16:56:01+08:00",
+    "interval_s": 19.0,
+    "bridge": [
+      "4.1.78.34f5b8d9"
+    ],
+    "closed": 1,
+    "edits": 0,
+    "calls": [
+      {
+        "action": "tree",
+        "seconds": 1.288,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.314,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.229,
+        "received": true
+      },
+      {
+        "action": "openSCH",
+        "seconds": 1.916,
+        "received": true
+      },
+      {
+        "action": "sch",
+        "seconds": 1.316,
+        "received": true
+      },
+      {
+        "action": "openPCB",
+        "seconds": 4.69,
+        "received": true
+      },
+      {
+        "action": "pcb",
+        "seconds": 2.812,
+        "received": true
+      }
+    ]
+  },
+  "decision": {
+    "accepted": false,
+    "reasons": [
+      "候选电气、几何、原生检查或证据条件不满足"
+    ],
+    "delta": {
+      "moves": [],
+      "lines": [
+        {
+          "id": "38972876c660ce0d",
+          "before": {
+            "id": "38972876c660ce0d",
+            "net": "BUS_B",
+            "layer": 1,
+            "locked": false,
+            "start": [
+              329.7,
+              -550
+            ],
+            "end": [
+              329.7,
+              -670
+            ],
+            "width": 10
+          },
+          "after": {
+            "id": "38972876c660ce0d",
+            "net": "BUS_B",
+            "layer": 1,
+            "locked": false,
+            "start": [
+              329.7,
+              -550
+            ],
+            "end": [
+              329.7,
+              -712.5
+            ],
+            "width": 10
+          }
+        }
+      ],
+      "vias": [],
+      "fields": [
+        "lines"
+      ]
+    },
+    "reopen_changes": [],
+    "new_issues": [],
+    "length_change_mm": 1.0795,
+    "drc_before": 2,
+    "drc_after": 2,
+    "selected": "backup",
+    "restored": {
+      "files": 5,
+      "drc": [
+        {
+          "name": "Connection Error",
+          "count": 2
+        }
+      ],
+      "geometry_changes": []
+    },
+    "recovery": "关闭后的中断点，只读副本重开",
+    "writes": 0
+  }
+}

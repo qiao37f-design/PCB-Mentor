@@ -1,0 +1,283 @@
+{
+  "command": "py -3 -X utf8 mentor.py --out suite1 faults fbase2",
+  "editor": "4.1.78",
+  "timing": {
+    "start": "2026-12-19T19:37:18+08:00",
+    "end": "2026-12-19T19:38:58+08:00",
+    "interval_s": 100.0,
+    "bridge": [
+      "4.1.78.34f5b8d9"
+    ],
+    "closed": 2,
+    "edits": 1,
+    "calls": [
+      {
+        "action": "tree",
+        "seconds": 1.515,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.533,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.478,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.346,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.307,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.35,
+        "received": true
+      },
+      {
+        "action": "openSCH",
+        "seconds": 2.692,
+        "received": true
+      },
+      {
+        "action": "sch",
+        "seconds": 1.489,
+        "received": true
+      },
+      {
+        "action": "openPCB",
+        "seconds": 11.957,
+        "received": true
+      },
+      {
+        "action": "pcb",
+        "seconds": 6.066,
+        "received": true
+      },
+      {
+        "action": "edit",
+        "seconds": 3.059,
+        "received": true
+      },
+      {
+        "action": "saveBoard",
+        "seconds": 1.526,
+        "received": true
+      },
+      {
+        "action": "pcb",
+        "seconds": 6.038,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.416,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.787,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.307,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.639,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.434,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.325,
+        "received": true
+      },
+      {
+        "action": "openSCH",
+        "seconds": 2.713,
+        "received": true
+      },
+      {
+        "action": "sch",
+        "seconds": 1.445,
+        "received": true
+      },
+      {
+        "action": "openPCB",
+        "seconds": 11.637,
+        "received": true
+      },
+      {
+        "action": "pcb",
+        "seconds": 6.049,
+        "received": true
+      },
+      {
+        "action": "view",
+        "seconds": 3.477,
+        "received": true
+      }
+    ]
+  },
+  "files": 5,
+  "stable": true,
+  "saved_sha256": [
+    "37bf005c1d8567e9e8944b5149959a185e80b0d048d5dc531528973e1b040aac",
+    "426ac00601e53881e520a1b75b8528ab316cee7abf7555ae2379468bcb25756a",
+    "728c4169f3c891811af62cad1ab0bb04b0ebb509e3b3a0c2263b9c1f73dfc3e8",
+    "9bc504484a31a1761f7e4c9bf925c14d2e2bfe0c7149ec5cf643240efa14ed88",
+    "e00fc7299561b676816123b7a9c6e996d469701ebdb186321b8208aa62fbb9a5"
+  ],
+  "checks": {
+    "schematic": {
+      "ok": true,
+      "matched": 2,
+      "total": 2,
+      "errors": {}
+    },
+    "sch_pads": {
+      "ok": true,
+      "matched": 2,
+      "total": 2,
+      "errors": {}
+    },
+    "board_pads": {
+      "ok": true,
+      "matched": 2,
+      "total": 2,
+      "errors": {}
+    },
+    "pad_membership": {
+      "ok": true,
+      "matched": 2,
+      "total": 2,
+      "errors": {}
+    }
+  },
+  "drc_details": 0,
+  "length_mm": 31.923154,
+  "vias": 0,
+  "copper": {
+    "nets": {
+      "BUS_A": {
+        "groups": [
+          [
+            "J1.1",
+            "R1.1",
+            "R2.1",
+            "R3.1"
+          ]
+        ],
+        "missing": [],
+        "shorted": false,
+        "connected": true
+      },
+      "BUS_B": {
+        "groups": [
+          [
+            "J1.2",
+            "R1.2",
+            "R2.2",
+            "R3.2"
+          ]
+        ],
+        "missing": [],
+        "shorted": false,
+        "connected": true
+      }
+    },
+    "shorts": [],
+    "unknown": [],
+    "matched": 2,
+    "total": 2,
+    "ok": true
+  },
+  "codes": [
+    "OVERLAP"
+  ],
+  "accepted_by_review": false,
+  "reopen_delta": [],
+  "unchanged_files": 5,
+  "source_sha256": [
+    "027ba0827d76de6fa9b08113195432fd0e09328b211d05ce61981be4baec16ac",
+    "37bf005c1d8567e9e8944b5149959a185e80b0d048d5dc531528973e1b040aac",
+    "426ac00601e53881e520a1b75b8528ab316cee7abf7555ae2379468bcb25756a",
+    "aee5dabb7062c1848c0509fd943d020bfb3672f891a855b96a2515d45c90f9f9",
+    "e00fc7299561b676816123b7a9c6e996d469701ebdb186321b8208aa62fbb9a5"
+  ],
+  "test": {
+    "id": "F2",
+    "detected": true,
+    "matches": [
+      {
+        "code": "OVERLAP",
+        "refs": [
+          "R1",
+          "R2"
+        ],
+        "nets": [
+          "BUS_A",
+          "BUS_B"
+        ],
+        "position": [
+          268.504,
+          -360.748,
+          331.496,
+          -339.252
+        ],
+        "unit": "mil",
+        "actual": "层 1，重叠 1354.076 mil²",
+        "source": "同侧实体层矩形相交",
+        "level": "错误",
+        "impact": "贴装干涉",
+        "fix": "分离元件并复核布线",
+        "verify": "复查重叠面积和装配间距"
+      }
+    ],
+    "changed_on_reopen": [],
+    "codes": [
+      "OVERLAP"
+    ],
+    "drc": [],
+    "diff": {
+      "moves": [
+        {
+          "ref": "R2",
+          "before": [
+            300,
+            -550,
+            0,
+            1
+          ],
+          "after": [
+            300,
+            -355,
+            0,
+            1
+          ],
+          "locked": false
+        }
+      ],
+      "lines": [],
+      "vias": [],
+      "fields": [
+        "components"
+      ]
+    }
+  },
+  "image_sha256": "6e3c41e7550264c2f9f9dfc0f4543863b3edef3c6fae6d16f3183bbbdb5ce20d"
+}

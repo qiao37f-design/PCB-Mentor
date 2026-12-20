@@ -101,7 +101,8 @@ class Copper:
             return False
         # 圆孔内部没有铜。完全落在钻孔内的孤立对象不能借孔壁产生假连通。
         for via,item in ((self,other),(other,self)):
-            if via.hole and max(dist(via.a,p) for p,q in edges(item.box)) < via.hole-EPS:
+            center=tuple((a+b)/2 for a,b in zip(via.a,via.b))
+            if via.hole and max(dist(center,p) for p,q in edges(item.box)) < via.hole-EPS:
                 return False
         return True
 
@@ -114,9 +115,11 @@ def pad(item, label, active):
     x,y=item["x"],item["y"]
     kind,w,h=shape[:3]
     rot=item.get("rot") or 0
-    if not isclose(rot%90,0,abs_tol=EPS):
+    # 旋转 180 度后的焊盘可返回 -90.00000000000001。对负数取模会把尾差变成近 90 度。
+    quarter=round(rot/90)
+    if not isclose(rot,quarter*90,rel_tol=0,abs_tol=EPS):
         return None
-    if rot%180:
+    if quarter%2:
         w,h=h,w
     layer=item["layer"]
     if layer in active:
@@ -126,17 +129,18 @@ def pad(item, label, active):
     else:
         return None
     drill=item.get("drill")
-    if drill and (drill[0] not in ("ROUND","CIRCLE","ELLIPSE") or (len(drill)>2 and drill[1]!=drill[2])):
+    if drill and (len(drill)<2 or drill[0] not in ("ROUND","CIRCLE","ELLIPSE") or
+                  (len(drill)>2 and drill[1]!=drill[2]) or not 0<drill[1]<min(w,h)):
         return None
     hole=drill[1]/2 if drill else 0
     args=(key,item["net"],layers)
     if kind=="RECT" and not any(shape[3:]):
-        return Copper(*args,(x-w/2,y-h/2),(x+w/2,y+h/2),rect=True,pin=label)
+        return Copper(*args,(x-w/2,y-h/2),(x+w/2,y+h/2),rect=True,pin=label,hole=hole)
     if kind in ("ROUND","ELLIPSE","CIRCLE") and w==h:
         return Copper(*args,(x,y),(x,y),w/2,pin=label,hole=hole)
     if kind in ("OVAL","OBLONG"):
         r=min(w,h)/2
-        return Copper(*args,(x-w/2+r,y-h/2+r),(x+w/2-r,y+h/2-r),r,pin=label)
+        return Copper(*args,(x-w/2+r,y-h/2+r),(x+w/2-r,y+h/2-r),r,pin=label,hole=hole)
     return None
 
 

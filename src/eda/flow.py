@@ -1,5 +1,6 @@
 """在新建副本上生成图纸，保存后换窗口取证。"""
 import hashlib
+import json
 from pathlib import Path
 import time
 from .client import check, clone, load, manifest, save, Refusal
@@ -84,13 +85,36 @@ def describe(spec, sch, pcb):
             "native":pcb["drc"]["groups"],"checks":evidence}
 
 
-def create(cli, projects, spec, *, extra=False, wire_builder=parallel):
+def copy_blank(cli,projects,spec,source):
+    """仅恢复已确认关闭且没有绘图记录的空白底稿，重新建副本，不重发建图请求。"""
+    from .client import plain
+    source=plain(source)
+    events=[json.loads(s) for s in plain(source/"events.jsonl").read_text(encoding="utf8").splitlines()]
+    check(events and events[-1]["action"]=="seed" and events[-2]["action"]=="close" and
+          load(source/"intent.json")==spec and not any(v.get("unconfirmed") for v in events),
+          "没有明确的空白底稿检查点")
+    seed=events[-1]
+    paths=list((source/"design").rglob("*.eprj3"))
+    check(len(paths)==1 and paths[0].stem==seed["name"],"原底稿索引不唯一")
+    p=plain(paths[0])
+    base=plain(Path(projects)/p.stem/p.name)
+    cli.check_closed(p)
+    cli.check_closed(base)
+    check(not load(p).get("boards") and load(p).get("name")==p.stem and
+          manifest(p.parent)=={p.name:seed["sha256"]} and
+          hashlib.sha256(base.read_bytes()).hexdigest()==seed["sha256"],"底稿已改变")
+    path=clone(p,cli.output/"design"/p.stem)
+    cli.record(action="reuse-empty",sha256=seed["sha256"])
+    return path
+
+
+def create(cli, projects, spec, *, extra=False, wire_builder=parallel, blank_from=None):
     check(projects and Path(projects).is_dir(), "请指定 --projects 或 PCB_MENTOR_PROJECTS 全离线默认工程目录")
     normal(spec["nets"])
     out = cli.output
     save(out/"intent.json",spec)
     parts = resolve_parts(cli,spec)
-    path = cli.seed(projects)
+    path = copy_blank(cli,projects,spec,blank_from) if blank_from else cli.seed(projects)
     base = Path(projects)/path.stem/path.name
     original = hashlib.sha256(base.read_bytes()).hexdigest()
     refs = [c["ref"] for c in parts]

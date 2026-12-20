@@ -1,0 +1,309 @@
+{
+  "command": "py -3 -X utf8 mentor.py --out suite2 faults fbase2 --only F1",
+  "editor": "4.1.78",
+  "timing": {
+    "start": "2026-12-19T19:41:12+08:00",
+    "end": "2026-12-19T19:42:52+08:00",
+    "interval_s": 100.0,
+    "bridge": [
+      "4.1.78.34f5b8d9"
+    ],
+    "closed": 2,
+    "edits": 1,
+    "calls": [
+      {
+        "action": "tree",
+        "seconds": 2.102,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.561,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.28,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.534,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.921,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.32,
+        "received": true
+      },
+      {
+        "action": "openSCH",
+        "seconds": 2.8,
+        "received": true
+      },
+      {
+        "action": "sch",
+        "seconds": 1.529,
+        "received": true
+      },
+      {
+        "action": "openPCB",
+        "seconds": 10.158,
+        "received": true
+      },
+      {
+        "action": "pcb",
+        "seconds": 5.898,
+        "received": true
+      },
+      {
+        "action": "edit",
+        "seconds": 2.849,
+        "received": true
+      },
+      {
+        "action": "saveBoard",
+        "seconds": 1.323,
+        "received": true
+      },
+      {
+        "action": "pcb",
+        "seconds": 7.317,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.47,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.651,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.322,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.347,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.634,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.309,
+        "received": true
+      },
+      {
+        "action": "openSCH",
+        "seconds": 2.787,
+        "received": true
+      },
+      {
+        "action": "sch",
+        "seconds": 1.742,
+        "received": true
+      },
+      {
+        "action": "openPCB",
+        "seconds": 10.021,
+        "received": true
+      },
+      {
+        "action": "pcb",
+        "seconds": 6.339,
+        "received": true
+      },
+      {
+        "action": "view",
+        "seconds": 3.417,
+        "received": true
+      }
+    ]
+  },
+  "files": 5,
+  "stable": true,
+  "saved_sha256": [
+    "37bf005c1d8567e9e8944b5149959a185e80b0d048d5dc531528973e1b040aac",
+    "426ac00601e53881e520a1b75b8528ab316cee7abf7555ae2379468bcb25756a",
+    "dc0e4ba2a5246fecf80892286d3b312a1279c92e53a6bc750b2fff0170af1b9a",
+    "e00fc7299561b676816123b7a9c6e996d469701ebdb186321b8208aa62fbb9a5",
+    "fa10f40488d77079343cf37080f7d62aa3dd8818a79c7961793b87e81c762545"
+  ],
+  "checks": {
+    "schematic": {
+      "ok": true,
+      "matched": 2,
+      "total": 2,
+      "errors": {}
+    },
+    "sch_pads": {
+      "ok": true,
+      "matched": 2,
+      "total": 2,
+      "errors": {}
+    },
+    "board_pads": {
+      "ok": true,
+      "matched": 2,
+      "total": 2,
+      "errors": {}
+    },
+    "pad_membership": {
+      "ok": true,
+      "matched": 2,
+      "total": 2,
+      "errors": {}
+    }
+  },
+  "drc_details": 5,
+  "length_mm": 31.923154,
+  "vias": 0,
+  "copper": {
+    "nets": {
+      "BUS_A": {
+        "groups": [
+          [
+            "J1.1",
+            "R2.1",
+            "R3.1"
+          ],
+          [
+            "R1.1"
+          ]
+        ],
+        "missing": [],
+        "shorted": false,
+        "connected": false
+      },
+      "BUS_B": {
+        "groups": [
+          [
+            "J1.2",
+            "R2.2",
+            "R3.2"
+          ],
+          [
+            "R1.2"
+          ]
+        ],
+        "missing": [],
+        "shorted": false,
+        "connected": false
+      }
+    },
+    "shorts": [],
+    "unknown": [],
+    "matched": 0,
+    "total": 2,
+    "ok": false
+  },
+  "codes": [
+    "OUTSIDE",
+    "OPEN",
+    "OPEN",
+    "DRC",
+    "DRC",
+    "DRC",
+    "DRC",
+    "DRC"
+  ],
+  "accepted_by_review": false,
+  "reopen_delta": [],
+  "unchanged_files": 5,
+  "source_sha256": [
+    "027ba0827d76de6fa9b08113195432fd0e09328b211d05ce61981be4baec16ac",
+    "37bf005c1d8567e9e8944b5149959a185e80b0d048d5dc531528973e1b040aac",
+    "426ac00601e53881e520a1b75b8528ab316cee7abf7555ae2379468bcb25756a",
+    "aee5dabb7062c1848c0509fd943d020bfb3672f891a855b96a2515d45c90f9f9",
+    "e00fc7299561b676816123b7a9c6e996d469701ebdb186321b8208aa62fbb9a5"
+  ],
+  "test": {
+    "id": "F1",
+    "detected": true,
+    "matches": [
+      {
+        "code": "OUTSIDE",
+        "refs": [
+          "R1"
+        ],
+        "nets": [
+          "BUS_A",
+          "BUS_B"
+        ],
+        "position": [
+          -19.496,
+          -360.748,
+          43.495999999999995,
+          -329.252
+        ],
+        "unit": "mil",
+        "actual": "左边越界 19.4960 mil",
+        "source": "板框层与封装实体层投影",
+        "level": "错误",
+        "impact": "器件可能伸出板外",
+        "fix": "核对允许悬边范围，按授权内移并重布",
+        "verify": "重开并测四边余量，另查装配图"
+      }
+    ],
+    "changed_on_reopen": [],
+    "codes": [
+      "OUTSIDE",
+      "OPEN",
+      "OPEN",
+      "DRC",
+      "DRC",
+      "DRC",
+      "DRC",
+      "DRC"
+    ],
+    "drc": [
+      {
+        "name": "Clearance Error",
+        "count": 1
+      },
+      {
+        "name": "Connection Error",
+        "count": 4
+      }
+    ],
+    "diff": {
+      "moves": [
+        {
+          "ref": "R1",
+          "before": [
+            300,
+            -345,
+            0,
+            1
+          ],
+          "after": [
+            12,
+            -345,
+            0,
+            1
+          ],
+          "locked": false
+        }
+      ],
+      "lines": [],
+      "vias": [],
+      "fields": [
+        "components"
+      ]
+    }
+  },
+  "image_sha256": "3e60a852539c8409a93df3ffa3aeb9b72ee084d311a76351e2edc04f730848e7"
+}

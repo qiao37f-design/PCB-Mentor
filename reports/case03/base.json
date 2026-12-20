@@ -1,0 +1,264 @@
+{
+  "command": "py -3 -X utf8 mentor.py --out fbase2 fault-base fault-seed2",
+  "editor": "4.1.78",
+  "timing": {
+    "start": "2026-12-19T19:30:38+08:00",
+    "end": "2026-12-19T19:33:13+08:00",
+    "interval_s": 155.0,
+    "bridge": [
+      "4.1.78.34f5b8d9"
+    ],
+    "closed": 2,
+    "edits": 2,
+    "calls": [
+      {
+        "action": "tree",
+        "seconds": 1.805,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 11.333,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.712,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 7.444,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.388,
+        "received": true
+      },
+      {
+        "action": "openSCH",
+        "seconds": 2.597,
+        "received": true
+      },
+      {
+        "action": "sch",
+        "seconds": 1.482,
+        "received": true
+      },
+      {
+        "action": "openPCB",
+        "seconds": 23.69,
+        "received": true
+      },
+      {
+        "action": "pcb",
+        "seconds": 19.628,
+        "received": true
+      },
+      {
+        "action": "edit",
+        "seconds": 3.671,
+        "received": true
+      },
+      {
+        "action": "pcb",
+        "seconds": 5.833,
+        "received": true
+      },
+      {
+        "action": "edit",
+        "seconds": 4.298,
+        "received": true
+      },
+      {
+        "action": "saveBoard",
+        "seconds": 1.36,
+        "received": true
+      },
+      {
+        "action": "pcb",
+        "seconds": 5.812,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.468,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.915,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.282,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.812,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.329,
+        "received": true
+      },
+      {
+        "action": "openSCH",
+        "seconds": 2.553,
+        "received": true
+      },
+      {
+        "action": "sch",
+        "seconds": 1.504,
+        "received": true
+      },
+      {
+        "action": "openPCB",
+        "seconds": 10.422,
+        "received": true
+      },
+      {
+        "action": "pcb",
+        "seconds": 8.999,
+        "received": true
+      },
+      {
+        "action": "export",
+        "seconds": 3.137,
+        "received": true
+      },
+      {
+        "action": "view",
+        "seconds": 3.593,
+        "received": true
+      }
+    ]
+  },
+  "files": 5,
+  "stable": true,
+  "saved_sha256": [
+    "027ba0827d76de6fa9b08113195432fd0e09328b211d05ce61981be4baec16ac",
+    "37bf005c1d8567e9e8944b5149959a185e80b0d048d5dc531528973e1b040aac",
+    "426ac00601e53881e520a1b75b8528ab316cee7abf7555ae2379468bcb25756a",
+    "aee5dabb7062c1848c0509fd943d020bfb3672f891a855b96a2515d45c90f9f9",
+    "e00fc7299561b676816123b7a9c6e996d469701ebdb186321b8208aa62fbb9a5"
+  ],
+  "checks": {
+    "schematic": {
+      "ok": true,
+      "matched": 2,
+      "total": 2,
+      "errors": {}
+    },
+    "sch_pads": {
+      "ok": true,
+      "matched": 2,
+      "total": 2,
+      "errors": {}
+    },
+    "board_pads": {
+      "ok": true,
+      "matched": 2,
+      "total": 2,
+      "errors": {}
+    },
+    "pad_membership": {
+      "ok": true,
+      "matched": 2,
+      "total": 2,
+      "errors": {}
+    }
+  },
+  "drc_details": 0,
+  "length_mm": 31.923154,
+  "vias": 0,
+  "copper": {
+    "nets": {
+      "BUS_A": {
+        "groups": [
+          [
+            "J1.1",
+            "R1.1",
+            "R2.1",
+            "R3.1"
+          ]
+        ],
+        "missing": [],
+        "shorted": false,
+        "connected": true
+      },
+      "BUS_B": {
+        "groups": [
+          [
+            "J1.2",
+            "R1.2",
+            "R2.2",
+            "R3.2"
+          ]
+        ],
+        "missing": [],
+        "shorted": false,
+        "connected": true
+      }
+    },
+    "shorts": [],
+    "unknown": [],
+    "matched": 2,
+    "total": 2,
+    "ok": true
+  },
+  "codes": [],
+  "accepted_by_review": true,
+  "reopen_delta": [],
+  "unchanged_files": 5,
+  "source_sha256": [
+    "37bf005c1d8567e9e8944b5149959a185e80b0d048d5dc531528973e1b040aac",
+    "426ac00601e53881e520a1b75b8528ab316cee7abf7555ae2379468bcb25756a",
+    "8e65eff32693a6704505e51a7ef0e278d24320a991365098c527b92bab61a653",
+    "cfd669b4dfb541c5b2fef4b5c0c6a11351526e9e8384ec40fb531fa3b5540f54",
+    "e00fc7299561b676816123b7a9c6e996d469701ebdb186321b8208aa62fbb9a5"
+  ],
+  "holes-verified": [
+    {
+      "pin": "J1.2",
+      "api_raw": [
+        "ROUND",
+        3.937,
+        3.937
+      ],
+      "library_mil": 39.37,
+      "position_mil": [
+        350,
+        -135
+      ],
+      "consistent": false,
+      "probe_mil": 39.37,
+      "drill_mm": 1.0,
+      "probe_rows": 2,
+      "file_match": true
+    },
+    {
+      "pin": "J1.1",
+      "api_raw": [
+        "ROUND",
+        3.937,
+        3.937
+      ],
+      "library_mil": 39.37,
+      "position_mil": [
+        250,
+        -135
+      ],
+      "consistent": false,
+      "probe_mil": 39.37,
+      "drill_mm": 1.0,
+      "probe_rows": 2,
+      "file_match": true
+    }
+  ],
+  "image_sha256": "22ef3d5f67fe1503c45a178b491386388b1529e7617b36f1827f8046a34adf44"
+}

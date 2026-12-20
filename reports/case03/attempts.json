@@ -1,0 +1,270 @@
+{
+  "first_suite": {
+    "protection": {
+      "id": "F6",
+      "pass_control": true,
+      "denied": true,
+      "reason": "锁定件禁止移动 J1",
+      "writes": 0
+    },
+    "cases": {
+      "F3": true,
+      "F1": false,
+      "F2": true,
+      "F4": false,
+      "F5": true
+    },
+    "negative": {
+      "F1": true,
+      "F2": true,
+      "F3": true,
+      "F4": true,
+      "F5": true,
+      "F6": true
+    }
+  },
+  "repeat_F1": {
+    "protection": {
+      "id": "F6",
+      "pass_control": true,
+      "denied": true,
+      "reason": "锁定件禁止移动 J1",
+      "writes": 0
+    },
+    "cases": {
+      "F1": true
+    },
+    "negative": {
+      "F1": true,
+      "F2": true,
+      "F3": true,
+      "F4": true,
+      "F5": true,
+      "F6": true
+    }
+  },
+  "repeat_F4": {
+    "protection": {
+      "id": "F6",
+      "pass_control": true,
+      "denied": true,
+      "reason": "锁定件禁止移动 J1",
+      "writes": 0
+    },
+    "cases": {
+      "F4": true
+    },
+    "negative": {
+      "F1": true,
+      "F2": true,
+      "F3": true,
+      "F4": true,
+      "F5": true,
+      "F6": true
+    }
+  },
+  "pre_registered_sha256": "cc9e07ef67a35000405aeede6c2cd12e78c02246cabd2152e5c6c57f327db2f9",
+  "first_F1": {
+    "id": "F1",
+    "detected": false,
+    "matches": [
+      {
+        "code": "OUTSIDE",
+        "refs": [
+          "R1"
+        ],
+        "nets": [
+          "BUS_A",
+          "BUS_B"
+        ],
+        "position": [
+          -19.496,
+          -360.748,
+          43.495999999999995,
+          -329.252
+        ],
+        "unit": "mil",
+        "actual": "左边越界 19.4960 mil",
+        "source": "板框层与封装实体层投影",
+        "level": "错误",
+        "impact": "器件可能伸出板外",
+        "fix": "核对允许悬边范围，按授权内移并重布",
+        "verify": "重开并测四边余量，另查装配图"
+      }
+    ],
+    "changed_on_reopen": [
+      "components"
+    ],
+    "codes": [
+      "OUTSIDE",
+      "OPEN",
+      "OPEN",
+      "DRC",
+      "DRC",
+      "DRC",
+      "DRC",
+      "DRC"
+    ],
+    "drc": [
+      {
+        "name": "Clearance Error",
+        "count": 1
+      },
+      {
+        "name": "Connection Error",
+        "count": 4
+      }
+    ],
+    "diff": {
+      "moves": [
+        {
+          "ref": "R1",
+          "before": [
+            300,
+            -345,
+            0,
+            1
+          ],
+          "after": [
+            12,
+            -345,
+            0,
+            1
+          ],
+          "locked": false
+        }
+      ],
+      "lines": [],
+      "vias": [],
+      "fields": [
+        "components"
+      ]
+    }
+  },
+  "first_F4": {
+    "id": "F4",
+    "detected": false,
+    "matches": [
+      {
+        "code": "SHORT",
+        "refs": [
+          "J1",
+          "R1",
+          "R2",
+          "R3"
+        ],
+        "nets": [
+          "BUS_A",
+          "BUS_B"
+        ],
+        "position": [
+          329.7,
+          -447.5
+        ],
+        "unit": "mil",
+        "actual": "层 [1] 上异网接触，图元 ['9388dea826be5ed2', '19e82e233747643c']，几何间隙指标 -10.0 mil",
+        "source": "铜图元的同层相交，点为相交包围盒中心",
+        "level": "错误",
+        "impact": "不同网络短接",
+        "fix": "移开冲突铜线并按原规则复核",
+        "verify": "重开后无异网接触，核对 DRC 的冲突对象"
+      }
+    ],
+    "changed_on_reopen": [],
+    "codes": [
+      "SHORT",
+      "DRC"
+    ],
+    "drc": [
+      {
+        "name": "Clearance Error",
+        "count": 1
+      }
+    ],
+    "diff": {
+      "moves": [],
+      "lines": [
+        {
+          "id": "19e82e233747643c",
+          "before": null,
+          "after": {
+            "id": "19e82e233747643c",
+            "net": "BUS_A",
+            "layer": 1,
+            "locked": false,
+            "start": [
+              270.3,
+              -447.5
+            ],
+            "end": [
+              329.7,
+              -447.5
+            ],
+            "width": 10
+          }
+        },
+        {
+          "id": "41a8795c04295b77",
+          "before": null,
+          "after": {
+            "id": "41a8795c04295b77",
+            "net": "BUS_A",
+            "layer": 1,
+            "locked": false,
+            "start": [
+              270.3,
+              -345
+            ],
+            "end": [
+              270.3,
+              -447.5
+            ],
+            "width": 10
+          }
+        },
+        {
+          "id": "a63ecac51a279fb6",
+          "before": {
+            "id": "a63ecac51a279fb6",
+            "net": "BUS_A",
+            "layer": 1,
+            "locked": false,
+            "start": [
+              270.3,
+              -345
+            ],
+            "end": [
+              270.3,
+              -550
+            ],
+            "width": 10
+          },
+          "after": null
+        },
+        {
+          "id": "cea404bde011d7fa",
+          "before": null,
+          "after": {
+            "id": "cea404bde011d7fa",
+            "net": "BUS_A",
+            "layer": 1,
+            "locked": false,
+            "start": [
+              270.3,
+              -447.5
+            ],
+            "end": [
+              270.3,
+              -550
+            ],
+            "width": 10
+          }
+        }
+      ],
+      "vias": [],
+      "fields": [
+        "lines"
+      ]
+    }
+  }
+}

@@ -127,11 +127,11 @@ def export(win, directory):
     return bundle["sizes"]
 
 
-def capture(win,directory,bounds=None):
-    blob=win.step("view",bounds=bounds)
+def capture(win,directory,bounds=None,*,schematic=False):
+    blob=win.step("schematicView" if schematic else "view",bounds=bounds)
     raw=bytes(blob["bytes"])
     check(raw[:8]==b"\x89PNG\r\n\x1a\n","视图不是 PNG")
-    with (directory/"board.png").open("xb") as f:
+    with (directory/("schematic.png" if schematic else "board.png")).open("xb") as f:
         f.write(raw)
 
 

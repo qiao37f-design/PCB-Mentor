@@ -15,6 +15,8 @@ def parse(text):
     """限定全部词块，避免对后半句的否定、第二组电源或额外负载视而不见。"""
     text=re.sub(r"\s+","",unicodedata.normalize("NFKC",text)).upper()
     fields={}
+    prompts={"type":"板层和指示灯颜色","power":"直流电压和容差","limit":"电流上限",
+             "parts":"指示灯型号和排针规格","plus":"1 脚极性","return":"2 脚接地方式"}
     pieces=re.split("[,。；;、]+",text.rstrip("。,;；"))
     grammar={
         "type":r"(?:请)?(?:画|设计|做|生成)(?:一块)?(?:2|两)层红色(?:LED)?指示灯板",
@@ -29,9 +31,9 @@ def parse(text):
         found=[(k,m) for k,m in matches if m]
         check(len(found)==1,"存在未识别、否定或超范围要求，请核对指示板输入")
         k,m=found[0]
-        check(k not in fields,"需求重复或有冲突 "+k)
+        check(k not in fields,"需求重复或有冲突，请核对"+prompts[k])
         fields[k]=m.groups()
-    check(set(fields)==set(grammar),"缺少指示板参数 "+str(sorted(set(grammar)-set(fields))))
+    check(set(fields)==set(grammar),"请先补充"+"、".join(prompts[k] for k in grammar if k not in fields))
     check("直流" in text or "DC" in text,"必须给出直流电源")
     limit=D(fields["limit"][0])
     check(0<limit<=4,"本例电流上限仅支持 0 至 4 mA 范围内的正数")

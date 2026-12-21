@@ -113,6 +113,14 @@ if (action==='probe') {
         layers:(await eda.pcb_Layer.getAllLayers()).filter(l=>l.type==='SIGNAL'&&l.layerStatus!==0),
         count:(await PC.getAll()).length, nets:await eda.pcb_Net.getAllNetsName()};
 }
+if(action==='view'||action==='schematicView'){
+    requireState(action==='schematicView'?await isSCH():await isPCB(),'视图目标未激活');
+    if(data.bounds) requireState(await ui.zoomToRegion(...data.bounds),'视图缩放失败');
+    else await ui.zoomToAllPrimitives();
+    await new Promise(r=>setTimeout(r,700));
+    const image=await ui.getCurrentRenderedAreaImage();
+    return {mime:image.type,bytes:Array.from(new Uint8Array(await image.arrayBuffer()))};
+}
 requireState(await isPCB(),'当前板卡未激活');
 const base = v=>({id:idOf(v),net:v.getState_Net?.()??'',layer:v.getState_Layer?.()??null,
     locked:v.getState_PrimitiveLock?.()??null});
@@ -171,13 +179,6 @@ if (action==='pcb') {
         rule:{name:config?.name,track:config?.config?.Physics?.Track,
             spacing:config?.config?.Spacing?.['Safe Spacing'],via:config?.config?.Physics?.['Via Size']},
         drc:await drc()};
-}
-if(action==='view'){
-    if(data.bounds) requireState(await ui.zoomToRegion(...data.bounds),'视图缩放失败');
-    else await ui.zoomToAllPrimitives();
-    await new Promise(r=>setTimeout(r,700));
-    const image=await ui.getCurrentRenderedAreaImage();
-    return {mime:image.type,bytes:Array.from(new Uint8Array(await image.arrayBuffer()))};
 }
 if(action==='export'){
     const file=await make.getGerberFile('mentor');

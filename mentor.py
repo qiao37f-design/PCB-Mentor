@@ -22,6 +22,7 @@ def main():
     review.add_argument("source",type=Path)
     sub.add_parser("connection", help="新建离线并联网络，验证保存、重开与六个未连焊盘")
     sub.add_parser("fault-seed", help="创建 Case 03 含测试端子的独立工程")
+    sub.add_parser("adc-seed",help="创建含采集器、上拉、去耦及接口的原理图和未布线 PCB")
     led=sub.add_parser("indicator-seed",help="从明确的低压指示灯描述生成原理图并导入两层 PCB")
     led.add_argument("--request",help="采用样板机械定位，依照示例提供完整的中文电气要求")
     led.add_argument("--blank-from",type=Path,help="仅复制确认建成且关闭、从未绘制的同一空白底稿")
@@ -46,6 +47,8 @@ def main():
     repair.add_argument("--negative-control",action="store_true",help="仅针对测试板，故意保留间隙并验证回退")
     inspect = sub.add_parser("read", help="读取已关闭的授权 .eprj3 副本，输出原始检查结果")
     inspect.add_argument("index",type=Path)
+    inspect.add_argument("--sch-view",nargs=4,type=float,metavar=("左","右","上","下"),
+                         help="另取原理图指定区域的原生视图，使用编辑器图纸坐标")
     layout = sub.add_parser("layout", help="把 connection 样板的副本布通，换窗口验证并导出")
     layout.add_argument("source", type=Path, help="connection 输出目录")
     find = sub.add_parser("library", help="在独立隐藏会话查询系统器件库")
@@ -91,6 +94,9 @@ def main():
         if args.command == "fault-seed":
             from src.pcb.defects import prototype
             result = prototype(cli,args.projects)
+        if args.command == "adc-seed":
+            from src.schematic.taps import seed
+            result=seed(cli,args.projects,"case02")
         if args.command == "fault-base":
             from src.pcb.defects import reference
             result = reference(cli,args.source)
@@ -110,7 +116,7 @@ def main():
             from src.optimization.repair import try_one
             result=try_one(cli,args.source,short_trial=args.negative_control)
         if args.command == "read":
-            result = inspect_copy(cli,args.index)
+            result = inspect_copy(cli,args.index,sch_bounds=args.sch_view)
         if args.command == "layout":
             from src.pcb.actions import run_layout
             result = run_layout(cli,args.source)

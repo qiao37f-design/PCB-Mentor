@@ -125,6 +125,9 @@ def layout(cli,source):
     save(root/"silk.json",silk)
     check(silk["ok"] and sorted(v["text"] for v in after["silk"])==["3V3","GND","PCB-MENTOR"],
           "标注或丝印未通过，请保持基准不动")
+    from src.inspection.probe import exported
+    probe=exported(root,after,spec)
+    save(root/"probe-check.json",probe)
     delta=state_delta(load(root/"saved.json"),after)
     check(review["ok"] and review["physical"]["matched"]==3 and after["count"]==2 and
           len(drills)==2 and all(r["file_match"] for r in drills) and not delta and
@@ -137,6 +140,8 @@ def layout(cli,source):
                 vias=review["vias"],tracks=len(after["lines"]),reopen_changes=delta,
                 elapsed_s=round(monotonic()-start,2),resistor=next(p["supplier"] for p in spec["parts"] if p["ref"]=="R1"))
     save(root/"result.json",result)
+    from src.reporting.indicator import render
+    render(root,root/"indicator.md",probe)
     return result
 
 

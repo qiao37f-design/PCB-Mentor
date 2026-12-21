@@ -9,3 +9,5 @@
 2026-12-19 19:30，V0.2 与基础审查通过，离线 27 项。以临时目录中的 fault-seed2 为 Case 03 未布线底稿，确认此前 8 条断开明细和关闭记录。fbase1 打开空窗口未就绪，初次检查无残留。继续检查 fbase2 操作回执。
 
 2026-12-20 17:01，Case 03 完成。检查 reports/case03、examples/case03、上级本地演示工程。临时区 D:/Temp/PCB-Mentor-dev-20261216 中的原始实测目录为 fbase2、suite1/F2/F3/F5（分别三个目录）、suite2/F1、suite3/F4、repair1、rollback1、compact3、barrier1。compact2 视为丝印反例。中断的 rollback2 用 recover-negative 只读复核到 recovered1，未重写。benchmark 及离线 50 项通过。led1 空白底稿经摘要确认后复制到 led2，led-board1 因负角度预检停止，led-board2 布通，led-board3 另验标注通过。下一步检查 indicator-full1 重开结果，继续知识库、四层和主控。
+
+2026-12-21 20:22，已核实 indicator-full1、indicator-2ma 的逻辑及重开板，完整本地工程在上级“本地演示工程/04-指示板”。执行 py -3 -X utf8 -m unittest discover -s tests 通过 58 项。核查 adc-seed1 日志，再继续经验库及四层板测试。

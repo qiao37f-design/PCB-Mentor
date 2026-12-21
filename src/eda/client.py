@@ -232,7 +232,8 @@ class Client:
         return target
 
 
-READS = {"env", "lookup", "tree", "openSCH", "openPCB", "sch", "pcb", "probe", "pinInfo", "export", "view"}
+READS = {"env", "lookup", "tree", "openSCH", "openPCB", "sch", "pcb", "probe", "pinInfo", "export",
+         "view", "schematicView"}
 
 
 class Window:

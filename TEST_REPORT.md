@@ -29,3 +29,7 @@
 [实机记录、失败样例与命令](reports/case03/README.md)和[复算](reports/case03/final/metrics.json)。fault-seed、fault-base、faults、repair、compact、barrier 在 4.1.78 上取得各自的关闭、重开和摘要证据。第一次批测的 F1 和 F4 检出但单变量校验失败，修正比较方式后分别在全新副本复测。5/5 板级检出、1/1 权限拒绝，0/6 正常对照误报。原件每次 5/5 文件未改。完整补线后 2 条原生错误降至零，半程补线被拒。另一次中断的半程候选用 recover-negative 只读重开，原来的 2 条错误仍在，新增 0，回退差异为空。
 
 首版 compact 的平移 120 mil 方案表面合格，复看图像并逐字形核对 GTO 发现文字压到 R2.1。追加丝印预检，重跑 compact 后移动 80 mil，修改两段线，锁不变，DRC 0 → 0，缩短 4.064 mm。[证据](reports/case03/compact.json)。`py -3 -X utf8 -m unittest discover -s tests` 共 50 项离线测试通过。没有仿真或实物结论。
+
+## 2026-12-21 · V0.5
+
+[Case 04 两个工程与复现](reports/case04/README.md)。20 日 indicator 一键新建，全链两次分别读到 C21190、C22975，7 条线、0 过孔、14.843751 mm、零错接漏接、零原生错误。每份 5 个来源文件未变。21 日回查 2 mA 的关闭记录、摘要、飞针表，未重发写入。缺参退出 2，未建输出。离线测试 58 项通过。

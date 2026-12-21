@@ -1,0 +1,129 @@
+{
+  "editor": "4.1.78",
+  "unit": "mil",
+  "checks": {
+    "schematic": {
+      "ok": true,
+      "matched": 3,
+      "total": 3,
+      "errors": {}
+    },
+    "sch_pads": {
+      "ok": true,
+      "matched": 3,
+      "total": 3,
+      "errors": {}
+    },
+    "board_pads": {
+      "ok": true,
+      "matched": 3,
+      "total": 3,
+      "errors": {}
+    },
+    "pad_membership": {
+      "ok": true,
+      "matched": 3,
+      "total": 3,
+      "errors": {}
+    }
+  },
+  "physical": {
+    "nets": {
+      "VPLUS": {
+        "groups": [
+          [
+            "J1.1",
+            "R1.1"
+          ]
+        ],
+        "missing": [],
+        "shorted": false,
+        "connected": true
+      },
+      "LED_A": {
+        "groups": [
+          [
+            "D1.1",
+            "R1.2"
+          ]
+        ],
+        "missing": [],
+        "shorted": false,
+        "connected": true
+      },
+      "GND": {
+        "groups": [
+          [
+            "D1.2",
+            "J1.2"
+          ]
+        ],
+        "missing": [],
+        "shorted": false,
+        "connected": true
+      }
+    },
+    "shorts": [],
+    "unknown": [],
+    "matched": 3,
+    "total": 3,
+    "ok": true
+  },
+  "bodies": {
+    "J1": [
+      200,
+      -185,
+      400,
+      -85
+    ],
+    "R1": [
+      168.504,
+      -340.748,
+      231.496,
+      -309.252
+    ],
+    "D1": [
+      368.504,
+      -340.748,
+      431.496,
+      -309.252
+    ]
+  },
+  "holes": [
+    {
+      "pin": "J1.2",
+      "api_raw": [
+        "ROUND",
+        3.937,
+        3.937
+      ],
+      "library_mil": 39.37,
+      "position_mil": [
+        350,
+        -135
+      ],
+      "consistent": false
+    },
+    {
+      "pin": "J1.1",
+      "api_raw": [
+        "ROUND",
+        3.937,
+        3.937
+      ],
+      "library_mil": 39.37,
+      "position_mil": [
+        250,
+        -135
+      ],
+      "consistent": false
+    }
+  ],
+  "drc_ok": true,
+  "drc_details": 0,
+  "drc_groups": 0,
+  "length_mm": 14.843751,
+  "vias": 0,
+  "findings": [],
+  "ok": true
+}

@@ -1,0 +1,37 @@
+{
+  "title": "Case 02 · ADS1115 四层采集板与参考面缺口",
+  "request": "检查 SCL 在模拟输入附近的投影以及四层板中第一内层 GND 是否连续。比较完整、局部缺口和叠层信息缺失三种情况。",
+  "scope": "自建教学模块，外部 3.3 V 直流、电源共地。两根 I2C 信号与 ALERT 各用 2 kΩ 候选上拉，适用性需按主机灌电流、容性负载和速度另行核算。没有实测精度或总线时序结论。",
+  "schematic_view": [120, 1060, 785, 155],
+  "parts": [
+    {"ref":"U1","supplier":"C37593","name":"ADS1115IDGSR","footprint":"MSOP-10_L3.0-W3.0-P0.50-LS5.0-BL","x":560,"y":500},
+    {"ref":"C1","supplier":"C14663","name":"CC0603KRX7R9BB104","footprint":"C0603","x":570,"y":665},
+    {"ref":"R1","supplier":"C22975","name":"0603WAF2001T5E","footprint":"R0603","x":380,"y":280},
+    {"ref":"R2","supplier":"C22975","name":"0603WAF2001T5E","footprint":"R0603","x":590,"y":280},
+    {"ref":"R3","supplier":"C22975","name":"0603WAF2001T5E","footprint":"R0603","x":800,"y":280},
+    {"ref":"J1","supplier":"C124375","name":"B-2100S02P-A110","footprint":"HDR-TH_2P-P2.54-V-M-1","x":290,"y":665},
+    {"ref":"J2","supplier":"C124375","name":"B-2100S02P-A110","footprint":"HDR-TH_2P-P2.54-V-M-1","x":290,"y":505},
+    {"ref":"J3","supplier":"C124375","name":"B-2100S02P-A110","footprint":"HDR-TH_2P-P2.54-V-M-1","x":900,"y":665},
+    {"ref":"J4","supplier":"C124375","name":"B-2100S02P-A110","footprint":"HDR-TH_2P-P2.54-V-M-1","x":290,"y":385},
+    {"ref":"J5","supplier":"C124375","name":"B-2100S02P-A110","footprint":"HDR-TH_2P-P2.54-V-M-1","x":900,"y":505}
+  ],
+  "pin_names": {"U1.1":"ADDR","U1.2":"ALERT/RDY","U1.3":"GND","U1.4":"AIN0","U1.5":"AIN1","U1.6":"AIN2","U1.7":"AIN3","U1.8":"VDD","U1.9":"SDA","U1.10":"SCL"},
+  "nets": {
+    "VCC":["J1.1","U1.8","C1.1","R1.1","R2.1","R3.1"],
+    "GND":["J1.2","J5.2","U1.1","U1.3","C1.2"],
+    "AIN0":["U1.4","J2.1"],
+    "AIN1":["U1.5","J2.2"],
+    "AIN2":["U1.6","J4.1"],
+    "AIN3":["U1.7","J4.2"],
+    "SCL":["U1.10","R1.2","J3.1"],
+    "SDA":["U1.9","R2.2","J3.2"],
+    "ALERT":["U1.2","R3.2","J5.1"]
+  },
+  "sources": [
+    {"version":"TI SBAS444E, 2024-12","section":"Table 4-1, 9.1.1, 11.1","url":"https://www.ti.com/lit/ds/symlink/ads1115.pdf"},
+    {"version":"TI SCAA082A","section":"Figure 9-10, p.12","url":"https://www.ti.com/lit/an/scaa082a/scaa082a.pdf#page=12"}
+  ],
+  "expected": {"layers":4,"signal":"SCL","signal_layer":1,"reference":"GND","reference_layer":15,"continuous":"连续","gap":"跨隙风险","unknown":"待确认"},
+  "protected": ["J1","J2","J3","J4","J5"],
+  "frame": [0,-1400,1900,0]
+}

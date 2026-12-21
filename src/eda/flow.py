@@ -61,10 +61,13 @@ def stable(window, path, refs):
     check(False, "未确认 4.1.78 的图元落盘，保留候选并停止，禁止重发导入")
 
 
-def read_pair(win, directory, prefix=""):
+def read_pair(win, directory, prefix="", *, sch_bounds=None):
     win.step("openSCH")
     sch = win.step("sch")
     save(directory/(prefix+"sch.json"),sch)
+    if sch_bounds:
+        from src.pcb.actions import capture
+        capture(win,directory,sch_bounds,schematic=True)
     win.step("openPCB")
     pcb = win.step("pcb")
     save(directory/(prefix+"pcb.json"),pcb)
@@ -148,7 +151,7 @@ def create(cli, projects, spec, *, extra=False, wire_builder=parallel, blank_fro
                 check(tree["context"][key]==second["context"][key],"文档身份变化")
             if extra:
                 check(extra_id in [v["id"] for v in second["sheets"]],"附加图纸丢失")
-            sch, pcb = read_pair(w,out,"re-")
+            sch, pcb = read_pair(w,out,"re-",sch_bounds=spec.get("schematic_view"))
         reopened = manifest(path.parent)
         save(out/"design-hashes.json",dict(saved=written,reopened=reopened))
         check(written==reopened,"只读重开后文件变化")
@@ -177,7 +180,7 @@ def connection(cli, projects):
     return result
 
 
-def inspect_copy(cli, index):
+def inspect_copy(cli, index, *, sch_bounds=None):
     """只读取关闭的副本。原件既不打开也不修改。"""
     cli.check_closed(index)
     before = manifest(index.parent)
@@ -185,7 +188,7 @@ def inspect_copy(cli, index):
     try:
         with cli.session(p) as w:
             save(cli.output/"tree.json",w.attach())
-            sch,pcb = read_pair(w,cli.output)
+            sch,pcb = read_pair(w,cli.output,sch_bounds=sch_bounds)
     finally:
         after = manifest(index.parent)
         save(cli.output/"source-hashes.json",dict(before=before,after=after))

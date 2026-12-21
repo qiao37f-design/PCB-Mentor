@@ -48,3 +48,7 @@ py -3 -X utf8 mentor.py --out runs/open review examples/open.json
 ![编辑器导出的两层样板](reports/layout-1219/board.png)
 
 上图使用本机嘉立创 EDA 直接导出，仅作读数复核。此样板未做上电和生产验证。
+
+## 从中文需求生成两层板
+
+在已配置的全离线环境下运行 `py -3 -X utf8 mentor.py --out runs/led indicator`。先从[设计输入](examples/indicator.json)核对适用范围。[指示板验证及另一种输入](reports/case04/README.md)含原理图、板图和飞针证据。

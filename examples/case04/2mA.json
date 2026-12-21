@@ -1,0 +1,1137 @@
+{
+  "spec": {
+    "title": "Case 04 · 低压红色指示灯",
+    "request": "请设计一块两层红色 LED 指示灯板，输入 3.3 V ±5% DC，电流不超过 2 mA，采用 KT-0603R 和 2.54 mm 双针排针，1脚接正极，2脚接GND。",
+    "requirements": {
+      "v": 3.3,
+      "tolerance_percent": 5.0,
+      "limit_ma": 2.0,
+      "layers": 2,
+      "led": "KT-0603R",
+      "connector_pitch_mm": 2.54,
+      "plus": "J1.1",
+      "ground": "J1.2"
+    },
+    "mechanical": {
+      "unit": "mil",
+      "frame": [
+        0,
+        -560,
+        600,
+        0
+      ],
+      "fixed": {
+        "J1": [
+          300,
+          -135,
+          0
+        ]
+      },
+      "axis_y": [
+        -325,
+        -380,
+        -435
+      ],
+      "component_x": {
+        "R1": 200,
+        "D1": 400
+      }
+    },
+    "frame": [
+      0,
+      -560,
+      600,
+      0
+    ],
+    "protected": [
+      "J1"
+    ],
+    "candidates": [
+      {
+        "supplier": "C21190",
+        "name": "0603WAF1001T5E",
+        "ohm": 1000,
+        "part_tolerance_percent": 1,
+        "rated_mw": 100,
+        "r_min_ohm": 990.0,
+        "v_max": 3.465,
+        "i_upper_ma": 3.5,
+        "p_upper_mw": 12.1275,
+        "eligible": false,
+        "footprint": "R0603",
+        "source": "https://www.lcsc.com/product-detail/C21190.html"
+      },
+      {
+        "supplier": "C22975",
+        "name": "0603WAF2001T5E",
+        "ohm": 2000,
+        "part_tolerance_percent": 1,
+        "rated_mw": 100,
+        "r_min_ohm": 1980.0,
+        "v_max": 3.465,
+        "i_upper_ma": 1.75,
+        "p_upper_mw": 6.06375,
+        "eligible": true,
+        "footprint": "R0603",
+        "source": "https://www.lcsc.com/product-detail/C22975.html"
+      }
+    ],
+    "strategy": "从满足保守上限的两只电阻中取阻值较小者。无最低亮度或最低电流保证。",
+    "domains": {
+      "电源入口": [
+        "J1"
+      ],
+      "限流": [
+        "R1"
+      ],
+      "指示": [
+        "D1"
+      ]
+    },
+    "parts": [
+      {
+        "ref": "J1",
+        "name": "B-2100S02P-A110",
+        "supplier": "C124375",
+        "footprint": "HDR-TH_2P-P2.54-V-M-1",
+        "x": 860,
+        "y": 430
+      },
+      {
+        "ref": "R1",
+        "name": "0603WAF2001T5E",
+        "supplier": "C22975",
+        "footprint": "R0603",
+        "x": 560,
+        "y": 490,
+        "rotation": 90
+      },
+      {
+        "ref": "D1",
+        "name": "KT-0603R",
+        "supplier": "C2286",
+        "footprint": "LED0603-R-RD",
+        "x": 420,
+        "y": 380
+      }
+    ],
+    "nets": {
+      "VPLUS": [
+        "J1.1",
+        "R1.1"
+      ],
+      "LED_A": [
+        "R1.2",
+        "D1.1"
+      ],
+      "GND": [
+        "D1.2",
+        "J1.2"
+      ]
+    },
+    "references": [
+      "https://item.szlcsc.com/2659.html",
+      "https://www.lcsc.com/product-detail/C124375.html"
+    ],
+    "acceptance": "J1.1 串 R1 至 D1 阳极，D1 阴极回 J1.2。通电前核对封装极性。原理图和 PCB 都是 3 件、6 个端点，3 个必连网全部布通，2 层，锁定 J1。不允许额外错误或未识别几何。",
+    "scope": "项目自定演示输入，限低压教学，使用独立限流直流电源。未验证亮度、反接保护或实物。"
+  },
+  "sch": {
+    "parts": [
+      {
+        "ref": "J1",
+        "id": "b53bc79a8333e511",
+        "x": 860,
+        "y": 430,
+        "rot": 0,
+        "pins": [
+          {
+            "n": "1",
+            "x": 840,
+            "y": 435,
+            "name": "1",
+            "direction": 180
+          },
+          {
+            "n": "2",
+            "x": 840,
+            "y": 425,
+            "name": "2",
+            "direction": 180
+          }
+        ],
+        "supplier": "C124375",
+        "part": "B-2100S02P-A110"
+      },
+      {
+        "ref": "R1",
+        "id": "74a3fae04947de7f",
+        "x": 560,
+        "y": 490,
+        "rot": 270,
+        "pins": [
+          {
+            "n": "2",
+            "x": 560,
+            "y": 470,
+            "name": "2",
+            "direction": 270
+          },
+          {
+            "n": "1",
+            "x": 560,
+            "y": 510,
+            "name": "1",
+            "direction": 90
+          }
+        ],
+        "supplier": "C22975",
+        "part": "0603WAF2001T5E"
+      },
+      {
+        "ref": "D1",
+        "id": "e417830b76bc5aeb",
+        "x": 420,
+        "y": 380,
+        "rot": 0,
+        "pins": [
+          {
+            "n": "2",
+            "x": 400,
+            "y": 385,
+            "name": "K",
+            "direction": 180
+          },
+          {
+            "n": "1",
+            "x": 440,
+            "y": 385,
+            "name": "A",
+            "direction": 0
+          }
+        ],
+        "supplier": "C2286",
+        "part": "KT-0603R"
+      }
+    ],
+    "wires": [
+      {
+        "net": "VPLUS",
+        "line": [
+          560,
+          510,
+          560,
+          560,
+          560,
+          560,
+          790,
+          560,
+          790,
+          560,
+          790,
+          435,
+          790,
+          435,
+          840,
+          435
+        ]
+      },
+      {
+        "net": "LED_A",
+        "line": [
+          440,
+          385,
+          560,
+          385,
+          560,
+          385,
+          560,
+          470
+        ]
+      },
+      {
+        "net": "GND",
+        "line": [
+          840,
+          425,
+          790,
+          425,
+          790,
+          425,
+          790,
+          300,
+          790,
+          300,
+          340,
+          300,
+          340,
+          300,
+          340,
+          385,
+          340,
+          385,
+          400,
+          385
+        ]
+      }
+    ],
+    "map": [
+      {
+        "ref": "J1",
+        "supplier": "C124375",
+        "part": "B-2100S02P-A110",
+        "pins": [
+          {
+            "n": "1",
+            "net": "VPLUS"
+          },
+          {
+            "n": "2",
+            "net": "GND"
+          }
+        ]
+      },
+      {
+        "ref": "R1",
+        "supplier": "C22975",
+        "part": "0603WAF2001T5E",
+        "pins": [
+          {
+            "n": "1",
+            "net": "VPLUS"
+          },
+          {
+            "n": "2",
+            "net": "LED_A"
+          }
+        ]
+      },
+      {
+        "ref": "D1",
+        "supplier": "C2286",
+        "part": "KT-0603R",
+        "pins": [
+          {
+            "n": "1",
+            "net": "LED_A"
+          },
+          {
+            "n": "2",
+            "net": "GND"
+          }
+        ]
+      }
+    ],
+    "pads": "!PADS-POWERPCB-V9.0-MILS-CP936! Created by EasyEDA Pro V4.1.78\r\n*REMARK* Schematic -- 2026-12-20 17:07:38\r\n*REMARK*  \r\n\r\n*PART*       ITEMS\r\nJ1      HDR-TH_2P-P2.54-V-M-1\r\nR1      R0603\r\nD1      LED0603-R-RD\r\n*NET*\r\n*SIGNAL* VPLUS\r\nJ1.1 R1.1 \r\n*SIGNAL* GND\r\nJ1.2 D1.2 \r\n*SIGNAL* LED_A\r\nR1.2 D1.1 \r\n\r\n*END*     OF ASCII OUTPUT FILE\r\n",
+    "drc": []
+  },
+  "board": {
+    "schema": 1,
+    "unit": "mil",
+    "editor": "4.1.78",
+    "components": [
+      {
+        "ref": "J1",
+        "id": "120d8b92fdbec7d1",
+        "net": "",
+        "layer": 1,
+        "locked": true,
+        "x": 300,
+        "y": -135,
+        "rot": 0,
+        "supplier": "C124375",
+        "part": "B-2100S02P-A110",
+        "footprint": {
+          "name": "HDR-TH_2P-P2.54-V-M-1"
+        },
+        "name": "={Manufacturer Part}",
+        "pads": [
+          {
+            "id": "120d8b92fdbec7d1e6",
+            "n": "2",
+            "x": 350,
+            "y": -135,
+            "rot": 0,
+            "net": "GND",
+            "layer": 12,
+            "shape": [
+              "ELLIPSE",
+              70.9,
+              70.9
+            ],
+            "drill": [
+              "ROUND",
+              39.37,
+              39.37
+            ],
+            "plated": true,
+            "locked": true,
+            "special": []
+          },
+          {
+            "id": "120d8b92fdbec7d1e7",
+            "n": "1",
+            "x": 250,
+            "y": -135,
+            "rot": 0,
+            "net": "VPLUS",
+            "layer": 12,
+            "shape": [
+              "RECT",
+              70.9,
+              70.9,
+              0
+            ],
+            "drill": [
+              "ROUND",
+              39.37,
+              39.37
+            ],
+            "plated": true,
+            "locked": true,
+            "special": []
+          }
+        ]
+      },
+      {
+        "ref": "R1",
+        "id": "f912a21cd0216c59",
+        "net": "",
+        "layer": 1,
+        "locked": false,
+        "x": 200,
+        "y": -325,
+        "rot": 0,
+        "supplier": "C22975",
+        "part": "0603WAF2001T5E",
+        "footprint": {
+          "name": "R0603"
+        },
+        "name": "={Value}",
+        "pads": [
+          {
+            "id": "f912a21cd0216c59e12",
+            "n": "2",
+            "x": 229.7,
+            "y": -325,
+            "rot": 0,
+            "net": "LED_A",
+            "layer": 1,
+            "shape": [
+              "RECT",
+              31.8,
+              34,
+              0
+            ],
+            "drill": null,
+            "plated": true,
+            "locked": false,
+            "special": []
+          },
+          {
+            "id": "f912a21cd0216c59e13",
+            "n": "1",
+            "x": 170.3,
+            "y": -325,
+            "rot": 0,
+            "net": "VPLUS",
+            "layer": 1,
+            "shape": [
+              "RECT",
+              31.8,
+              34,
+              0
+            ],
+            "drill": null,
+            "plated": true,
+            "locked": false,
+            "special": []
+          }
+        ]
+      },
+      {
+        "ref": "D1",
+        "id": "3f444d0e48f43166",
+        "net": "",
+        "layer": 1,
+        "locked": false,
+        "x": 400,
+        "y": -325,
+        "rot": 180,
+        "supplier": "C2286",
+        "part": "KT-0603R",
+        "footprint": {
+          "name": "LED0603-R-RD"
+        },
+        "name": "={Manufacturer Part}",
+        "pads": [
+          {
+            "id": "3f444d0e48f43166e11",
+            "n": "1",
+            "x": 366.5,
+            "y": -325,
+            "rot": -90.00000000000001,
+            "net": "LED_A",
+            "layer": 1,
+            "shape": [
+              "RECT",
+              31.5,
+              31.5,
+              0
+            ],
+            "drill": null,
+            "plated": true,
+            "locked": false,
+            "special": []
+          },
+          {
+            "id": "3f444d0e48f43166e12",
+            "n": "2",
+            "x": 433.5,
+            "y": -325,
+            "rot": -90.00000000000001,
+            "net": "GND",
+            "layer": 1,
+            "shape": [
+              "RECT",
+              31.5,
+              31.5,
+              0
+            ],
+            "drill": null,
+            "plated": true,
+            "locked": false,
+            "special": []
+          }
+        ]
+      }
+    ],
+    "padCount": 6,
+    "standalone": [],
+    "count": 2,
+    "layers": [
+      {
+        "id": 1,
+        "name": "Top Layer",
+        "type": "SIGNAL",
+        "color": "#ff0000",
+        "transparency": 0,
+        "inactiveColor": "#7f0000",
+        "inactiveTransparency": 50,
+        "layerStatus": 1,
+        "locked": false
+      },
+      {
+        "id": 2,
+        "name": "Bottom Layer",
+        "type": "SIGNAL",
+        "color": "#0000ff",
+        "transparency": 0,
+        "inactiveColor": "#00007f",
+        "inactiveTransparency": 50,
+        "layerStatus": 1,
+        "locked": false
+      }
+    ],
+    "physical": null,
+    "nets": [
+      "VPLUS",
+      "LED_A",
+      "GND"
+    ],
+    "pads": "!PADS-POWERPCB-V9.0-MILS-CP936! Created by EasyEDA Pro V4.1.78\r\n*REMARK* Board1 : PCB1 -- 2026-12-20 17:07:44\r\n*REMARK*  \r\n\r\n*PART*       ITEMS\r\nJ1      HDR-TH_2P-P2.54-V-M-1\r\nR1      R0603\r\nD1      LED0603-R-RD\r\n*NET*\r\n*SIGNAL* VPLUS\r\nJ1.1 R1.1 \r\n*SIGNAL* GND\r\nJ1.2 D1.2 \r\n*SIGNAL* LED_A\r\nR1.2 D1.1 \r\n\r\n*END*     OF ASCII OUTPUT FILE\r\n",
+    "lines": [
+      {
+        "id": "4c0a04f47c3b5d1d",
+        "net": "VPLUS",
+        "layer": 1,
+        "locked": false,
+        "start": [
+          250,
+          -135
+        ],
+        "end": [
+          250,
+          -190.15
+        ],
+        "width": 10
+      },
+      {
+        "id": "c05856cadf8e92dc",
+        "net": "VPLUS",
+        "layer": 1,
+        "locked": false,
+        "start": [
+          250,
+          -190.15
+        ],
+        "end": [
+          170.3,
+          -269.85
+        ],
+        "width": 10
+      },
+      {
+        "id": "fe28c4008fe0d96e",
+        "net": "VPLUS",
+        "layer": 1,
+        "locked": false,
+        "start": [
+          170.3,
+          -269.85
+        ],
+        "end": [
+          170.3,
+          -325
+        ],
+        "width": 10
+      },
+      {
+        "id": "73587eef9fbef9ac",
+        "net": "LED_A",
+        "layer": 1,
+        "locked": false,
+        "start": [
+          229.7,
+          -325
+        ],
+        "end": [
+          366.5,
+          -325
+        ],
+        "width": 10
+      },
+      {
+        "id": "a63ddb9a5a21633b",
+        "net": "GND",
+        "layer": 1,
+        "locked": false,
+        "start": [
+          350,
+          -135
+        ],
+        "end": [
+          350,
+          -188.25
+        ],
+        "width": 10
+      },
+      {
+        "id": "c2e454967e611ce0",
+        "net": "GND",
+        "layer": 1,
+        "locked": false,
+        "start": [
+          350,
+          -188.25
+        ],
+        "end": [
+          433.5,
+          -271.75
+        ],
+        "width": 10
+      },
+      {
+        "id": "6a1f4d35e0eb713f",
+        "net": "GND",
+        "layer": 1,
+        "locked": false,
+        "start": [
+          433.5,
+          -271.75
+        ],
+        "end": [
+          433.5,
+          -325
+        ],
+        "width": 10
+      }
+    ],
+    "arcs": [],
+    "vias": [],
+    "frames": [
+      {
+        "id": "93a6ad8c2ee4b778",
+        "net": "",
+        "layer": 11,
+        "locked": false,
+        "source": [
+          0,
+          -560,
+          "L",
+          0,
+          0,
+          600,
+          0,
+          600,
+          -560,
+          0,
+          -560
+        ],
+        "width": 10
+      }
+    ],
+    "polylines": [],
+    "keepouts": [],
+    "fills": [],
+    "pours": [],
+    "poured": [],
+    "silk": [
+      {
+        "id": "edac2bf22caabab8",
+        "net": "",
+        "layer": 3,
+        "locked": false,
+        "x": 64,
+        "y": -157,
+        "rot": 0,
+        "height": 42,
+        "text": "3V3"
+      },
+      {
+        "id": "4f205478da6b0544",
+        "net": "",
+        "layer": 3,
+        "locked": false,
+        "x": 450,
+        "y": -157,
+        "rot": 0,
+        "height": 42,
+        "text": "GND"
+      },
+      {
+        "id": "f640bbfaed276ebd",
+        "net": "",
+        "layer": 3,
+        "locked": false,
+        "x": 160,
+        "y": -515,
+        "rot": 0,
+        "height": 42,
+        "text": "PCB-MENTOR"
+      }
+    ],
+    "rule": {
+      "name": "JLCPCB Capability(Two Layers Board)",
+      "track": {
+        "copperThickness1oz": {
+          "editName": "copperThickness1oz",
+          "unit": "mm",
+          "isSetDefault": true,
+          "form": {
+            "status": 1,
+            "data": {
+              "1": {
+                "minValue": 0.127,
+                "defaultValue": 0.254,
+                "maxValue": 2.54
+              }
+            }
+          }
+        },
+        "copperThickness2oz": {
+          "editName": "copperThickness2oz",
+          "unit": "mm",
+          "isSetDefault": false,
+          "form": {
+            "status": 1,
+            "data": {
+              "1": {
+                "minValue": 0.20299933999999997,
+                "defaultValue": 0.254,
+                "maxValue": 2.54
+              }
+            }
+          }
+        }
+      },
+      "spacing": {
+        "copperThickness1oz": {
+          "editName": "copperThickness1oz",
+          "unit": "mm",
+          "isSetDefault": true,
+          "column": [
+            "Track",
+            "SMD Pad",
+            "TH Pad",
+            "SMD Test Point",
+            "TH Test Point",
+            "Via",
+            "Fill Region/Teardrop",
+            "Copper/Plane Zone",
+            "Slot Region",
+            "Line",
+            "Text/Image",
+            "Board Outline"
+          ],
+          "row": [
+            "Track",
+            "SMD Pad",
+            "TH Pad",
+            "SMD Test Point",
+            "TH Test Point",
+            "Via",
+            "Fill Region/Teardrop",
+            "Copper/Plane Zone",
+            "Slot Region",
+            "Line",
+            "Text/Image",
+            "Board Outline",
+            "Hole"
+          ],
+          "status": 0,
+          "tables": {
+            "1": {
+              "status": 1,
+              "content": [
+                [
+                  0.10199878
+                ],
+                [
+                  0.15200122,
+                  0.15200122
+                ],
+                [
+                  0.15200122,
+                  0.15200122,
+                  0.15200122
+                ],
+                [
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122
+                ],
+                [
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122
+                ],
+                [
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122
+                ],
+                [
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122
+                ],
+                [
+                  0.254,
+                  0.254,
+                  0.254,
+                  0.254,
+                  0.254,
+                  0.254,
+                  0.254,
+                  0.254
+                ],
+                [
+                  0.29999939999999997,
+                  0.15239999999999998,
+                  0.15239999999999998,
+                  0.15239999999999998,
+                  0.15239999999999998,
+                  0.15239999999999998,
+                  0.15239999999999998,
+                  0.254,
+                  0.15239999999999998
+                ],
+                [
+                  0.15239999999999998,
+                  0.15239999999999998,
+                  0.15239999999999998,
+                  0.15239999999999998,
+                  0.15239999999999998,
+                  0.15239999999999998,
+                  0.15239999999999998,
+                  0.254,
+                  0.29999939999999997,
+                  0.15239999999999998
+                ],
+                [
+                  0.15239999999999998,
+                  0.15239999999999998,
+                  0.15239999999999998,
+                  0.15239999999999998,
+                  0.15239999999999998,
+                  0.15239999999999998,
+                  0.15239999999999998,
+                  0.254,
+                  0.15239999999999998,
+                  0.15239999999999998,
+                  0.15239999999999998
+                ],
+                [
+                  0.29972,
+                  0.29972,
+                  0.29972,
+                  0.29972,
+                  0.29972,
+                  0.29972,
+                  0.29972,
+                  0.254,
+                  0.29972,
+                  0.29972,
+                  0.29972
+                ],
+                [
+                  0.1759966,
+                  0.1759966,
+                  0.1759966,
+                  0.1759966,
+                  0.1759966,
+                  0.1759966,
+                  0.1759966,
+                  0.254,
+                  0.1759966,
+                  0.1759966,
+                  0.1759966,
+                  0.1759966
+                ]
+              ]
+            }
+          }
+        },
+        "copperThickness2oz": {
+          "editName": "copperThickness2oz",
+          "unit": "mm",
+          "isSetDefault": false,
+          "column": [
+            "Track",
+            "SMD Pad",
+            "TH Pad",
+            "SMD Test Point",
+            "TH Test Point",
+            "Via",
+            "Fill Region/Teardrop",
+            "Copper/Plane Zone",
+            "Slot Region",
+            "Line",
+            "Text/Image",
+            "Board Outline"
+          ],
+          "row": [
+            "Track",
+            "SMD Pad",
+            "TH Pad",
+            "SMD Test Point",
+            "TH Test Point",
+            "Via",
+            "Fill Region/Teardrop",
+            "Copper/Plane Zone",
+            "Slot Region",
+            "Line",
+            "Text/Image",
+            "Board Outline",
+            "Hole"
+          ],
+          "status": 0,
+          "tables": {
+            "1": {
+              "status": 1,
+              "content": [
+                [
+                  0.20299933999999997
+                ],
+                [
+                  0.15200122,
+                  0.15200122
+                ],
+                [
+                  0.15200122,
+                  0.15200122,
+                  0.15200122
+                ],
+                [
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122
+                ],
+                [
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122
+                ],
+                [
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122
+                ],
+                [
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122
+                ],
+                [
+                  0.254,
+                  0.254,
+                  0.254,
+                  0.254,
+                  0.254,
+                  0.254,
+                  0.254,
+                  0.254
+                ],
+                [
+                  0.29999939999999997,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.254,
+                  0.15200122
+                ],
+                [
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.254,
+                  0.15200122,
+                  0.15200122
+                ],
+                [
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.254,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122
+                ],
+                [
+                  0.29999939999999997,
+                  0.29999939999999997,
+                  0.29999939999999997,
+                  0.29999939999999997,
+                  0.29999939999999997,
+                  0.29999939999999997,
+                  0.29999939999999997,
+                  0.254,
+                  0.29999939999999997,
+                  0.29999939999999997,
+                  0.29999939999999997
+                ],
+                [
+                  0.1759966,
+                  0.1759966,
+                  0.1759966,
+                  0.1759966,
+                  0.1759966,
+                  0.1759966,
+                  0.1759966,
+                  0.254,
+                  0.1759966,
+                  0.1759966,
+                  0.1759966,
+                  0.1759966
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "via": {
+        "viaSize": {
+          "editName": "viaSize",
+          "unit": "mm",
+          "isSetDefault": true,
+          "form": {
+            "viaOuterdiameterMin": 0.49999899999999997,
+            "viaOuterdiameterMax": 10.00000032,
+            "viaOuterdiameterDefault": 0.61000132,
+            "viaInnerdiameterMin": 0.29999939999999997,
+            "viaInnerdiameterMax": 6.2999975599999996,
+            "viaInnerdiameterDefault": 0.30499812
+          }
+        }
+      }
+    },
+    "drc": {
+      "groups": [],
+      "issues": [],
+      "pass": true
+    }
+  },
+  "bodies": {
+    "J1": [
+      200,
+      -185,
+      400,
+      -85
+    ],
+    "R1": [
+      168.504,
+      -340.748,
+      231.496,
+      -309.252
+    ],
+    "D1": [
+      368.504,
+      -340.748,
+      431.496,
+      -309.252
+    ]
+  },
+  "holes": [
+    {
+      "pin": "J1.2",
+      "api_raw": [
+        "ROUND",
+        3.937,
+        3.937
+      ],
+      "library_mil": 39.37,
+      "position_mil": [
+        350,
+        -135
+      ],
+      "consistent": false
+    },
+    {
+      "pin": "J1.1",
+      "api_raw": [
+        "ROUND",
+        3.937,
+        3.937
+      ],
+      "library_mil": 39.37,
+      "position_mil": [
+        250,
+        -135
+      ],
+      "consistent": false
+    }
+  ],
+  "source": "实机关闭重开的离线数据，已移除封装库和工程标识"
+}

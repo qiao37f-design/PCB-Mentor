@@ -37,3 +37,7 @@
 ## 2026-12-22 · V0.6
 
 运行 py -3 -X utf8 -m unittest discover -s tests 共 66 项通过。运行 mentor.py --out runs/experience-v06 learn-demo，memory recall 和 compare 实测从新库读回第一版，比较一处移动、两段线、零过孔变化。[7 次事件和对照](reports/learning/history.json)展示候选序列 80、80、80、40、80、40、80 mil。自动核准分别取自 [80 mil](reports/case03/compact.json) 及 [40 mil](reports/case03/compact40.json) 的实测证据。禁用、回退及差异为本地软件验证，不代表模型训练。
+
+## 0.7 · 四层采集板
+
+[Case 02 实机和复现](reports/case02/README.md)。4.1.78 自建两版均为 9/9，0 条原生违规。U1.10 至 R1.2 全长 10.625362 mm，分别测得 0 和 2.032 mm 缺口。另有接口段 2.032 mm 在两版均需复核。去除层序证据的离线反例为待确认。`py -3 -X utf8 -m unittest discover -s tests` 通过 77 项。最初测试错误假定第二内层有实心电源铜区，按实际走线改为额外注入一个铜区并确认被拒绝。制造包和快照结果一致。

@@ -131,7 +131,7 @@ def create(cli, projects, spec, *, extra=False, wire_builder=parallel, blank_fro
             save(out/"placed.json",actual)
             wires = wire_builder(spec,actual["parts"])
             save(out/"wiring.json",wires)
-            w.step("wire",wires=wires)
+            w.step("wire",wires=wires,unused=spec.get("unused",[]))
             sch = w.step("sch")
             save(out/"sch.json",sch)
             checks = verify_schematic(spec,sch)

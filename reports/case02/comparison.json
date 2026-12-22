@@ -1,0 +1,483 @@
+{
+  "method": "重开记录与制造包复核",
+  "matched": true,
+  "records": {
+    "continuous": {
+      "editor": "4.1.78",
+      "connected": 9,
+      "drc": 0,
+      "length_mm": 203.842012,
+      "vias": 9,
+      "rule_name": "JLCPCB Capability(Two Layers Board)",
+      "reference": {
+        "rule": "REF-01",
+        "signal": "SCL",
+        "pins": [
+          "U1.10",
+          "R1.2"
+        ],
+        "signal_layer": 1,
+        "reference": "GND",
+        "layer": 15,
+        "physical_status": "待确认板厂压合参数",
+        "status": "连续",
+        "ok": true,
+        "gaps_mil": [],
+        "order": [
+          1,
+          15,
+          16,
+          2
+        ],
+        "basis": "本案例明示铜层顺序、编辑器启用层名与四份导出铜图互证",
+        "inspected_mil": [
+          [
+            [
+              983.1,
+              -660.6
+            ],
+            [
+              1025,
+              -660.6
+            ]
+          ],
+          [
+            [
+              1025,
+              -660.6
+            ],
+            [
+              1125,
+              -560.6
+            ]
+          ],
+          [
+            [
+              1125,
+              -560.6
+            ],
+            [
+              1360,
+              -560.6
+            ]
+          ]
+        ],
+        "interface_mil": [
+          [
+            [
+              1360,
+              -560.6
+            ],
+            [
+              1660,
+              -560.6
+            ]
+          ]
+        ],
+        "interface_uncovered_mil": [
+          [
+            [
+              1580.0,
+              -560.6
+            ],
+            [
+              1660,
+              -560.6
+            ]
+          ]
+        ],
+        "uncovered_mm": 0.0,
+        "length_mm": 10.625362,
+        "source": "TI SCAA082A 第 12 页图 9、图 10 及 G1 实际矩形投影",
+        "impact": "缺口可能使高频回流绕行。仅评估信号中心线，不量化噪声或转换精度。",
+        "fix": "在许可区域补齐参考地或移动信号，重新导出并复核。另查接口尾段。",
+        "verify": "复核层序、地脚连通、投影区间和原生 DRC"
+      },
+      "proximity": [
+        {
+          "digital": "SCL",
+          "analog": "AIN3",
+          "gap_mil": 53.1,
+          "digital_segment": [
+            [
+              983.1,
+              -660.6
+            ],
+            [
+              1025,
+              -660.6
+            ]
+          ],
+          "analog_segment": [
+            [
+              983.1,
+              -719.7
+            ],
+            [
+              1040,
+              -719.7
+            ]
+          ],
+          "layer": [
+            1
+          ]
+        },
+        {
+          "digital": "SDA",
+          "analog": "AIN3",
+          "gap_mil": 33.4,
+          "digital_segment": [
+            [
+              983.1,
+              -680.3
+            ],
+            [
+              1040,
+              -680.3
+            ]
+          ],
+          "analog_segment": [
+            [
+              983.1,
+              -719.7
+            ],
+            [
+              1040,
+              -719.7
+            ]
+          ],
+          "layer": [
+            1
+          ]
+        },
+        {
+          "digital": "ALERT",
+          "analog": "AIN0",
+          "gap_mil": 33.4,
+          "digital_segment": [
+            [
+              816.9,
+              -680.3
+            ],
+            [
+              725,
+              -680.3
+            ]
+          ],
+          "analog_segment": [
+            [
+              816.9,
+              -719.7
+            ],
+            [
+              785,
+              -719.7
+            ]
+          ],
+          "layer": [
+            1
+          ]
+        }
+      ]
+    },
+    "gap": {
+      "editor": "4.1.78",
+      "connected": 9,
+      "drc": 0,
+      "length_mm": 203.842012,
+      "vias": 9,
+      "rule_name": "JLCPCB Capability(Two Layers Board)",
+      "reference": {
+        "rule": "REF-01",
+        "signal": "SCL",
+        "pins": [
+          "U1.10",
+          "R1.2"
+        ],
+        "signal_layer": 1,
+        "reference": "GND",
+        "layer": 15,
+        "physical_status": "待确认板厂压合参数",
+        "status": "跨隙风险",
+        "ok": false,
+        "gaps_mil": [
+          [
+            [
+              1190.0,
+              -560.6
+            ],
+            [
+              1270.0,
+              -560.6
+            ]
+          ]
+        ],
+        "order": [
+          1,
+          15,
+          16,
+          2
+        ],
+        "basis": "本案例明示铜层顺序、编辑器启用层名与四份导出铜图互证",
+        "inspected_mil": [
+          [
+            [
+              983.1,
+              -660.6
+            ],
+            [
+              1025,
+              -660.6
+            ]
+          ],
+          [
+            [
+              1025,
+              -660.6
+            ],
+            [
+              1125,
+              -560.6
+            ]
+          ],
+          [
+            [
+              1125,
+              -560.6
+            ],
+            [
+              1360,
+              -560.6
+            ]
+          ]
+        ],
+        "interface_mil": [
+          [
+            [
+              1360,
+              -560.6
+            ],
+            [
+              1660,
+              -560.6
+            ]
+          ]
+        ],
+        "interface_uncovered_mil": [
+          [
+            [
+              1580.0,
+              -560.6
+            ],
+            [
+              1660,
+              -560.6
+            ]
+          ]
+        ],
+        "uncovered_mm": 2.032,
+        "length_mm": 10.625362,
+        "source": "TI SCAA082A 第 12 页图 9、图 10 及 G1 实际矩形投影",
+        "impact": "缺口可能使高频回流绕行。仅评估信号中心线，不量化噪声或转换精度。",
+        "fix": "在许可区域补齐参考地或移动信号，重新导出并复核。另查接口尾段。",
+        "verify": "复核层序、地脚连通、投影区间和原生 DRC"
+      },
+      "proximity": [
+        {
+          "digital": "SCL",
+          "analog": "AIN3",
+          "gap_mil": 53.1,
+          "digital_segment": [
+            [
+              983.1,
+              -660.6
+            ],
+            [
+              1025,
+              -660.6
+            ]
+          ],
+          "analog_segment": [
+            [
+              983.1,
+              -719.7
+            ],
+            [
+              1040,
+              -719.7
+            ]
+          ],
+          "layer": [
+            1
+          ]
+        },
+        {
+          "digital": "SDA",
+          "analog": "AIN3",
+          "gap_mil": 33.4,
+          "digital_segment": [
+            [
+              983.1,
+              -680.3
+            ],
+            [
+              1040,
+              -680.3
+            ]
+          ],
+          "analog_segment": [
+            [
+              983.1,
+              -719.7
+            ],
+            [
+              1040,
+              -719.7
+            ]
+          ],
+          "layer": [
+            1
+          ]
+        },
+        {
+          "digital": "ALERT",
+          "analog": "AIN0",
+          "gap_mil": 33.4,
+          "digital_segment": [
+            [
+              816.9,
+              -680.3
+            ],
+            [
+              725,
+              -680.3
+            ]
+          ],
+          "analog_segment": [
+            [
+              816.9,
+              -719.7
+            ],
+            [
+              785,
+              -719.7
+            ]
+          ],
+          "layer": [
+            1
+          ]
+        }
+      ]
+    },
+    "unknown": {
+      "editor": "4.1.78",
+      "connected": 9,
+      "drc": 0,
+      "length_mm": 203.842012,
+      "vias": 9,
+      "rule_name": "JLCPCB Capability(Two Layers Board)",
+      "reference": {
+        "rule": "REF-01",
+        "signal": "SCL",
+        "pins": [
+          "U1.10",
+          "R1.2"
+        ],
+        "signal_layer": 1,
+        "reference": "GND",
+        "layer": 15,
+        "physical_status": "待确认板厂压合参数",
+        "status": "待确认",
+        "ok": false,
+        "gaps_mil": null,
+        "reason": "缺少可核实的层序"
+      },
+      "proximity": [
+        {
+          "digital": "SCL",
+          "analog": "AIN3",
+          "gap_mil": 53.1,
+          "digital_segment": [
+            [
+              983.1,
+              -660.6
+            ],
+            [
+              1025,
+              -660.6
+            ]
+          ],
+          "analog_segment": [
+            [
+              983.1,
+              -719.7
+            ],
+            [
+              1040,
+              -719.7
+            ]
+          ],
+          "layer": [
+            1
+          ]
+        },
+        {
+          "digital": "SDA",
+          "analog": "AIN3",
+          "gap_mil": 33.4,
+          "digital_segment": [
+            [
+              983.1,
+              -680.3
+            ],
+            [
+              1040,
+              -680.3
+            ]
+          ],
+          "analog_segment": [
+            [
+              983.1,
+              -719.7
+            ],
+            [
+              1040,
+              -719.7
+            ]
+          ],
+          "layer": [
+            1
+          ]
+        },
+        {
+          "digital": "ALERT",
+          "analog": "AIN0",
+          "gap_mil": 33.4,
+          "digital_segment": [
+            [
+              816.9,
+              -680.3
+            ],
+            [
+              725,
+              -680.3
+            ]
+          ],
+          "analog_segment": [
+            [
+              816.9,
+              -719.7
+            ],
+            [
+              785,
+              -719.7
+            ]
+          ],
+          "layer": [
+            1
+          ]
+        }
+      ]
+    }
+  }
+}

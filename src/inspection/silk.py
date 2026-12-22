@@ -1,6 +1,7 @@
 """分析 4.1.78 导出的顶层位号实绘轮廓，预防被焊盘遮挡。只读支持明确的格式。"""
 import hashlib
 import json
+import math
 import re
 from zipfile import ZipFile
 from src.eda.client import check,load,plain
@@ -69,14 +70,14 @@ def designators(index,board):
                 continue
             ref=ids[a["parentId"]]
             check(a["value"]==ref and ref not in refs,"位号文字或身份不一致")
-            check(a["layerId"]==3 and a["origin"]=="LEFT_BOTTOM" and a["angle"]==0 and
-                  not a["mirror"] and not a["reverse"],"本例只解析正向顶层位号")
-            refs[ref]=[a["x"],a["y"],a["fontSize"]]
+            check(a["layerId"]==3 and a["origin"]=="LEFT_BOTTOM" and a["angle"]%90==0 and
+                  not a["mirror"] and not a["reverse"],"本例只解析正交顶层位号")
+            refs[ref]=[a["x"],a["y"],a["fontSize"],a["angle"]]
     check(set(refs)==set(by_ref(board)),"存在隐藏或缺失的位号")
     for v in board["silk"]:
         key="@"+v["text"]
         check(v["layer"]==3 and v["rot"]==0 and key not in refs,"标记重复、朝向异常或处于底层")
-        refs[key]=[v["x"],v["y"],v["height"]]
+        refs[key]=[v["x"],v["y"],v["height"],0]
     return refs
 
 
@@ -84,9 +85,14 @@ def project(root,index,board):
     """按实际文字锚点分配轮廓。任何歧义都不会自动归给最近邻。"""
     refs=designators(index,board)
     groups={ref:[] for ref in refs}
+    def local(ref,points):
+        x,y,h,angle=refs[ref]
+        c,s=round(math.cos(math.radians(angle))),round(math.sin(math.radians(angle)))
+        # 只在归属文字时转回局部坐标，实物相交仍按原始制造坐标。
+        return all(-h*.1<=(u-x)*c+(v-y)*s<=h*len(ref) and
+                   -h*.1<=(v-y)*c-(u-x)*s<=h*1.1 for u,v in points)
     for lines in contours(root):
-        hits=[ref for ref,(x,y,h) in refs.items()
-              if all(x-h*.1<=u<=x+h*len(ref) and y-h*.1<=v<=y+h*1.1 for u,v in lines)]
+        hits=[ref for ref in refs if local(ref,lines)]
         check(len(hits)==1,"无法唯一归属文字图形，需核对丝印源数据")
         groups[hits[0]].append(lines)
     check(all(len(groups[r])>=len(r.lstrip("@")) for r in refs),"位号文字输出不完整")
@@ -122,5 +128,5 @@ def overlaps(board,groups,shifts=None):
 def inspect(root,index,board):
     groups=project(root,index,board)
     problems=overlaps(board,groups)
-    return dict(scope="顶层可见水平位号正片与顶面焊盘包围盒，不含其余线条或工厂裁剪",
+    return dict(scope="顶层可见正交位号正片与顶面焊盘包围盒，不含其余线条或工厂裁剪",
                 refs=sorted(groups),contours=sum(map(len,groups.values())),issues=problems,ok=not problems)

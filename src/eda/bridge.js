@@ -51,7 +51,7 @@ const idOf = obj=>obj.getState_PrimitiveId();
 const refs = async()=> (await SC.getAll()).filter(c=>c.getState_ComponentType()!=='sheet');
 const pinsOf = async c=>(await SC.getAllPinsByPrimitiveId(idOf(c))).map(p=>({
     n:String(p.pinNumber), x:Math.round(p.x*1e6)/1e6, y:Math.round(p.y*1e6)/1e6,
-    name:p.pinName, direction:p.rotation
+    name:p.pinName, direction:p.rotation, unused:p.noConnected===true
 }));
 const schParts = async()=>Promise.all((await refs()).map(async c=>({
     ref:c.getState_Designator(), id:idOf(c), x:c.getState_X(), y:c.getState_Y(),
@@ -82,6 +82,17 @@ if (['place','wire','sch','pinInfo'].includes(action)){
         requireState(!(await SW.getAll()).length, '禁止重复绘制');
         const parts=await schParts();
         const points=new Map(parts.flatMap(c=>c.pins.map(p=>[c.ref+'.'+p.n,p])));
+        const nc=new Set(data.unused||[]);
+        requireState(nc.size===(data.unused||[]).length && [...nc].every(k=>points.has(k)) &&
+            data.wires.every(w=>!nc.has(w.pin)), '未接清单与接线冲突');
+        // 只能给设计意图中逐脚列明的端口添加标记，不能按 DRC 结果批量消除告警。
+        if (nc.size) for (const c of await refs()) {
+            const ref=c.getState_Designator();
+            for (const pin of await SC.getAllPinsByPrimitiveId(idOf(c))) {
+                if (nc.has(ref+'.'+pin.pinNumber))
+                    await eda.sch_PrimitivePin.modify(pin,{noConnected:true});
+            }
+        }
         for (const w of data.wires) {
             const p=points.get(w.pin), a=w.lines[0];
             requireState(p && p.x===a[0] && p.y===a[1] && /^[A-Za-z_][A-Za-z_0-9]*$/.test(w.net),'端点或网络非法');

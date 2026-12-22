@@ -28,12 +28,16 @@ def main():
     review.add_argument("source",type=Path)
     sub.add_parser("connection", help="新建离线并联网络，验证保存、重开与六个未连焊盘")
     sub.add_parser("fault-seed", help="创建 Case 03 含测试端子的独立工程")
+    sub.add_parser("stm-seed",help="按 STM32F103C8T6 引脚和选型创建两层主控案例底稿")
     sub.add_parser("adc-seed",help="创建含采集器、上拉、去耦及接口的原理图和未布线 PCB")
     adc=sub.add_parser("adc-place",help="从 ADC 底稿建立四层机械基准")
     adc.add_argument("source",type=Path)
     route=sub.add_parser("adc-route",help="布通四层采集案例或建立参考铜缺口对照")
     route.add_argument("source",type=Path)
     route.add_argument("--gap",action="store_true")
+    ref=sub.add_parser("adc-check",help="对比连续地铜、跨隙和缺资料三组，默认使用实机快照")
+    ref.add_argument("--normal",type=Path)
+    ref.add_argument("--gap",type=Path)
     led=sub.add_parser("indicator-seed",help="从明确的低压指示灯描述生成原理图并导入两层 PCB")
     led.add_argument("--request",help="采用样板机械定位，依照示例提供完整的中文电气要求")
     led.add_argument("--blank-from",type=Path,help="仅复制确认建成且关闭、从未绘制的同一空白底稿")
@@ -79,6 +83,11 @@ def main():
         result = audit(args.exe)
         if args.out:
             save(fresh_dir(args.out)/"environment.json", result)
+    elif args.command=="adc-check":
+        from src.inspection.case02 import run
+        root=fresh_dir(args.out)
+        print("本次输出",root)
+        result=run(root,args.normal,args.gap)
     elif args.command=="memory":
         from src.learning.cli import manage
         result=manage(args)
@@ -120,6 +129,9 @@ def main():
         if args.command == "fault-seed":
             from src.pcb.defects import prototype
             result = prototype(cli,args.projects)
+        if args.command == "stm-seed":
+            from src.schematic.taps import seed
+            result=seed(cli,args.projects,"case01")
         if args.command == "adc-seed":
             from src.schematic.taps import seed
             result=seed(cli,args.projects,"case02")

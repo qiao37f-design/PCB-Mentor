@@ -1,0 +1,486 @@
+{
+  "command": "py -3 -X utf8 mentor.py --out runs/adc-gap1 adc-route <adc-place1> --gap",
+  "editor": "4.1.78",
+  "timing": {
+    "start": "2026-12-22T16:49:59+08:00",
+    "end": "2026-12-22T16:51:04+08:00",
+    "interval_s": 65.0,
+    "bridge": [
+      "4.1.78.34f5b8d9"
+    ],
+    "closed": 2,
+    "edits": 1,
+    "calls": [
+      {
+        "action": "tree",
+        "seconds": 1.379,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.274,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.236,
+        "received": true
+      },
+      {
+        "action": "openSCH",
+        "seconds": 1.952,
+        "received": true
+      },
+      {
+        "action": "sch",
+        "seconds": 1.315,
+        "received": true
+      },
+      {
+        "action": "openPCB",
+        "seconds": 4.9,
+        "received": true
+      },
+      {
+        "action": "pcb",
+        "seconds": 2.954,
+        "received": true
+      },
+      {
+        "action": "edit",
+        "seconds": 5.427,
+        "received": true
+      },
+      {
+        "action": "saveBoard",
+        "seconds": 1.269,
+        "received": true
+      },
+      {
+        "action": "pcb",
+        "seconds": 2.942,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.29,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.29,
+        "received": true
+      },
+      {
+        "action": "tree",
+        "seconds": 1.216,
+        "received": true
+      },
+      {
+        "action": "openSCH",
+        "seconds": 1.841,
+        "received": true
+      },
+      {
+        "action": "sch",
+        "seconds": 1.382,
+        "received": true
+      },
+      {
+        "action": "openPCB",
+        "seconds": 4.639,
+        "received": true
+      },
+      {
+        "action": "pcb",
+        "seconds": 3.018,
+        "received": true
+      },
+      {
+        "action": "export",
+        "seconds": 1.87,
+        "received": true
+      },
+      {
+        "action": "view",
+        "seconds": 3.078,
+        "received": true
+      }
+    ]
+  },
+  "files": 5,
+  "stable": true,
+  "saved_sha256": [
+    "0bee7f433e3b3a4c65daab864f69441b24b116e881659e839a5c7f04614dffa1",
+    "20b9d2bebb428a5c0d53f642d97e01dab134fd5c9dce111ab405a9d12e1ddefa",
+    "24a860cc55c6024d8b287998b3d33bab0579f7015ae8f4c9ebe40251fec0ef91",
+    "abd48fee2831da55495d0cf8bfcf050c3e4e4f410ecc271dba3c57cebe301904",
+    "f40f1cc88c8fcfc907fe47d9500ea517607ea7c8543daef342329866944e7c36"
+  ],
+  "checks": {
+    "schematic": {
+      "ok": true,
+      "matched": 9,
+      "total": 9,
+      "errors": {}
+    },
+    "sch_pads": {
+      "ok": true,
+      "matched": 9,
+      "total": 9,
+      "errors": {}
+    },
+    "board_pads": {
+      "ok": true,
+      "matched": 9,
+      "total": 9,
+      "errors": {}
+    },
+    "pad_membership": {
+      "ok": true,
+      "matched": 9,
+      "total": 9,
+      "errors": {}
+    }
+  },
+  "drc_details": 0,
+  "length_mm": 203.842012,
+  "vias": 9,
+  "copper": {
+    "nets": {
+      "VCC": {
+        "groups": [
+          [
+            "C1.1",
+            "J1.1",
+            "R1.1",
+            "R2.1",
+            "R3.1",
+            "U1.8"
+          ]
+        ],
+        "missing": [],
+        "shorted": false,
+        "connected": true
+      },
+      "GND": {
+        "groups": [
+          [
+            "C1.2",
+            "J1.2",
+            "J5.2",
+            "U1.1",
+            "U1.3"
+          ]
+        ],
+        "missing": [],
+        "shorted": false,
+        "connected": true
+      },
+      "AIN0": {
+        "groups": [
+          [
+            "J2.1",
+            "U1.4"
+          ]
+        ],
+        "missing": [],
+        "shorted": false,
+        "connected": true
+      },
+      "AIN1": {
+        "groups": [
+          [
+            "J2.2",
+            "U1.5"
+          ]
+        ],
+        "missing": [],
+        "shorted": false,
+        "connected": true
+      },
+      "AIN2": {
+        "groups": [
+          [
+            "J4.1",
+            "U1.6"
+          ]
+        ],
+        "missing": [],
+        "shorted": false,
+        "connected": true
+      },
+      "AIN3": {
+        "groups": [
+          [
+            "J4.2",
+            "U1.7"
+          ]
+        ],
+        "missing": [],
+        "shorted": false,
+        "connected": true
+      },
+      "SCL": {
+        "groups": [
+          [
+            "J3.1",
+            "R1.2",
+            "U1.10"
+          ]
+        ],
+        "missing": [],
+        "shorted": false,
+        "connected": true
+      },
+      "SDA": {
+        "groups": [
+          [
+            "J3.2",
+            "R2.2",
+            "U1.9"
+          ]
+        ],
+        "missing": [],
+        "shorted": false,
+        "connected": true
+      },
+      "ALERT": {
+        "groups": [
+          [
+            "J5.1",
+            "R3.2",
+            "U1.2"
+          ]
+        ],
+        "missing": [],
+        "shorted": false,
+        "connected": true
+      }
+    },
+    "shorts": [],
+    "unknown": [],
+    "matched": 9,
+    "total": 9,
+    "ok": true
+  },
+  "codes": [],
+  "accepted_by_review": true,
+  "reopen_delta": [],
+  "unchanged_files": 5,
+  "source_sha256": [
+    "1904be3ab7a0f8aef0d5d60592023a319d0b4655efb5f9187362c322f64f74b6",
+    "20b9d2bebb428a5c0d53f642d97e01dab134fd5c9dce111ab405a9d12e1ddefa",
+    "24a860cc55c6024d8b287998b3d33bab0579f7015ae8f4c9ebe40251fec0ef91",
+    "abd48fee2831da55495d0cf8bfcf050c3e4e4f410ecc271dba3c57cebe301904",
+    "e24da6250ef7f14373a23f504aa94f26360e1fe501bea53c70bc33a5d3643748"
+  ],
+  "holes-verified": [
+    {
+      "pin": "J1.2",
+      "api_raw": [
+        "ROUND",
+        3.937,
+        3.937
+      ],
+      "library_mil": 39.37,
+      "position_mil": [
+        940,
+        -160
+      ],
+      "consistent": false,
+      "probe_mil": 39.37,
+      "drill_mm": 1.0,
+      "probe_rows": 2,
+      "file_match": true
+    },
+    {
+      "pin": "J1.1",
+      "api_raw": [
+        "ROUND",
+        3.937,
+        3.937
+      ],
+      "library_mil": 39.37,
+      "position_mil": [
+        840,
+        -160
+      ],
+      "consistent": false,
+      "probe_mil": 39.37,
+      "drill_mm": 1.0,
+      "probe_rows": 2,
+      "file_match": true
+    },
+    {
+      "pin": "J2.2",
+      "api_raw": [
+        "ROUND",
+        3.937,
+        3.937
+      ],
+      "library_mil": 39.37,
+      "position_mil": [
+        210,
+        -850
+      ],
+      "consistent": false,
+      "probe_mil": 39.37,
+      "drill_mm": 1.0,
+      "probe_rows": 2,
+      "file_match": true
+    },
+    {
+      "pin": "J2.1",
+      "api_raw": [
+        "ROUND",
+        3.937,
+        3.937
+      ],
+      "library_mil": 39.37,
+      "position_mil": [
+        210,
+        -750
+      ],
+      "consistent": false,
+      "probe_mil": 39.37,
+      "drill_mm": 1.0,
+      "probe_rows": 2,
+      "file_match": true
+    },
+    {
+      "pin": "J3.2",
+      "api_raw": [
+        "ROUND",
+        3.937,
+        3.937
+      ],
+      "library_mil": 39.37,
+      "position_mil": [
+        1660,
+        -660.6
+      ],
+      "consistent": false,
+      "probe_mil": 39.37,
+      "drill_mm": 1.0,
+      "probe_rows": 2,
+      "file_match": true
+    },
+    {
+      "pin": "J3.1",
+      "api_raw": [
+        "ROUND",
+        3.937,
+        3.937
+      ],
+      "library_mil": 39.37,
+      "position_mil": [
+        1660,
+        -560.6
+      ],
+      "consistent": false,
+      "probe_mil": 39.37,
+      "drill_mm": 1.0,
+      "probe_rows": 2,
+      "file_match": true
+    },
+    {
+      "pin": "J4.2",
+      "api_raw": [
+        "ROUND",
+        3.937,
+        3.937
+      ],
+      "library_mil": 39.37,
+      "position_mil": [
+        1440,
+        -1200
+      ],
+      "consistent": false,
+      "probe_mil": 39.37,
+      "drill_mm": 1.0,
+      "probe_rows": 2,
+      "file_match": true
+    },
+    {
+      "pin": "J4.1",
+      "api_raw": [
+        "ROUND",
+        3.937,
+        3.937
+      ],
+      "library_mil": 39.37,
+      "position_mil": [
+        1340,
+        -1200
+      ],
+      "consistent": false,
+      "probe_mil": 39.37,
+      "drill_mm": 1.0,
+      "probe_rows": 2,
+      "file_match": true
+    },
+    {
+      "pin": "J5.2",
+      "api_raw": [
+        "ROUND",
+        3.937,
+        3.937
+      ],
+      "library_mil": 39.37,
+      "position_mil": [
+        210,
+        -420
+      ],
+      "consistent": false,
+      "probe_mil": 39.37,
+      "drill_mm": 1.0,
+      "probe_rows": 2,
+      "file_match": true
+    },
+    {
+      "pin": "J5.1",
+      "api_raw": [
+        "ROUND",
+        3.937,
+        3.937
+      ],
+      "library_mil": 39.37,
+      "position_mil": [
+        210,
+        -320
+      ],
+      "consistent": false,
+      "probe_mil": 39.37,
+      "drill_mm": 1.0,
+      "probe_rows": 2,
+      "file_match": true
+    }
+  ],
+  "image_sha256": "9d021a3d94e3c5eab45a4d1cf98639f578316921db0b9d8cf5b2a4f8eedcc056",
+  "silk": {
+    "scope": "顶层可见正交位号正片与顶面焊盘包围盒，不含其余线条或工厂裁剪",
+    "refs": [
+      "C1",
+      "J1",
+      "J2",
+      "J3",
+      "J4",
+      "J5",
+      "R1",
+      "R2",
+      "R3",
+      "U1"
+    ],
+    "contours": 20,
+    "issues": [],
+    "ok": true
+  },
+  "probe": {
+    "components": 10,
+    "pins": 28,
+    "rows": 38,
+    "identical_through_repeats": 10,
+    "ok": true
+  }
+}

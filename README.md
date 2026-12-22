@@ -56,3 +56,7 @@ py -3 -X utf8 mentor.py --out runs/open review examples/open.json
 ## 知识和经验
 
 运行 `py -3 -X utf8 mentor.py knowledge 去耦` 搜索资料。运行 `py -3 -X utf8 mentor.py --out runs/history learn-demo` 在独立文件中复验核准、冲突、禁用、回退及候选变化。见[操作与边界](knowledge/README.md)。
+
+## 四层采集板的参考铜检查
+
+运行 `py -3 -X utf8 mentor.py --out runs/ref-demo adc-check`，打开输出中的 projection.html 核对主干、缺口和接口尾段。[实机复现与范围](reports/case02/README.md)给出两份独立副本及缺层序反例。

@@ -67,6 +67,9 @@ def compare(expected, actual):
 
 
 def verify_schematic(spec, sch):
+    if spec.get("unused"):
+        unused=[c["ref"]+"."+p["n"] for c in sch["parts"] for p in c["pins"] if p.get("unused")]
+        check(sorted(unused)==sorted(spec["unused"]), "未使用引脚标记不一致，保留图纸复核")
     checks = {"schematic":compare(spec["nets"], extract(sch["map"], "pins")),
               "sch_pads":compare(spec["nets"],parse_pads(sch["pads"]))}
     parts = {p["ref"]:(p["supplier"],p["name"]) for p in spec["parts"]}

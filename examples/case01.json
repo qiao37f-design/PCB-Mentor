@@ -1,0 +1,45 @@
+{
+  "title": "Case 01 · STM32F103C8T6 两层去耦与晶体邻域",
+  "request": "锁定 U1 和调试接口，比较三组数字去耦的供电与回流路径。仅在副本中缩短最长一组的局部走线，复核时钟、启动、复位及调试连接。",
+  "scope": "外部稳压 3.3 V 低压教学样板。J2 单独供电，J1 是自定义 SWD 排针，1 脚仅作电平参考。无备用电池，不使用低速外部晶体。",
+  "schematic_view": [80,1320,1075,110],
+  "parts": [
+    {"ref":"U1","supplier":"C8734","name":"STM32F103C8T6","footprint":"LQFP-48_L7.0-W7.0-P0.50-LS9.0-BL","x":700,"y":620},
+    {"ref":"J1","supplier":"C124378","name":"B-2100S04P-A110","footprint":"HDR-TH_4P-P2.54-V-M","x":1170,"y":735},
+    {"ref":"J2","supplier":"C124375","name":"B-2100S02P-A110","footprint":"HDR-TH_2P-P2.54-V-M-1","x":1170,"y":530},
+    {"ref":"X1","supplier":"C115962","name":"X50328MSB2GI","footprint":"CRYSTAL-SMD_L5.0-W3.2","x":245,"y":745},
+    {"ref":"C1","supplier":"C14663","name":"CC0603KRX7R9BB104","footprint":"C0603","x":245,"y":245},
+    {"ref":"C2","supplier":"C14663","name":"CC0603KRX7R9BB104","footprint":"C0603","x":475,"y":245},
+    {"ref":"C3","supplier":"C14663","name":"CC0603KRX7R9BB104","footprint":"C0603","x":705,"y":245},
+    {"ref":"C7","supplier":"C14663","name":"CC0603KRX7R9BB104","footprint":"C0603","x":245,"y":375},
+    {"ref":"C4","supplier":"C19666","name":"CL10A475KO8NNNC","footprint":"C0603","x":935,"y":245},
+    {"ref":"C5","supplier":"C57112","name":"0603B103K500NT","footprint":"C0603","x":1165,"y":245},
+    {"ref":"C6","supplier":"C15849","name":"CL10A105KB8NNNC","footprint":"C0603","x":1165,"y":375},
+    {"ref":"C8","supplier":"C1648","name":"CL10C200JB8NNNC","footprint":"C0603","x":245,"y":620},
+    {"ref":"C9","supplier":"C1648","name":"CL10C200JB8NNNC","footprint":"C0603","x":245,"y":500},
+    {"ref":"R1","supplier":"C25804","name":"0603WAF1002T5E","footprint":"R0603","x":530,"y":955},
+    {"ref":"R2","supplier":"C25804","name":"0603WAF1002T5E","footprint":"R0603","x":885,"y":955}
+  ],
+  "pin_names": {"U1.1":"VBAT","U1.7":"NRST","U1.8":"VSSA","U1.9":"VDDA","U1.20":"PB2","U1.23":"VSS_1","U1.24":"VDD_1","U1.34":"PA13","U1.35":"VSS_2","U1.36":"VDD_2","U1.37":"PA14","U1.44":"BOOT0","U1.47":"VSS_3","U1.48":"VDD_3"},
+  "nets": {
+    "VDD33": ["J2.1","J1.1","U1.1","U1.9","U1.24","U1.36","U1.48","C1.1","C2.1","C3.1","C4.1","C5.1","C6.1"],
+    "GND": ["J2.2","J1.3","U1.8","U1.23","U1.35","U1.47","C1.2","C2.2","C3.2","C4.2","C5.2","C6.2","C7.2","C8.2","C9.2","R1.2","R2.2"],
+    "HSE_IN": ["U1.5","X1.1","C8.1"],
+    "HSE_OUT": ["U1.6","X1.2","C9.1"],
+    "NRST": ["U1.7","C7.1"],
+    "BOOT0": ["U1.44","R1.1"],
+    "BOOT1": ["U1.20","R2.1"],
+    "SWDIO": ["U1.34","J1.2"],
+    "SWCLK": ["U1.37","J1.4"]
+  },
+  "unused": ["U1.2","U1.3","U1.4","U1.10","U1.11","U1.12","U1.13","U1.14","U1.15","U1.16","U1.17","U1.18","U1.19","U1.21","U1.22","U1.25","U1.26","U1.27","U1.28","U1.29","U1.30","U1.31","U1.32","U1.33","U1.38","U1.39","U1.40","U1.41","U1.42","U1.43","U1.45","U1.46"],
+  "decoupling": [["C1","U1.24","U1.23"],["C2","U1.36","U1.35"],["C3","U1.48","U1.47"]],
+  "protected": ["J1","J2","U1"],
+  "frame": [0,-1500,2100,0],
+  "sources": [
+    {"version":"ST DS5319 Rev 20","section":"图 8、供电方案和 HSE 特性","url":"https://www.st.com/resource/en/datasheet/stm32f103c8.pdf"},
+    {"version":"ST AN2586","section":"电源、复位、启动与去耦","url":"https://www.st.com/resource/en/application_note/an2586-stm32-hardware-design-guidelines-stmicroelectronics.pdf"},
+    {"version":"ST AN2867","section":"外部晶体负载与布局","url":"https://www.st.com/resource/en/application_note/an2867-oscillator-design-guide-for-stm8afals-and-stm32-microcontrollers-stmicroelectronics.pdf"},
+    {"version":"LCSC C115962","section":"晶体标称参数","url":"https://www.lcsc.com/product-detail/C115962.html"}
+  ]
+}

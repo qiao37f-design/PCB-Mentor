@@ -13,3 +13,5 @@
 2026-12-21 20:22，已核实 indicator-full1、indicator-2ma 的逻辑及重开板，完整本地工程在上级“本地演示工程/04-指示板”。执行 py -3 -X utf8 -m unittest discover -s tests 通过 58 项。核查 adc-seed1 日志，再继续经验库及四层板测试。
 
 2026-12-22 16:49，V0.6 已核对 66 项测试和本机经验库。新验证目录切到本仓库 runs。前次 adc-place1 保存 270 度，重开为约负 90 度，已归一，底稿 10 件、28 脚。adc-ok1 留有 ALERT 到过孔的两条间距错误。修正后先查 runs/adc-ok2 与 runs/adc-gap1。物理叠层对象为空，工程仍用 Two Layers Board 规则名，不推断板厂压合通过。
+
+2026-12-22 22:00。V0.7 已在 runs/adc-ok2、runs/adc-gap1 运行 adc-route。`py -3 -X utf8 mentor.py --out runs/check02-a adc-check` 和 `py -3 -X utf8 mentor.py --out runs/check02-b adc-check --normal runs/adc-ok2 --gap runs/adc-gap1` 分别复算，读数和局部图一致。77 项通过。启动 `py -3 -X utf8 mentor.py --out runs/stm-seed1 stm-seed`。先查 events.jsonl、放置结果和未用引脚，再继续。首批演示板保留在上级本地目录，严禁外发。

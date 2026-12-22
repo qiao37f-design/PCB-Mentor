@@ -11,3 +11,5 @@
 2026-12-20 17:01，Case 03 完成。检查 reports/case03、examples/case03、上级本地演示工程。临时区 D:/Temp/PCB-Mentor-dev-20261216 中的原始实测目录为 fbase2、suite1/F2/F3/F5（分别三个目录）、suite2/F1、suite3/F4、repair1、rollback1、compact3、barrier1。compact2 视为丝印反例。中断的 rollback2 用 recover-negative 只读复核到 recovered1，未重写。benchmark 及离线 50 项通过。led1 空白底稿经摘要确认后复制到 led2，led-board1 因负角度预检停止，led-board2 布通，led-board3 另验标注通过。下一步检查 indicator-full1 重开结果，继续知识库、四层和主控。
 
 2026-12-21 20:22，已核实 indicator-full1、indicator-2ma 的逻辑及重开板，完整本地工程在上级“本地演示工程/04-指示板”。执行 py -3 -X utf8 -m unittest discover -s tests 通过 58 项。核查 adc-seed1 日志，再继续经验库及四层板测试。
+
+2026-12-22 16:49，V0.6 已核对 66 项测试和本机经验库。新验证目录切到本仓库 runs。前次 adc-place1 保存 270 度，重开为约负 90 度，已归一，底稿 10 件、28 脚。adc-ok1 留有 ALERT 到过孔的两条间距错误。修正后先查 runs/adc-ok2 与 runs/adc-gap1。物理叠层对象为空，工程仍用 Two Layers Board 规则名，不推断板厂压合通过。

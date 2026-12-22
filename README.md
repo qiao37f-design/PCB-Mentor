@@ -52,3 +52,7 @@ py -3 -X utf8 mentor.py --out runs/open review examples/open.json
 ## 从中文需求生成两层板
 
 在已配置的全离线环境下运行 `py -3 -X utf8 mentor.py --out runs/led indicator`。先从[设计输入](examples/indicator.json)核对适用范围。[指示板验证及另一种输入](reports/case04/README.md)含原理图、板图和飞针证据。
+
+## 知识和经验
+
+运行 `py -3 -X utf8 mentor.py knowledge 去耦` 搜索资料。运行 `py -3 -X utf8 mentor.py --out runs/history learn-demo` 在独立文件中复验核准、冲突、禁用、回退及候选变化。见[操作与边界](knowledge/README.md)。

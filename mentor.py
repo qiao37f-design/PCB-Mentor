@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import sys
+import sqlite3
 from src.eda.client import DEFAULT, Client, fresh_dir, save, Refusal
 from src.eda.environment import audit
 from src.eda.flow import connection, inspect_copy
@@ -16,13 +17,23 @@ def main():
     parser.add_argument("--projects", default=os.environ.get("PCB_MENTOR_PROJECTS"),
                         help="全离线客户端默认工程目录，只用于创建随机命名的空白底稿")
     sub = parser.add_subparsers(dest="command", required=True)
+    from src.learning.cli import register
+    register(sub)
     sub.add_parser("doctor", help="只读检测版本和命令")
     sub.add_parser("benchmark",help="离线复算 Case 03 已封存的重开读数")
+    knowledge=sub.add_parser("knowledge",help="按术语、器件或规则编号查找工程资料")
+    knowledge.add_argument("query",nargs="?",default="")
+    sub.add_parser("learn-demo",help="用独立 SQLite 文件复核经验审查、拒绝、回退与设计差异")
     review = sub.add_parser("review", help="用重开记录或脱敏样本生成中文离线审查报告")
     review.add_argument("source",type=Path)
     sub.add_parser("connection", help="新建离线并联网络，验证保存、重开与六个未连焊盘")
     sub.add_parser("fault-seed", help="创建 Case 03 含测试端子的独立工程")
     sub.add_parser("adc-seed",help="创建含采集器、上拉、去耦及接口的原理图和未布线 PCB")
+    adc=sub.add_parser("adc-place",help="从 ADC 底稿建立四层机械基准")
+    adc.add_argument("source",type=Path)
+    route=sub.add_parser("adc-route",help="布通四层采集案例或建立参考铜缺口对照")
+    route.add_argument("source",type=Path)
+    route.add_argument("--gap",action="store_true")
     led=sub.add_parser("indicator-seed",help="从明确的低压指示灯描述生成原理图并导入两层 PCB")
     led.add_argument("--request",help="采用样板机械定位，依照示例提供完整的中文电气要求")
     led.add_argument("--blank-from",type=Path,help="仅复制确认建成且关闭、从未绘制的同一空白底稿")
@@ -34,6 +45,8 @@ def main():
     control.add_argument("source",type=Path)
     compact=sub.add_parser("compact",help="只在正常 Case 03 副本中平移 R3 并缩短末端两线")
     compact.add_argument("source",type=Path)
+    compact.add_argument("--experiences",type=Path,help="只读取本样板已核准的保守参数")
+    compact.add_argument("--limit",type=int,choices=[40,80,120],default=120,help="本次授权的位移上限，单位 mil")
     barrier=sub.add_parser("barrier",help="在 F3 副本加入异网障碍，验证限定直连的写前拒绝和备份")
     barrier.add_argument("source",type=Path)
     recover=sub.add_parser("recover-negative",help="从 F3 半程补线已关闭的中断点只读复查，不重发写入")
@@ -66,6 +79,19 @@ def main():
         result = audit(args.exe)
         if args.out:
             save(fresh_dir(args.out)/"environment.json", result)
+    elif args.command=="memory":
+        from src.learning.cli import manage
+        result=manage(args)
+    elif args.command=="knowledge":
+        from src.learning.store import topics
+        result=topics(args.query)
+        if args.out:
+            save(fresh_dir(args.out)/"knowledge.json",result)
+    elif args.command=="learn-demo":
+        from src.learning.demo import exercise
+        root=fresh_dir(args.out)
+        print("本次输出",root)
+        result=exercise(root)
     elif args.command=="benchmark":
         from src.inspection.benchmark import replay
         root=fresh_dir(args.out)
@@ -97,12 +123,18 @@ def main():
         if args.command == "adc-seed":
             from src.schematic.taps import seed
             result=seed(cli,args.projects,"case02")
+        if args.command == "adc-place":
+            from src.pcb.acquisition import position
+            result=position(cli,args.source)
+        if args.command=="adc-route":
+            from src.pcb.acquisition import route as build_route
+            result=build_route(cli,args.source,args.gap)
         if args.command == "fault-base":
             from src.pcb.defects import reference
             result = reference(cli,args.source)
         if args.command == "compact":
             from src.optimization.compact import compact as optimize
-            result=optimize(cli,args.source)
+            result=optimize(cli,args.source,args.experiences,args.limit)
         if args.command == "barrier":
             from src.optimization.barrier import exercise
             result=exercise(cli,args.source)
@@ -134,6 +166,6 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (Refusal, OSError, ValueError) as err:
+    except (Refusal, OSError, ValueError, sqlite3.Error) as err:
         print("已停止，保留现场。", err, file=sys.stderr)
         sys.exit(2)

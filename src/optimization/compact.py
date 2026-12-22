@@ -41,17 +41,24 @@ def proposals(board,bodies,*,limit=120,step=40):
     return access,sorted(options,key=lambda x:-x["reduction_mm"])
 
 
-def compact(cli,source):
+def compact(cli,source,experiences=None,limit=120):
     started=monotonic()
     spec,index,original=standard(source)
     root=cli.output
     base=audit_board(index,spec,load(source/"re-sch.json"),original)
-    access,choices=proposals(original,base["bodies"])
+    access,choices=proposals(original,base["bodies"],limit=limit)
     groups=project(source,index,original)
     check(not overlaps(original,groups),"基线位号已有焊盘遮挡风险，先确认装配图")
-    for choice in choices:
-        choice["silk_risks"]=overlaps(original,groups,{"R3":[0,choice["dy_mil"]]})
-    best=next((v for v in choices if not v["silk_risks"]),None)
+    from src.learning.demo import screened
+    if experiences:
+        from src.learning.store import database,active,SCOPE
+        check(original["editor"]=="4.1.78" and original["count"]==2,"经验范围与板卡不符")
+        with database(experiences) as db:
+            best=screened(db,original,choices,groups)
+            save(root/"experience-used.json",[dict(name=v["name"],revision=v["revision"],options=v["options"])
+                                                for v in active(db,SCOPE)])
+    else:
+        best=screened(None,original,choices,groups)
     save(root/"proposal.json",dict(access=access,options=choices,attempt_limit=1))
     check(best,"所有候选均有丝印风险，保留基准")
     def edit(win,board,out):

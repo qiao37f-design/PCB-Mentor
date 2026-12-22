@@ -37,9 +37,11 @@ def rules(board):
     table = rule["spacing"][key]
     check(table["isSetDefault"] and table["unit"]=="mm" and table["row"][0]=="Track","缺少间距矩阵")
     spacing=table["tables"]["1"]["content"]
+    via_index=table["row"].index("Via")
     return dict(source=rule["name"]+" / "+key,width=round(track["defaultValue"]/MIL,5),
                 minimum=track["minValue"]/MIL, maximum=track["maxValue"]/MIL,
                 clearance=spacing[0][0]/MIL, pad_clearance=max(spacing[i][0] for i in [1,2])/MIL,
+                via_clearance=spacing[via_index][0]/MIL,
                 hole=round(via["form"]["viaInnerdiameterDefault"]/MIL,4),
                 diameter=round(via["form"]["viaOuterdiameterDefault"]/MIL,4))
 

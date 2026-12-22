@@ -1,0 +1,314 @@
+[
+  {
+    "id": "01",
+    "topic": "器件与封装",
+    "focus": "完整订货号、硅版本、引脚功能、焊盘与封装方向",
+    "guide": "ST STM32F103C8 产品页，DS5319 Rev 20 的 pinouts、package information 及 ordering information，系列勘误 ES096 Rev 15",
+    "sources": [
+      {
+        "title": "ST STM32F103C8 产品页",
+        "url": "https://www.st.com/en/microcontrollers-microprocessors/stm32f103c8.html"
+      },
+      {
+        "title": "系列勘误",
+        "url": "https://www.st.com/en/microcontrollers-microprocessors/stm32f103/documentation.html"
+      }
+    ],
+    "reviewed": "2026-12-14",
+    "status": "已调研，引用前核实适用版本与封装"
+  },
+  {
+    "id": "02",
+    "topic": "原理图",
+    "focus": "逐电源域、引脚与状态检查。不能跨封装沿用编号",
+    "guide": "ST AN2586 Rev 8，供电、复位、时钟、调试与参考电路",
+    "sources": [
+      {
+        "title": "ST AN2586 Rev 8",
+        "url": "https://www.st.com/resource/en/application_note/an2586-stm32-hardware-design-guidelines-stmicroelectronics.pdf"
+      }
+    ],
+    "reviewed": "2026-12-14",
+    "status": "已调研，引用前核实适用版本与封装"
+  },
+  {
+    "id": "03",
+    "topic": "PCB 基础",
+    "focus": "区分通用布局建议、工程 DRC 和适用制造限值",
+    "guide": "TI SCAA082A，Practical PCB Design Rules",
+    "sources": [
+      {
+        "title": "TI SCAA082A",
+        "url": "https://www.ti.com/lit/an/scaa082a/scaa082a.pdf"
+      }
+    ],
+    "reviewed": "2026-12-14",
+    "status": "已调研，引用前核实适用版本与封装"
+  },
+  {
+    "id": "04",
+    "topic": "两层板",
+    "focus": "供电和地回路是否被割裂。AVR 的器件细节不推广到 STM32",
+    "guide": "Microchip AVR040，Atmel-1619E 第 4.7 节",
+    "sources": [
+      {
+        "title": "Microchip AVR040",
+        "url": "https://ww1.microchip.com/downloads/en/appnotes/atmel-1619-emc-design-considerations_applicationnote_avr040.pdf#page=13"
+      }
+    ],
+    "reviewed": "2026-12-14",
+    "status": "已调研，引用前核实适用版本与封装"
+  },
+  {
+    "id": "05",
+    "topic": "四层板",
+    "focus": "选定的板厚、铜厚、介质、具体叠层代号与回流层",
+    "guide": "JLCPCB 四层选项与叠层表",
+    "sources": [
+      {
+        "title": "JLCPCB 四层选项",
+        "url": "https://jlcpcb.com/features/4-layer-pcb"
+      },
+      {
+        "title": "叠层表",
+        "url": "https://jlcpcb.com/impedance"
+      }
+    ],
+    "reviewed": "2026-12-14",
+    "status": "已调研，引用前核实适用版本与封装"
+  },
+  {
+    "id": "06",
+    "topic": "六层与八层",
+    "focus": "读到层数仍需核实顺序、压合结构、材料与目标信号层",
+    "guide": "JLCPCB 叠层与阻抗表及计算器说明",
+    "sources": [
+      {
+        "title": "JLCPCB 叠层与阻抗表",
+        "url": "https://jlcpcb.com/impedance"
+      },
+      {
+        "title": "计算器说明",
+        "url": "https://jlcpcb.com/help/article/user-guide-to-the-jlcpcb-impedance-calculator"
+      }
+    ],
+    "reviewed": "2026-12-14",
+    "status": "已调研，引用前核实适用版本与封装"
+  },
+  {
+    "id": "07",
+    "topic": "晶振与时钟",
+    "focus": "确定晶体、振荡模式、负载、走线和外来信号",
+    "guide": "ST AN2867 Rev 25，第 7 节，尤其 7.2",
+    "sources": [
+      {
+        "title": "ST AN2867 Rev 25",
+        "url": "https://www.st.com/resource/en/application_note/an2867-oscillator-design-guide-for-stm8afals-and-stm32-microcontrollers-stmicroelectronics.pdf#page=47"
+      }
+    ],
+    "reviewed": "2026-12-14",
+    "status": "已调研，引用前核实适用版本与封装"
+  },
+  {
+    "id": "08",
+    "topic": "去耦与旁路",
+    "focus": "电源脚、地脚、对应电容的两个端点与真实铜路径",
+    "guide": "ST AN2586 第 21 页，Decoupling 与图 13",
+    "sources": [
+      {
+        "title": "ST AN2586 第 21 页",
+        "url": "https://www.st.com/resource/en/application_note/an2586-stm32-hardware-design-guidelines-stmicroelectronics.pdf#page=21"
+      }
+    ],
+    "reviewed": "2026-12-14",
+    "status": "已调研，引用前核实适用版本与封装"
+  },
+  {
+    "id": "09",
+    "topic": "模拟与 ADC",
+    "focus": "ADC（模数转换器）输入、时钟、供电、参考端和地回流，按实际系统区分模拟数字分区与切地",
+    "guide": "TI ADS111x SBAS444E 第 11 节与 ADI MT-031，第 11 至 16 页",
+    "sources": [
+      {
+        "title": "TI ADS111x SBAS444E 第 11 节",
+        "url": "https://www.ti.com/lit/ds/symlink/ads1115.pdf#page=38"
+      },
+      {
+        "title": "ADI MT-031",
+        "url": "https://www.analog.com/media/en/training-seminars/tutorials/MT-031.pdf"
+      }
+    ],
+    "reviewed": "2026-12-14",
+    "status": "已调研，引用前核实适用版本与封装"
+  },
+  {
+    "id": "10",
+    "topic": "数字信号完整性",
+    "focus": "边沿、驱动、终端、信号和参考路径。缺少模型不能定量判定波形",
+    "guide": "TI 高速布局指南，图 9 至图 10",
+    "sources": [
+      {
+        "title": "TI 高速布局指南",
+        "url": "https://www.ti.com/lit/an/scaa082a/scaa082a.pdf#page=12"
+      }
+    ],
+    "reviewed": "2026-12-14",
+    "status": "已调研，引用前核实适用版本与封装"
+  },
+  {
+    "id": "11",
+    "topic": "电源完整性",
+    "focus": "供电路径、去耦、负载特性与电源网络。该指南的器件参数只适用于指定系列",
+    "guide": "NXP UG10149，Power delivery network guidelines",
+    "sources": [
+      {
+        "title": "NXP UG10149",
+        "url": "https://docs.nxp.com/bundle/UG10149/page/topics/power_delivery_network_guidelines.html"
+      }
+    ],
+    "reviewed": "2026-12-14",
+    "status": "已调研，引用前核实适用版本与封装"
+  },
+  {
+    "id": "12",
+    "topic": "电磁兼容",
+    "focus": "参考地、回路面积和接口周边。几何提示不能替代电磁兼容测试",
+    "guide": "Microchip AVR040 4.7.1 节，电流环路和信号接地",
+    "sources": [
+      {
+        "title": "Microchip AVR040 4.7.1 节",
+        "url": "https://ww1.microchip.com/downloads/en/appnotes/atmel-1619-emc-design-considerations_applicationnote_avr040.pdf#page=13"
+      }
+    ],
+    "reviewed": "2026-12-14",
+    "status": "已调研，引用前核实适用版本与封装"
+  },
+  {
+    "id": "13",
+    "topic": "USB 与高速通信",
+    "focus": "核对接口版本、拓扑、保护器件及换层，避免从协议名称猜线宽",
+    "guide": "ST AN4879，配合实际 USB 收发器数据手册",
+    "sources": [
+      {
+        "title": "ST AN4879",
+        "url": "https://www.st.com/resource/en/application_note/an4879-usb-hardware-and-pcb-guidelines-stmicroelectronics.pdf"
+      }
+    ],
+    "reviewed": "2026-12-14",
+    "status": "已调研，引用前核实适用版本与封装"
+  },
+  {
+    "id": "14",
+    "topic": "差分与阻抗",
+    "focus": "同层参考、耦合、长度差和走线几何。器件规范、板厂压合与计算条件缺一项就暂不判定阻抗",
+    "guide": "Infineon AN236517，高速与差分布线段落，另查具体板厂叠层",
+    "sources": [
+      {
+        "title": "Infineon AN236517",
+        "url": "https://documentation.infineon.com/psocedge/docs/dso1761932337304"
+      }
+    ],
+    "reviewed": "2026-12-14",
+    "status": "已调研，引用前核实适用版本与封装"
+  },
+  {
+    "id": "15",
+    "topic": "射频",
+    "focus": "区分成品模组天线和芯片射频链路，核对准确模组及禁布区域",
+    "guide": "Espressif ESP32 布局指南，RF 与模块天线布局",
+    "sources": [
+      {
+        "title": "Espressif ESP32 布局指南",
+        "url": "https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32/pcb-layout-design.html"
+      }
+    ],
+    "reviewed": "2026-12-14",
+    "status": "已调研，引用前核实适用版本与封装"
+  },
+  {
+    "id": "16",
+    "topic": "热设计",
+    "focus": "说明试验板、功耗、环境与散热边界。不能直接外推到另一块 PCB",
+    "guide": "TI SPRA953D，结到环境热阻等封装热指标",
+    "sources": [
+      {
+        "title": "TI SPRA953D",
+        "url": "https://www.ti.com/lit/an/spra953d/spra953d.pdf"
+      }
+    ],
+    "reviewed": "2026-12-14",
+    "status": "已调研，引用前核实适用版本与封装"
+  },
+  {
+    "id": "17",
+    "topic": "可制造性",
+    "focus": "按下单地区、层数、铜厚、材料、孔型和工艺版本匹配。没有选定工艺时不声称可制造",
+    "guide": "嘉立创工艺要求和 JLCPCB 能力表",
+    "sources": [
+      {
+        "title": "嘉立创工艺要求",
+        "url": "https://www.jlc.com/portal/1/serviceGuide"
+      },
+      {
+        "title": "JLCPCB 能力表",
+        "url": "https://jlcpcb.com/capabilities/Capabilities"
+      }
+    ],
+    "reviewed": "2026-12-14",
+    "status": "已调研，引用前核实适用版本与封装"
+  },
+  {
+    "id": "18",
+    "topic": "装配与可测试性",
+    "focus": "丝印、极性、装配方向、测试点和调试访问。还需实际治具约束",
+    "guide": "嘉立创装配能力、极性与方向及 TI JTAG 指南",
+    "sources": [
+      {
+        "title": "嘉立创装配能力",
+        "url": "https://jlcpcb.com/capabilities/pcb-assembly-capabilities"
+      },
+      {
+        "title": "极性与方向",
+        "url": "https://jlcpcb.com/help/article/component-polarity-and-orientation-identification-guide"
+      },
+      {
+        "title": "TI JTAG 指南",
+        "url": "https://www.ti.com/lit/an/scta029/scta029.pdf"
+      }
+    ],
+    "reviewed": "2026-12-14",
+    "status": "已调研，引用前核实适用版本与封装"
+  },
+  {
+    "id": "19",
+    "topic": "实物故障排查",
+    "focus": "记录探测回路、带宽、负载与测试条件，先排除测量伪差",
+    "guide": "ADI AN-1144，纹波和开关瞬态测量",
+    "sources": [
+      {
+        "title": "ADI AN-1144",
+        "url": "https://www.analog.com/en/resources/app-notes/an-1144.html"
+      }
+    ],
+    "reviewed": "2026-12-14",
+    "status": "已调研，引用前核实适用版本与封装"
+  },
+  {
+    "id": "20",
+    "topic": "工程案例",
+    "focus": "外部案例按作者实测标注。本地验证只认本机记录，实物验证还要能追到打样版本和测试条件",
+    "guide": "Pix 六层案例与乐鑫 ESP32-P4 指南",
+    "sources": [
+      {
+        "title": "Pix 六层案例",
+        "url": "https://bitbrow.github.io/pix-esp32-p4/"
+      },
+      {
+        "title": "乐鑫 ESP32-P4 指南",
+        "url": "https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32p4/pcb-layout-design-esp32p4.html"
+      }
+    ],
+    "reviewed": "2026-12-14",
+    "status": "已调研，引用前核实适用版本与封装"
+  }
+]

@@ -6,7 +6,7 @@ from .contact import rectangle
 
 
 def transform(box,c):
-    if c["layer"]!=1 or c["rot"]%90:
+    if c["layer"]!=1 or abs(c["rot"]-90*round(c["rot"]/90))>1e-7:
         return None
     angle=math.radians(c["rot"])
     cos,sin=round(math.cos(angle)),round(math.sin(angle))

@@ -12,7 +12,9 @@ def freeze(value):
         rounded=round(value,7)
         return int(rounded) if rounded.is_integer() else rounded
     if isinstance(value,dict):
-        return {k:freeze(v) for k,v in sorted(value.items()) if k!="libraryUuid"}
+        # 同方向可能分别记为 270 和 -90，只有旋转角做周期归一化。
+        return {k:(freeze(v)%360 if k=="rot" and type(v) in (int,float) else freeze(v))
+                for k,v in sorted(value.items()) if k!="libraryUuid"}
     if isinstance(value,list):
         return [freeze(v) for v in value]
     return value
@@ -46,8 +48,8 @@ def object_diff(before,after):
     moved=[]
     for ref in sorted(parts0.keys() & parts1.keys()):
         a,b=parts0[ref],parts1[ref]
-        old=[a[k] for k in ("x","y","rot","layer")]
-        new=[b[k] for k in ("x","y","rot","layer")]
+        old=[freeze(a)[k] for k in ("x","y","rot","layer")]
+        new=[freeze(b)[k] for k in ("x","y","rot","layer")]
         if freeze(old)!=freeze(new):
             moved.append({"ref":ref,"before":old,"after":new,"locked":a["locked"]})
     def changed(key):
@@ -95,7 +97,7 @@ def compare_change(before,saved,after,base_review,new_review,access,hashes,sch1,
         def pads(c):
             # 本轮许可只容许整体平移，同一焊盘的封装内相对坐标不能变化。
             return collection([dict(p,x=p["x"]-c["x"],y=p["y"]-c["y"]) for p in c["pads"]])
-        if a["rot"]!=b["rot"]:
+        if freeze(a)["rot"]!=freeze(b)["rot"]:
             reasons.append("未授权旋转 "+ref)
         if pads(a)!=pads(b):
             reasons.append("焊盘身份或连接变化 "+ref)

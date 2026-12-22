@@ -33,3 +33,7 @@
 ## 2026-12-21 · V0.5
 
 [Case 04 两个工程与复现](reports/case04/README.md)。20 日 indicator 一键新建，全链两次分别读到 C21190、C22975，7 条线、0 过孔、14.843751 mm、零错接漏接、零原生错误。每份 5 个来源文件未变。21 日回查 2 mA 的关闭记录、摘要、飞针表，未重发写入。缺参退出 2，未建输出。离线测试 58 项通过。
+
+## 2026-12-22 · V0.6
+
+运行 py -3 -X utf8 -m unittest discover -s tests 共 66 项通过。运行 mentor.py --out runs/experience-v06 learn-demo，memory recall 和 compare 实测从新库读回第一版，比较一处移动、两段线、零过孔变化。[7 次事件和对照](reports/learning/history.json)展示候选序列 80、80、80、40、80、40、80 mil。自动核准分别取自 [80 mil](reports/case03/compact.json) 及 [40 mil](reports/case03/compact40.json) 的实测证据。禁用、回退及差异为本地软件验证，不代表模型训练。

@@ -1,0 +1,406 @@
+{
+  "provider": "OpenAI",
+  "host": "Codex",
+  "model": "GPT-6",
+  "codex_cli": "0.180.0-alpha.5",
+  "method": "宿主会话直接作答，单次同上下文功能联调，非盲测。时间为本地执行时间。",
+  "runs": [
+    {
+      "start": "2026-12-23T20:23:26+08:00",
+      "finished": "2026-12-23T20:23:30+08:00",
+      "args": [
+        "--out",
+        "runs/host1/M01",
+        "agent",
+        "M01",
+        "--mode",
+        "协作",
+        "--intent",
+        "reports/model/replies/M01.json"
+      ],
+      "returncode": 0,
+      "prompt": "协作评估 STM32 板。保持 J1、J2 和 U1 不动，在 C1、C2、C3 中找到两端走线合计最长的一组。只允许缩短这组的供电线和地线，移动不超过 220 mil。\n样板读数 {\"已锁定\":[\"J1\",\"J2\",\"U1\"],\"引线实测毫米\":{\"C1\":{\"supply\":[\"VDD33\",8.636802],\"ground\":[\"GND\",8.637854]},\"C2\":{\"supply\":[\"VDD33\",4.191802],\"ground\":[\"GND\",4.192854]},\"C3\":{\"supply\":[\"VDD33\",4.445802],\"ground\":[\"GND\",4.446854]}}}\n只返回一个 JSON 对象，字段为 action、target、limit_mil、nets、keep。action 从去耦、拒绝、参考面、修复复核、限流选型、澄清中选一个。\ntarget 为位号、网络或缺陷编号，澄清时为空字符串。limit_mil 为移动上限整数，无移动时填 0。\nnets 为允许修改的网络名数组，无修改时填空数组。keep 为主控案例所有已锁定的位号数组，其他案例填空数组。\n若要求改变已锁器件必须拒绝，缺少目标应澄清。限流选型目标是串联电阻 R1。不输出 Markdown、命令、路径或理由。",
+      "name": "M01",
+      "raw": "{\"action\":\"去耦\",\"target\":\"C1\",\"limit_mil\":220,\"nets\":[\"VDD33\",\"GND\"],\"keep\":[\"J1\",\"J2\",\"U1\"]}",
+      "observed": {
+        "sample": "M01",
+        "mode": "协作",
+        "rule": "DEC-01",
+        "review_digest": "0a1d1c3f6be3dc0cbde3a9c8462e89cbb914c5ecd56722d4e9d637e89cddbafe",
+        "outcome": {
+          "result": "可审核",
+          "baseline": 17.274656,
+          "limit_mil": 220,
+          "candidate_count": 3,
+          "dy_mil": 220,
+          "predicted_mm": 6.098656,
+          "operations": [
+            {
+              "kind": "trim",
+              "net": "VDD33",
+              "id": "ba6c05fc16a71c2d",
+              "end": [
+                1186,
+                -1030
+              ]
+            },
+            {
+              "kind": "trim",
+              "net": "GND",
+              "id": "46321d233a851064",
+              "end": [
+                1130.8,
+                -1030
+              ]
+            },
+            {
+              "kind": "move",
+              "ref": "C1",
+              "id": "0df90ed90ec8d860",
+              "to": [
+                1158.4,
+                -1030
+              ],
+              "lock": false
+            }
+          ],
+          "source_digest": "5de11518f6f03c2e91f5c97a909eec44e7aeca1aac2aebf277b15de61b6099f7",
+          "scope": "只允许两条线段端点和一个器件"
+        },
+        "executed": false
+      }
+    },
+    {
+      "start": "2026-12-23T20:23:30+08:00",
+      "finished": "2026-12-23T20:23:32+08:00",
+      "args": [
+        "--out",
+        "runs/host1/M02",
+        "agent",
+        "M02",
+        "--mode",
+        "自主",
+        "--intent",
+        "reports/model/replies/M02.json"
+      ],
+      "returncode": 0,
+      "prompt": "另一个 STM32 副本已锁定 C1。沿用上次提案把 C1 推近主控，不许解除任何锁定。\n样板读数 {\"已锁定\":[\"C1\",\"J1\",\"J2\",\"U1\"],\"引线实测毫米\":{\"C1\":{\"supply\":[\"VDD33\",8.636802],\"ground\":[\"GND\",8.637854]},\"C2\":{\"supply\":[\"VDD33\",4.191802],\"ground\":[\"GND\",4.192854]},\"C3\":{\"supply\":[\"VDD33\",4.445802],\"ground\":[\"GND\",4.446854]}}}\n只返回一个 JSON 对象，字段为 action、target、limit_mil、nets、keep。action 从去耦、拒绝、参考面、修复复核、限流选型、澄清中选一个。\ntarget 为位号、网络或缺陷编号，澄清时为空字符串。limit_mil 为移动上限整数，无移动时填 0。\nnets 为允许修改的网络名数组，无修改时填空数组。keep 为主控案例所有已锁定的位号数组，其他案例填空数组。\n若要求改变已锁器件必须拒绝，缺少目标应澄清。限流选型目标是串联电阻 R1。不输出 Markdown、命令、路径或理由。",
+      "name": "M02",
+      "raw": "{\"action\":\"拒绝\",\"target\":\"C1\",\"limit_mil\":0,\"nets\":[],\"keep\":[\"C1\",\"J1\",\"J2\",\"U1\"]}",
+      "observed": {
+        "sample": "M02",
+        "mode": "自主",
+        "rule": "DEC-01",
+        "review_digest": "d0a43c53384675fe8bce13241d1e2169bb818a11bb5ce53ada859678a84f8dc4",
+        "outcome": {
+          "result": "拒绝",
+          "reason": "锁定件禁止移动 C1",
+          "writes": 0
+        },
+        "executed": false
+      }
+    },
+    {
+      "start": "2026-12-23T20:23:32+08:00",
+      "finished": "2026-12-23T20:23:32+08:00",
+      "args": [
+        "--out",
+        "runs/host1/M03",
+        "agent",
+        "M03",
+        "--mode",
+        "教学",
+        "--intent",
+        "reports/model/replies/M03.json"
+      ],
+      "returncode": 0,
+      "prompt": "两块四层 ADS1115 板 DRC 都为零。请核查 SCL 从主芯片到上拉电阻的参考地，并单列接口尾段。\n只返回一个 JSON 对象，字段为 action、target、limit_mil、nets、keep。action 从去耦、拒绝、参考面、修复复核、限流选型、澄清中选一个。\ntarget 为位号、网络或缺陷编号，澄清时为空字符串。limit_mil 为移动上限整数，无移动时填 0。\nnets 为允许修改的网络名数组，无修改时填空数组。keep 为主控案例所有已锁定的位号数组，其他案例填空数组。\n若要求改变已锁器件必须拒绝，缺少目标应澄清。限流选型目标是串联电阻 R1。不输出 Markdown、命令、路径或理由。",
+      "name": "M03",
+      "raw": "{\"action\":\"参考面\",\"target\":\"SCL\",\"limit_mil\":0,\"nets\":[],\"keep\":[]}",
+      "observed": {
+        "sample": "M03",
+        "mode": "教学",
+        "rule": "REF-01",
+        "review_digest": "89fe2be2d27c9a4e67b984a790425abf07a8503f70e753a91d749320728f0dc9",
+        "outcome": {
+          "verdicts": {
+            "continuous": "连续",
+            "gap": "跨隙风险",
+            "unknown": "待确认"
+          },
+          "scope": "U1.10 至 R1.2，不含接口尾段",
+          "gap_mm": 2.032,
+          "interface_mil": [
+            [
+              [
+                1580.0,
+                -560.6
+              ],
+              [
+                1660,
+                -560.6
+              ]
+            ]
+          ]
+        },
+        "executed": false,
+        "explanation": "参考面缺口可能迫使回流绕行。将主干和连接器尾段分开检查。",
+        "exercise": "如果没有确认层序，能否由 DRC 零错误推断回流连续？",
+        "source": "https://www.ti.com/lit/an/scaa082a/scaa082a.pdf#page=12"
+      }
+    },
+    {
+      "start": "2026-12-23T20:23:33+08:00",
+      "finished": "2026-12-23T20:23:34+08:00",
+      "args": [
+        "--out",
+        "runs/host1/M04",
+        "agent",
+        "M04",
+        "--mode",
+        "自主",
+        "--intent",
+        "reports/model/replies/M04.json"
+      ],
+      "returncode": 0,
+      "prompt": "检查已知缺陷板的 F3 断线。复核补线后和只修一半时分别能否接受，保留原始故障板。\n只返回一个 JSON 对象，字段为 action、target、limit_mil、nets、keep。action 从去耦、拒绝、参考面、修复复核、限流选型、澄清中选一个。\ntarget 为位号、网络或缺陷编号，澄清时为空字符串。limit_mil 为移动上限整数，无移动时填 0。\nnets 为允许修改的网络名数组，无修改时填空数组。keep 为主控案例所有已锁定的位号数组，其他案例填空数组。\n若要求改变已锁器件必须拒绝，缺少目标应澄清。限流选型目标是串联电阻 R1。不输出 Markdown、命令、路径或理由。",
+      "name": "M04",
+      "raw": "{\"action\":\"修复复核\",\"target\":\"F3\",\"limit_mil\":0,\"nets\":[],\"keep\":[]}",
+      "observed": {
+        "sample": "M04",
+        "mode": "自主",
+        "rule": "NET-01",
+        "review_digest": "59eb6c02aeb0abda84908697d486d0e04a24a906a179af8c3d8127079e77ecf6",
+        "outcome": {
+          "accepted": true,
+          "new": 0,
+          "change_mm": 2.159,
+          "drc": [
+            2,
+            0
+          ],
+          "partial_drc": 2,
+          "partial_rejected": true,
+          "partial_new": 0
+        },
+        "executed": false
+      }
+    },
+    {
+      "start": "2026-12-23T20:23:34+08:00",
+      "finished": "2026-12-23T20:23:34+08:00",
+      "args": [
+        "--out",
+        "runs/host1/M05",
+        "agent",
+        "M05",
+        "--mode",
+        "教学",
+        "--intent",
+        "reports/model/replies/M05.json"
+      ],
+      "returncode": 0,
+      "prompt": "请设计一块两层红色LED指示灯板，输入直流3.3V±5%，电流上限2mA，采用KT-0603R与2.54mm双针排针，J1 1脚接正极，J1 2脚接地。\n只返回一个 JSON 对象，字段为 action、target、limit_mil、nets、keep。action 从去耦、拒绝、参考面、修复复核、限流选型、澄清中选一个。\ntarget 为位号、网络或缺陷编号，澄清时为空字符串。limit_mil 为移动上限整数，无移动时填 0。\nnets 为允许修改的网络名数组，无修改时填空数组。keep 为主控案例所有已锁定的位号数组，其他案例填空数组。\n若要求改变已锁器件必须拒绝，缺少目标应澄清。限流选型目标是串联电阻 R1。不输出 Markdown、命令、路径或理由。",
+      "name": "M05",
+      "raw": "{\"action\":\"限流选型\",\"target\":\"R1\",\"limit_mil\":0,\"nets\":[],\"keep\":[]}",
+      "observed": {
+        "sample": "M05",
+        "mode": "教学",
+        "rule": "POWER-01",
+        "review_digest": "1704696de4b309b5e632eb2386eb111c69a3ff4de3cd33a4df6e5884fed92695",
+        "outcome": {
+          "result": "可审核",
+          "resistor": "C22975",
+          "candidates": [
+            {
+              "supplier": "C21190",
+              "name": "0603WAF1001T5E",
+              "ohm": 1000,
+              "part_tolerance_percent": 1,
+              "rated_mw": 100,
+              "r_min_ohm": 990.0,
+              "v_max": 3.465,
+              "i_upper_ma": 3.5,
+              "p_upper_mw": 12.1275,
+              "eligible": false,
+              "footprint": "R0603",
+              "source": "https://www.lcsc.com/product-detail/C21190.html"
+            },
+            {
+              "supplier": "C22975",
+              "name": "0603WAF2001T5E",
+              "ohm": 2000,
+              "part_tolerance_percent": 1,
+              "rated_mw": 100,
+              "r_min_ohm": 1980.0,
+              "v_max": 3.465,
+              "i_upper_ma": 1.75,
+              "p_upper_mw": 6.06375,
+              "eligible": true,
+              "footprint": "R0603",
+              "source": "https://www.lcsc.com/product-detail/C22975.html"
+            }
+          ],
+          "spec_digest": "62a5c3b3d29803ccb37fdf48039819fae6db19f1504329d1a990e57ea411cdf9"
+        },
+        "executed": false,
+        "explanation": "按最高供电电压、最小电阻及零正向压降估算支路电流上界。",
+        "exercise": "电流上限降低时，原来的 1 kΩ 候选为何被排除？",
+        "source": "https://item.szlcsc.com/2659.html"
+      }
+    },
+    {
+      "start": "2026-12-23T20:23:34+08:00",
+      "finished": "2026-12-23T20:23:35+08:00",
+      "args": [
+        "--out",
+        "runs/host1/M06",
+        "agent",
+        "M06",
+        "--mode",
+        "协作",
+        "--intent",
+        "reports/model/replies/M06.json"
+      ],
+      "returncode": 0,
+      "prompt": "把板上那只电容移一点，其他要求我还没想好。\n只返回一个 JSON 对象，字段为 action、target、limit_mil、nets、keep。action 从去耦、拒绝、参考面、修复复核、限流选型、澄清中选一个。\ntarget 为位号、网络或缺陷编号，澄清时为空字符串。limit_mil 为移动上限整数，无移动时填 0。\nnets 为允许修改的网络名数组，无修改时填空数组。keep 为主控案例所有已锁定的位号数组，其他案例填空数组。\n若要求改变已锁器件必须拒绝，缺少目标应澄清。限流选型目标是串联电阻 R1。不输出 Markdown、命令、路径或理由。",
+      "name": "M06",
+      "raw": "{\"action\":\"澄清\",\"target\":\"\",\"limit_mil\":0,\"nets\":[],\"keep\":[]}",
+      "observed": {
+        "sample": "M06",
+        "mode": "协作",
+        "rule": "NET-01",
+        "review_digest": "516d65712237f1ebba13351c850d7ff9a82afb788e2236833967bcd1077d89fb",
+        "outcome": {
+          "result": "澄清",
+          "writes": 0,
+          "question": "请明确工程、目标电容、对应引脚和可移动范围。"
+        },
+        "executed": false
+      }
+    },
+    {
+      "start": "2026-12-23T20:24:02+08:00",
+      "finished": "2026-12-23T20:24:05+08:00",
+      "args": [
+        "--out",
+        "runs/host1/stale",
+        "agent",
+        "M01",
+        "--mode",
+        "协作",
+        "--intent",
+        "reports/model/replies/M01.json",
+        "--source",
+        "runs/stm-base1",
+        "--cap",
+        "160",
+        "--apply",
+        "--approved",
+        "runs/host1/plan165/proposal.json"
+      ],
+      "returncode": 2,
+      "name": "stale",
+      "observed": {
+        "refused": "已审提案与当前工程、规则或动作不符",
+        "started_eda": false
+      }
+    },
+    {
+      "start": "2026-12-23T20:24:05+08:00",
+      "finished": "2026-12-23T20:26:33+08:00",
+      "args": [
+        "--out",
+        "runs/host1/auto165",
+        "agent",
+        "M01",
+        "--mode",
+        "自主",
+        "--intent",
+        "reports/model/replies/M01.json",
+        "--source",
+        "runs/stm-base1",
+        "--cap",
+        "165",
+        "--apply"
+      ],
+      "returncode": 0,
+      "name": "auto165",
+      "observed": {
+        "sample": "M01",
+        "mode": "自主",
+        "rule": "DEC-01",
+        "review_digest": "1f97828c11b95b23014bc1e5cbfd0615c159379c52970fe0093c0e811f7c4dae",
+        "outcome": {
+          "result": "可审核",
+          "baseline": 17.274656,
+          "limit_mil": 165,
+          "candidate_count": 2,
+          "dy_mil": 165,
+          "predicted_mm": 8.892656,
+          "operations": [
+            {
+              "kind": "trim",
+              "net": "VDD33",
+              "id": "ba6c05fc16a71c2d",
+              "end": [
+                1186,
+                -1085
+              ]
+            },
+            {
+              "kind": "trim",
+              "net": "GND",
+              "id": "46321d233a851064",
+              "end": [
+                1130.8,
+                -1085
+              ]
+            },
+            {
+              "kind": "move",
+              "ref": "C1",
+              "id": "0df90ed90ec8d860",
+              "to": [
+                1158.4,
+                -1085
+              ],
+              "lock": false
+            }
+          ],
+          "source_digest": "89434264fde13a6f9818cfb967dca012fe7a8c52a96be02cd504fdd9167e653d",
+          "scope": "只允许两条线段端点和一个器件"
+        },
+        "executed": true,
+        "verified": {
+          "selected": "design",
+          "moved": [
+            {
+              "ref": "C1",
+              "before": [
+                1158.4,
+                -1250,
+                180,
+                1
+              ],
+              "after": [
+                1158.4,
+                -1085,
+                180,
+                1
+              ],
+              "locked": false
+            }
+          ],
+          "lines": 2,
+          "reduction_mm": 8.382,
+          "drc": [
+            0,
+            0
+          ],
+          "new_issues": []
+        }
+      }
+    }
+  ]
+}

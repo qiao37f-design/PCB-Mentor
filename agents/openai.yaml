@@ -1,0 +1,4 @@
+interface:
+  display_name: "智绘 PCB"
+  short_description: "复查嘉立创 EDA 板级连接，在隔离副本上验证局部改动"
+  default_prompt: "请用 $pcb-mentor 先确认目标与权限，复核板级证据并给出可复验的建议。"

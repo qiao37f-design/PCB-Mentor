@@ -45,3 +45,7 @@
 ## 0.8 · 2026-12-23
 
 [主控板实机、原理图及重开数据](reports/case01/README.md)。基准、改版、锁定板共三份。9/9 网络，0 条原生违规，缩短 11.176 mm，3 个锁定器件和晶体路径未变。真实锁定 C1 的副本上拒绝生成及重放。飞针 86 行对应 80 脚。泪滴在独立正片区，未作为 GND 矩形处理。按实际重开数据纠正未用脚单独编号和附属焊盘锁，均保留失败分支。`py -3 -X utf8 -m unittest discover -s tests` 通过 98 项。未实测芯片、晶体或电源性能。
+
+## V0.9 · 2026-12-23
+
+`py -3 -X utf8 -m unittest discover -s tests` 112 项通过，14.294 秒，其中 14 项为新增模式、越权与接口测试。`mentor.py --out runs/replay-host1 model-check` 复算 6/6 宿主提案和保存的实机结果。`agent M01 --cap 165` 预估 8.892656 mm，改为 160 后旧审批退出 2。自主 165 mil 副本重新打开，9/9 必连网，DRC 0 → 0，实测缩短 8.382 mm，未新增问题。[问答、原始读数与复现](reports/model/README.md)。`scripts/gemini.ps1` 本机协议及拒绝对照通过，外部调用零次。Gemini Pro 和 DeepSeek 未实测。

@@ -19,6 +19,11 @@ def main():
     sub = parser.add_subparsers(dest="command", required=True)
     from src.learning.cli import register
     register(sub)
+    from src.agent.gemini import register as register_gemini
+    register_gemini(sub)
+    from src.agent.workflow import register as register_agent
+    register_agent(sub)
+    sub.add_parser("model-check",help="复算本次 Codex 回答及 165 mil 实机证据，不连接模型")
     sub.add_parser("doctor", help="只读检测版本和命令")
     sub.add_parser("benchmark",help="离线复算 Case 03 已封存的重开读数")
     knowledge=sub.add_parser("knowledge",help="按术语、器件或规则编号查找工程资料")
@@ -95,6 +100,19 @@ def main():
         result = audit(args.exe)
         if args.out:
             save(fresh_dir(args.out)/"environment.json", result)
+    elif args.command=="model-check":
+        from src.agent.replay import verify
+        root=fresh_dir(args.out)
+        print("本次输出",root,flush=True)
+        result=verify(root)
+    elif args.command=="agent":
+        from src.agent.workflow import run as run_agent
+        result=run_agent(args)
+    elif args.command=="gemini":
+        from src.agent.gemini import command
+        root=fresh_dir(args.out)
+        print("本次输出",root,flush=True)
+        result=command(args,root)
     elif args.command=="stm-check":
         from src.inspection.case01 import replay as replay_stm
         root=fresh_dir(args.out)

@@ -121,18 +121,23 @@ def review_plan(source,limit,root):
                 predicted_mm=chosen["predicted_mm"],edits=0)
 
 
-def optimize(cli,source,limit=220):
+def optimize(cli,source,limit=220,approved=None):
     start=monotonic()
     spec,index,b,base,plan=prepare(source,limit)
     root=cli.output
     save(root/"proposal.json",plan)
     best=plan["chosen"]
     check(best,"无适用方案，保留基准并查看 proposal.json")
+    identity=load(source/"design-hashes.json")["reopened"]
+    if approved is not None:
+        from src.agent.workflow import digest
+        check(approved["operations"]==best["ops"] and approved["source_digest"]==digest(identity)
+              and approved["limit_mil"]==limit,"审核后的基准、范围或动作已改变")
     def build(win,board,out):
         check(not state_delta(board,b),"写入前基准已变更")
         # 先缩线再移动，避免编辑器把落在原走线内的焊盘自动切成新图元。
         apply(win,board,best["ops"],plan["access"])
-    path,after=candidate(cli,index,spec,build,render=VIEW,gerber=True)
+    path,after=candidate(cli,index,spec,build,render=VIEW,gerber=True,expected_source=identity)
     result=audit_board(path,spec,load(root/"re-sch.json"),after)
     save(root/"review.json",result)
     report(result,root/"review.md")

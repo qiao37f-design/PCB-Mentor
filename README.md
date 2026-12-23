@@ -64,3 +64,7 @@ py -3 -X utf8 mentor.py --out runs/open review examples/open.json
 ## 主控去耦实测
 
 `py -3 -X utf8 mentor.py --out runs/demo01 stm-check` 可独立复算。打开输出中的 controller.html 核对三组路径和时钟区域。[实机输入、限制及复现步骤](reports/case01/README.md)包括锁定拒绝测试。
+
+## 模型与三种模式
+
+从 [Codex 入口](SKILL.md) 开始，运行 `py -3 -X utf8 mentor.py model-check` 离线复核 [六份宿主回答及新增 165 mil 实机改版](reports/model/README.md)。教学只读、协作核对已审提案、自主限于已授权的独立副本。[Gemini Pro 可选接入](docs/Gemini.md) 默认只做本机协议自测，不影响其他功能。

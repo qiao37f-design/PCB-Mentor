@@ -75,7 +75,7 @@ def assess(d):
     return report,probe
 
 
-def evaluate(base,modified,locked):
+def evaluate(base,modified,locked,limit=220):
     spec=design()
     original,b,negative=[s["board"] for s in (base,modified,locked)]
     br,bp=assess(base)
@@ -86,7 +86,7 @@ def evaluate(base,modified,locked):
     ref=spec["expected"]["target"]
     expected=locked_copy(original,ref)
     check(not state_delta(expected,negative),"负对照有锁定范围外的变动")
-    proposal=propose(original,spec,base["bodies"],base["contours"])
+    proposal=propose(original,spec,base["bodies"],base["contours"],limit)
     best=proposal["chosen"]
     check(best,"缺少可复现的合格候选")
     reasons=[]

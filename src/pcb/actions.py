@@ -137,7 +137,7 @@ def capture(win,directory,bounds=None,*,schematic=False):
         f.write(raw)
 
 
-def candidate(cli,index,spec,build,*,render=False,gerber=False,raw=False):
+def candidate(cli,index,spec,build,*,render=False,gerber=False,raw=False,expected_source=None):
     """build 只接触新创建的临时副本。返回路径保留用于复核，不覆盖来源。"""
     index=Path(index)
     out=cli.output
@@ -145,6 +145,8 @@ def candidate(cli,index,spec,build,*,render=False,gerber=False,raw=False):
     old=manifest(index.parent)
     base=clone(index,out/"backup"/index.stem)
     backup=manifest(base.parent)
+    # 复制时再次核对审核过的版本，避免用户审完后来源已换成另一份设计。
+    check(expected_source is None or old==backup==expected_source,"备份与批准的来源版本不符")
     path=clone(base,out/"design"/index.stem)
     save(out/"intent.json",spec)
     try:

@@ -245,7 +245,7 @@ if (action==='edit') {
             requireState(attrs.length===1 && attrs[0].getState_PrimitiveLock()===false,'位号未唯一确定或锁定');
             obj=await eda.pcb_PrimitiveAttribute.modify(idOf(attrs[0]),{x:o.to[0],y:o.to[1],rotation:0});
         }else if(o.kind==='legend'){
-            requireState(policy.init && ['3V3','GND','PCB-MENTOR'].includes(o.text) && isPoint(o.to),
+            requireState(policy.init && ['3V3','GND','PCB-MENTOR','SWCLK','SWDIO','VTREF','0V'].includes(o.text) && isPoint(o.to),
                 '未授权标记');
             obj=await eda.pcb_PrimitiveString.create(3,...o.to,o.text,'Arial',42,6,3,0,false,0,false,false);
         }else if(o.kind==='frame'){

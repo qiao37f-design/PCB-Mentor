@@ -67,6 +67,9 @@ def compare(expected, actual):
 
 
 def verify_schematic(spec, sch):
+    if spec.get("pin_names"):
+        pins={c["ref"]+"."+v["n"]:v.get("name") for c in sch["parts"] for v in c["pins"]}
+        check(all(pins.get(label)==name for label,name in spec["pin_names"].items()),"重读符号引脚名称不符")
     if spec.get("unused"):
         unused=[c["ref"]+"."+p["n"] for c in sch["parts"] for p in c["pins"] if p.get("unused")]
         check(sorted(unused)==sorted(spec["unused"]), "未使用引脚标记不一致，保留图纸复核")
@@ -74,12 +77,16 @@ def verify_schematic(spec, sch):
               "sch_pads":compare(spec["nets"],parse_pads(sch["pads"]))}
     parts = {p["ref"]:(p["supplier"],p["name"]) for p in spec["parts"]}
     actual = {p["ref"]:(p["supplier"],p["part"]) for p in sch["map"]}
-    check(parts==actual and len(parts)==len(spec["parts"]), "原理图物料与选型不符")
+    check(len(sch["map"])==len(parts)==len(spec["parts"]), "原生网表器件数量不符")
+    check(parts==actual,"原理图物料与选型不符")
     return checks
 
 
 def verify(spec, sch, pcb):
     result = verify_schematic(spec,sch)
+    if spec.get("unused"):
+        actual=[c["ref"]+"."+p["n"] for c in pcb["components"] for p in c["pads"] if not p["net"]]
+        check(sorted(actual)==sorted(spec["unused"]), "未用引脚与 PCB 空网焊盘不符")
     result.update({"board_pads":compare(spec["nets"], parse_pads(pcb["pads"])),
                    "pad_membership":compare(spec["nets"],extract(pcb["components"],"pads"))})
     return result

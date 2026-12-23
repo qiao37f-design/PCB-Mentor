@@ -15,3 +15,7 @@
 2026-12-22 16:49，V0.6 已核对 66 项测试和本机经验库。新验证目录切到本仓库 runs。前次 adc-place1 保存 270 度，重开为约负 90 度，已归一，底稿 10 件、28 脚。adc-ok1 留有 ALERT 到过孔的两条间距错误。修正后先查 runs/adc-ok2 与 runs/adc-gap1。物理叠层对象为空，工程仍用 Two Layers Board 规则名，不推断板厂压合通过。
 
 2026-12-22 22:00。V0.7 已在 runs/adc-ok2、runs/adc-gap1 运行 adc-route。`py -3 -X utf8 mentor.py --out runs/check02-a adc-check` 和 `py -3 -X utf8 mentor.py --out runs/check02-b adc-check --normal runs/adc-ok2 --gap runs/adc-gap1` 分别复算，读数和局部图一致。77 项通过。启动 `py -3 -X utf8 mentor.py --out runs/stm-seed1 stm-seed`。先查 events.jsonl、放置结果和未用引脚，再继续。首批演示板保留在上级本地目录，严禁外发。
+
+2026-12-23 13:16。上次 runs/stm-seed3 重开成功但原理图底排过近标题栏。按 AN2586 2.2 补 VBAT 的 100 nF，C4 采用 10 μF，并调整图纸坐标。`py -3 -X utf8 mentor.py --out runs/stm-seed4 stm-seed` 结果为 16 件、80 脚、9/9 逻辑网、原理图零告警，32 个 NC，PCB 未布线 48 个待连点。前两次机械底板分别提前锁定、提前检查，均已关闭。使用 `py -3 -X utf8 mentor.py --out runs/stm-place3 stm-place runs/stm-seed4`，通过后执行 `py -3 -X utf8 mentor.py --out runs/stm-base1 stm-route runs/stm-place3`。先查最新回读，在新目录继续 stm-plan、stm-optimize、stm-lock。88 项离线回归通过。活动页及两篇官方文章本机匿名读取 HTTP 200。公开 GitHub、提交和费用仍需另行授权。
+
+2026-12-23 20:13。`stm-route runs/stm-place3` 输出 runs/stm-base1，重开 9/9 网络、0 条 DRC。按真实泪滴和 NC 独占飞针名重新核对制造文件。`stm-plan runs/stm-base1`、`stm-optimize runs/stm-base1`、`stm-lock runs/stm-base1` 分别输出 stm-plan1、stm-opt1、stm-lock1。锁定会传播至两个焊盘，按这项实测修正预期，并在原锁定样板执行 verify_locked，无需重写。`py -3 -X utf8 mentor.py --out runs/stm-review1 stm-check` 通过，离线 98 项，见 reports/case01。用户授权可选 Gemini Pro，分享的是桥接源码。未发现本机服务或密钥，不启动公网隧道，不付费。继续本地接口、Skill、模型命令实测及交付。

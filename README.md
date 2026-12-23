@@ -60,3 +60,7 @@ py -3 -X utf8 mentor.py --out runs/open review examples/open.json
 ## 四层采集板的参考铜检查
 
 运行 `py -3 -X utf8 mentor.py --out runs/ref-demo adc-check`，打开输出中的 projection.html 核对主干、缺口和接口尾段。[实机复现与范围](reports/case02/README.md)给出两份独立副本及缺层序反例。
+
+## 主控去耦实测
+
+`py -3 -X utf8 mentor.py --out runs/demo01 stm-check` 可独立复算。打开输出中的 controller.html 核对三组路径和时钟区域。[实机输入、限制及复现步骤](reports/case01/README.md)包括锁定拒绝测试。

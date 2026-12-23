@@ -1,0 +1,1035 @@
+{
+  "method": "三份实机读数离线复核",
+  "editor": "4.1.78",
+  "accepted": true,
+  "decision": {
+    "accepted": true,
+    "reasons": [],
+    "delta": {
+      "moves": [
+        {
+          "ref": "C1",
+          "before": [
+            1158.4,
+            -1250,
+            180,
+            1
+          ],
+          "after": [
+            1158.4,
+            -1030,
+            180,
+            1
+          ],
+          "locked": false
+        }
+      ],
+      "lines": [
+        {
+          "id": "46321d233a851064",
+          "before": {
+            "id": "46321d233a851064",
+            "net": "GND",
+            "layer": 1,
+            "locked": false,
+            "start": [
+              1130.8,
+              -991.8
+            ],
+            "end": [
+              1130.8,
+              -1250
+            ],
+            "width": 8
+          },
+          "after": {
+            "id": "46321d233a851064",
+            "net": "GND",
+            "layer": 1,
+            "locked": false,
+            "start": [
+              1130.8,
+              -991.8
+            ],
+            "end": [
+              1130.8,
+              -1030
+            ],
+            "width": 8
+          }
+        },
+        {
+          "id": "ba6c05fc16a71c2d",
+          "before": {
+            "id": "ba6c05fc16a71c2d",
+            "net": "VDD33",
+            "layer": 1,
+            "locked": false,
+            "start": [
+              1186,
+              -991.7
+            ],
+            "end": [
+              1186,
+              -1250
+            ],
+            "width": 8
+          },
+          "after": {
+            "id": "ba6c05fc16a71c2d",
+            "net": "VDD33",
+            "layer": 1,
+            "locked": false,
+            "start": [
+              1186,
+              -991.7
+            ],
+            "end": [
+              1186,
+              -1030
+            ],
+            "width": 8
+          }
+        }
+      ],
+      "vias": [],
+      "fields": [
+        "components",
+        "lines"
+      ]
+    },
+    "reopen_changes": [],
+    "new_issues": [],
+    "length_change_mm": -11.176,
+    "drc_before": 0,
+    "drc_after": 0,
+    "target": "C1",
+    "before": {
+      "supply": {
+        "net": "VDD33",
+        "pins": [
+          "C1.1",
+          "U1.24"
+        ],
+        "layer": 1,
+        "transitions": 0,
+        "segments": [
+          {
+            "id": "ba6c05fc16a71c2d",
+            "start": [
+              1186,
+              -1250
+            ],
+            "end": [
+              1186,
+              -991.7
+            ],
+            "width_mil": 8
+          },
+          {
+            "id": "8f0c8acd8e1b3d65",
+            "start": [
+              1186,
+              -991.7
+            ],
+            "end": [
+              1168.3,
+              -974
+            ],
+            "width_mil": 8
+          },
+          {
+            "id": "6d9eafa9a44000df",
+            "start": [
+              1168.3,
+              -974
+            ],
+            "end": [
+              1168.3,
+              -917.3
+            ],
+            "width_mil": 8
+          }
+        ],
+        "length_mm": 8.636802,
+        "direct_mm": 8.462531
+      },
+      "ground": {
+        "net": "GND",
+        "pins": [
+          "C1.2",
+          "U1.23"
+        ],
+        "layer": 1,
+        "transitions": 0,
+        "segments": [
+          {
+            "id": "46321d233a851064",
+            "start": [
+              1130.8,
+              -1250
+            ],
+            "end": [
+              1130.8,
+              -991.8
+            ],
+            "width_mil": 8
+          },
+          {
+            "id": "a78b7eaba1d8a1a3",
+            "start": [
+              1130.8,
+              -991.8
+            ],
+            "end": [
+              1148.6,
+              -974
+            ],
+            "width_mil": 8
+          },
+          {
+            "id": "df22aa65e6969574",
+            "start": [
+              1148.6,
+              -974
+            ],
+            "end": [
+              1148.6,
+              -917.3
+            ],
+            "width_mil": 8
+          }
+        ],
+        "length_mm": 8.637854,
+        "direct_mm": 8.462666
+      },
+      "total_mm": 17.274656
+    },
+    "after": {
+      "supply": {
+        "net": "VDD33",
+        "pins": [
+          "C1.1",
+          "U1.24"
+        ],
+        "layer": 1,
+        "transitions": 0,
+        "segments": [
+          {
+            "id": "ba6c05fc16a71c2d",
+            "start": [
+              1186,
+              -1030
+            ],
+            "end": [
+              1186,
+              -991.7
+            ],
+            "width_mil": 8
+          },
+          {
+            "id": "8f0c8acd8e1b3d65",
+            "start": [
+              1186,
+              -991.7
+            ],
+            "end": [
+              1168.3,
+              -974
+            ],
+            "width_mil": 8
+          },
+          {
+            "id": "6d9eafa9a44000df",
+            "start": [
+              1168.3,
+              -974
+            ],
+            "end": [
+              1168.3,
+              -917.3
+            ],
+            "width_mil": 8
+          }
+        ],
+        "length_mm": 3.048802,
+        "direct_mm": 2.897669
+      },
+      "ground": {
+        "net": "GND",
+        "pins": [
+          "C1.2",
+          "U1.23"
+        ],
+        "layer": 1,
+        "transitions": 0,
+        "segments": [
+          {
+            "id": "46321d233a851064",
+            "start": [
+              1130.8,
+              -1030
+            ],
+            "end": [
+              1130.8,
+              -991.8
+            ],
+            "width_mil": 8
+          },
+          {
+            "id": "a78b7eaba1d8a1a3",
+            "start": [
+              1130.8,
+              -991.8
+            ],
+            "end": [
+              1148.6,
+              -974
+            ],
+            "width_mil": 8
+          },
+          {
+            "id": "df22aa65e6969574",
+            "start": [
+              1148.6,
+              -974
+            ],
+            "end": [
+              1148.6,
+              -917.3
+            ],
+            "width_mil": 8
+          }
+        ],
+        "length_mm": 3.049854,
+        "direct_mm": 2.898064
+      },
+      "total_mm": 6.098656
+    },
+    "reduction_mm": 11.176
+  },
+  "pairs": {
+    "C1": {
+      "supply": {
+        "net": "VDD33",
+        "pins": [
+          "C1.1",
+          "U1.24"
+        ],
+        "layer": 1,
+        "transitions": 0,
+        "segments": [
+          {
+            "id": "ba6c05fc16a71c2d",
+            "start": [
+              1186,
+              -1250
+            ],
+            "end": [
+              1186,
+              -991.7
+            ],
+            "width_mil": 8
+          },
+          {
+            "id": "8f0c8acd8e1b3d65",
+            "start": [
+              1186,
+              -991.7
+            ],
+            "end": [
+              1168.3,
+              -974
+            ],
+            "width_mil": 8
+          },
+          {
+            "id": "6d9eafa9a44000df",
+            "start": [
+              1168.3,
+              -974
+            ],
+            "end": [
+              1168.3,
+              -917.3
+            ],
+            "width_mil": 8
+          }
+        ],
+        "length_mm": 8.636802,
+        "direct_mm": 8.462531
+      },
+      "ground": {
+        "net": "GND",
+        "pins": [
+          "C1.2",
+          "U1.23"
+        ],
+        "layer": 1,
+        "transitions": 0,
+        "segments": [
+          {
+            "id": "46321d233a851064",
+            "start": [
+              1130.8,
+              -1250
+            ],
+            "end": [
+              1130.8,
+              -991.8
+            ],
+            "width_mil": 8
+          },
+          {
+            "id": "a78b7eaba1d8a1a3",
+            "start": [
+              1130.8,
+              -991.8
+            ],
+            "end": [
+              1148.6,
+              -974
+            ],
+            "width_mil": 8
+          },
+          {
+            "id": "df22aa65e6969574",
+            "start": [
+              1148.6,
+              -974
+            ],
+            "end": [
+              1148.6,
+              -917.3
+            ],
+            "width_mil": 8
+          }
+        ],
+        "length_mm": 8.637854,
+        "direct_mm": 8.462666
+      },
+      "total_mm": 17.274656
+    },
+    "C2": {
+      "supply": {
+        "net": "VDD33",
+        "pins": [
+          "C2.1",
+          "U1.36"
+        ],
+        "layer": 1,
+        "transitions": 0,
+        "segments": [
+          {
+            "id": "5d49489375f6547e",
+            "start": [
+              1385,
+              -624
+            ],
+            "end": [
+              1297.7,
+              -624
+            ],
+            "width_mil": 8
+          },
+          {
+            "id": "c898605e2780eca8",
+            "start": [
+              1297.7,
+              -624
+            ],
+            "end": [
+              1280,
+              -641.7
+            ],
+            "width_mil": 8
+          },
+          {
+            "id": "3f233994a74ccc2e",
+            "start": [
+              1280,
+              -641.7
+            ],
+            "end": [
+              1227.3,
+              -641.7
+            ],
+            "width_mil": 8
+          }
+        ],
+        "length_mm": 4.191802,
+        "direct_mm": 4.030731
+      },
+      "ground": {
+        "net": "GND",
+        "pins": [
+          "C2.2",
+          "U1.35"
+        ],
+        "layer": 1,
+        "transitions": 0,
+        "segments": [
+          {
+            "id": "6eb47004aed543c8",
+            "start": [
+              1385,
+              -679.2
+            ],
+            "end": [
+              1297.8,
+              -679.2
+            ],
+            "width_mil": 8
+          },
+          {
+            "id": "d1cafa480a22b891",
+            "start": [
+              1297.8,
+              -679.2
+            ],
+            "end": [
+              1280,
+              -661.4
+            ],
+            "width_mil": 8
+          },
+          {
+            "id": "16026ae29bac0d32",
+            "start": [
+              1280,
+              -661.4
+            ],
+            "end": [
+              1227.3,
+              -661.4
+            ],
+            "width_mil": 8
+          }
+        ],
+        "length_mm": 4.192854,
+        "direct_mm": 4.031015
+      },
+      "total_mm": 8.384656
+    },
+    "C3": {
+      "supply": {
+        "net": "VDD33",
+        "pins": [
+          "C3.1",
+          "U1.48"
+        ],
+        "layer": 1,
+        "transitions": 0,
+        "segments": [
+          {
+            "id": "b6b5ae9f27b1fbe8",
+            "start": [
+              934,
+              -415
+            ],
+            "end": [
+              934,
+              -505.3
+            ],
+            "width_mil": 8
+          },
+          {
+            "id": "e84687d238a5acfb",
+            "start": [
+              934,
+              -505.3
+            ],
+            "end": [
+              951.7,
+              -523
+            ],
+            "width_mil": 8
+          },
+          {
+            "id": "e3f95a5128381833",
+            "start": [
+              951.7,
+              -523
+            ],
+            "end": [
+              951.7,
+              -582.7
+            ],
+            "width_mil": 8
+          }
+        ],
+        "length_mm": 4.445802,
+        "direct_mm": 4.28324
+      },
+      "ground": {
+        "net": "GND",
+        "pins": [
+          "C3.2",
+          "U1.47"
+        ],
+        "layer": 1,
+        "transitions": 0,
+        "segments": [
+          {
+            "id": "be668de47857b93a",
+            "start": [
+              989.2,
+              -415
+            ],
+            "end": [
+              989.2,
+              -505.19999999999993
+            ],
+            "width_mil": 8
+          },
+          {
+            "id": "29cac9e061bed391",
+            "start": [
+              989.2,
+              -505.19999999999993
+            ],
+            "end": [
+              971.4,
+              -523
+            ],
+            "width_mil": 8
+          },
+          {
+            "id": "14a8df61132cc1a2",
+            "start": [
+              971.4,
+              -523
+            ],
+            "end": [
+              971.4,
+              -582.7
+            ],
+            "width_mil": 8
+          }
+        ],
+        "length_mm": 4.446854,
+        "direct_mm": 4.283507
+      },
+      "total_mm": 8.892656
+    }
+  },
+  "clock": {
+    "rule": "XTAL-01",
+    "status": "人工复核",
+    "box_mil": [
+      532.6,
+      -810.7,
+      892.7,
+      -649.3
+    ],
+    "paths": [
+      {
+        "net": "HSE_IN",
+        "pins": [
+          "U1.5",
+          "X1.1"
+        ],
+        "layer": 1,
+        "transitions": 0,
+        "segments": [
+          {
+            "id": "211ad5da1ade04e9",
+            "start": [
+              892.7,
+              -720.5
+            ],
+            "end": [
+              820,
+              -720.5
+            ],
+            "width_mil": 6
+          },
+          {
+            "id": "1dffcb6b017b4678",
+            "start": [
+              820,
+              -720.5
+            ],
+            "end": [
+              748.8,
+              -649.3
+            ],
+            "width_mil": 6
+          },
+          {
+            "id": "96fb07f1a5d28c76",
+            "start": [
+              748.8,
+              -649.3
+            ],
+            "end": [
+              675,
+              -649.3
+            ],
+            "width_mil": 6
+          }
+        ],
+        "length_mm": 6.278677,
+        "direct_mm": 5.817805
+      },
+      {
+        "net": "HSE_IN",
+        "pins": [
+          "X1.1",
+          "C8.1"
+        ],
+        "layer": 1,
+        "transitions": 0,
+        "segments": [
+          {
+            "id": "2d4dde472fb382c6",
+            "start": [
+              675,
+              -649.3
+            ],
+            "end": [
+              543.3,
+              -649.3
+            ],
+            "width_mil": 6
+          },
+          {
+            "id": "ea47dd0ae8569a77",
+            "start": [
+              543.3,
+              -649.3
+            ],
+            "end": [
+              532.6,
+              -660
+            ],
+            "width_mil": 6
+          }
+        ],
+        "length_mm": 3.729535,
+        "direct_mm": 3.627156
+      },
+      {
+        "net": "HSE_OUT",
+        "pins": [
+          "U1.6",
+          "X1.2"
+        ],
+        "layer": 1,
+        "transitions": 0,
+        "segments": [
+          {
+            "id": "141dcaa7215807e1",
+            "start": [
+              892.7,
+              -740.2
+            ],
+            "end": [
+              840,
+              -740.2
+            ],
+            "width_mil": 6
+          },
+          {
+            "id": "44dc00adc2ec7df3",
+            "start": [
+              840,
+              -740.2
+            ],
+            "end": [
+              769.5,
+              -810.7
+            ],
+            "width_mil": 6
+          },
+          {
+            "id": "57465ce2e056f75d",
+            "start": [
+              769.5,
+              -810.7
+            ],
+            "end": [
+              675,
+              -810.7
+            ],
+            "width_mil": 6
+          }
+        ],
+        "length_mm": 6.271312,
+        "direct_mm": 5.812303
+      },
+      {
+        "net": "HSE_OUT",
+        "pins": [
+          "X1.2",
+          "C9.1"
+        ],
+        "layer": 1,
+        "transitions": 0,
+        "segments": [
+          {
+            "id": "e50b8add68270fbf",
+            "start": [
+              675,
+              -810.7
+            ],
+            "end": [
+              538.3,
+              -810.7
+            ],
+            "width_mil": 6
+          },
+          {
+            "id": "d744924b6fa9f061",
+            "start": [
+              538.3,
+              -810.7
+            ],
+            "end": [
+              532.6,
+              -805
+            ],
+            "width_mil": 6
+          }
+        ],
+        "length_mm": 3.67693,
+        "direct_mm": 3.619856
+      }
+    ],
+    "foreign": [
+      {
+        "id": "97c2b30059f372a5",
+        "net": "NRST",
+        "layer": 1,
+        "start": [
+          892.7,
+          -759.8
+        ],
+        "end": [
+          845,
+          -759.8
+        ],
+        "width_mil": 6,
+        "inside_mil": [
+          [
+            892.7,
+            -759.8
+          ],
+          [
+            845.0,
+            -759.8
+          ]
+        ]
+      },
+      {
+        "id": "f6d9401a889f5f45",
+        "net": "NRST",
+        "layer": 1,
+        "start": [
+          845,
+          -759.8
+        ],
+        "end": [
+          800,
+          -804.8
+        ],
+        "width_mil": 6,
+        "inside_mil": [
+          [
+            845.0,
+            -759.8
+          ],
+          [
+            800.0,
+            -804.8
+          ]
+        ]
+      },
+      {
+        "id": "b564832c422c0dcd",
+        "net": "NRST",
+        "layer": 1,
+        "start": [
+          800,
+          -804.8
+        ],
+        "end": [
+          800,
+          -861.5999999999999
+        ],
+        "width_mil": 6,
+        "inside_mil": [
+          [
+            800.0,
+            -804.8
+          ],
+          [
+            800.0,
+            -810.7
+          ]
+        ]
+      },
+      {
+        "id": "43a429cd6981ac69",
+        "net": "VDD33",
+        "layer": 1,
+        "start": [
+          892.7,
+          -799.2
+        ],
+        "end": [
+          862,
+          -799.2
+        ],
+        "width_mil": 8,
+        "inside_mil": [
+          [
+            892.7,
+            -799.2
+          ],
+          [
+            862.0,
+            -799.2
+          ]
+        ]
+      },
+      {
+        "id": "ca4a3ad029025828",
+        "net": "VDD33",
+        "layer": 1,
+        "start": [
+          862,
+          -799.2
+        ],
+        "end": [
+          846,
+          -815.2
+        ],
+        "width_mil": 8,
+        "inside_mil": [
+          [
+            862.0,
+            -799.2
+          ],
+          [
+            850.5,
+            -810.7
+          ]
+        ]
+      },
+      {
+        "id": "6528c38521b53125",
+        "net": "VDD33",
+        "layer": 1,
+        "start": [
+          892.7,
+          -799.2
+        ],
+        "end": [
+          1168.3,
+          -799.2
+        ],
+        "width_mil": 12,
+        "inside_mil": [
+          [
+            892.7,
+            -799.2
+          ],
+          [
+            892.7,
+            -799.2
+          ]
+        ]
+      }
+    ],
+    "source": "ST AN2867 第 7.1 和 7.2 节。框由本板时钟端点定义，筛查铜线，不作起振保证。",
+    "impact": "邻近信号可能耦合进振荡网络。观察窗未覆盖全部器件本体、过孔与电场。",
+    "fix": "复核邻近信号、外接电容及地的返回路径，必要时调整相邻布线。",
+    "verify": "复测启动裕量、频偏、驱动功率及温度边界。"
+  },
+  "ground": {
+    "ok": true,
+    "box_mil": [
+      383,
+      -1390,
+      1600,
+      -205
+    ],
+    "clock_window_mil": [
+      532.6,
+      -810.7,
+      892.7,
+      -649.3
+    ],
+    "ground_vias": 12,
+    "gerber_sha256": "f1c3ba999e69d3d31442062cb2ddbbbd9ef43918b6968df881b7985814bf6afd",
+    "bottom_sha256": "7bda0b96ecdd4fd66ab5fd8ea30b6fc929ff361bb1c98a254e0603e43dc02a9c",
+    "scope": "底层地铜正片外轮廓、晶体窗口与过孔中心。未计算回流密度或寄生电感。"
+  },
+  "candidates": [
+    {
+      "dy_mil": 120,
+      "eligible": true,
+      "predicted_mm": 11.178656,
+      "reduction_mm": 6.096
+    },
+    {
+      "dy_mil": 180,
+      "eligible": true,
+      "predicted_mm": 8.130656,
+      "reduction_mm": 9.144
+    },
+    {
+      "dy_mil": 220,
+      "eligible": true,
+      "predicted_mm": 6.098656,
+      "reduction_mm": 11.176
+    }
+  ],
+  "protected": [
+    "J1",
+    "J2",
+    "U1"
+  ],
+  "locked_trials": 2,
+  "rejections": [
+    "锁定件禁止移动 C1",
+    "锁定件禁止移动 C1"
+  ],
+  "connected": [
+    9,
+    9
+  ],
+  "drc": [
+    0,
+    0
+  ],
+  "length_mm": [
+    203.613167,
+    192.437167
+  ],
+  "vias": [
+    12,
+    12
+  ],
+  "probe": [
+    {
+      "components": 16,
+      "pins": 80,
+      "rows": 86,
+      "identical_through_repeats": 6,
+      "ok": true,
+      "unused": 32,
+      "isolated_test_labels": 32
+    },
+    {
+      "components": 16,
+      "pins": 80,
+      "rows": 86,
+      "identical_through_repeats": 6,
+      "ok": true,
+      "unused": 32,
+      "isolated_test_labels": 32
+    }
+  ]
+}

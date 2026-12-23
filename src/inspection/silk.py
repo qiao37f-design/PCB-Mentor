@@ -89,7 +89,14 @@ def project(root,index,board):
         x,y,h,angle=refs[ref]
         c,s=round(math.cos(math.radians(angle))),round(math.sin(math.radians(angle)))
         # 只在归属文字时转回局部坐标，实物相交仍按原始制造坐标。
-        return all(-h*.1<=(u-x)*c+(v-y)*s<=h*len(ref) and
+        # @ 是内部标识。同行正向文字的可归属范围止于下一个独立锚点，
+        # 跨过分界的轮廓仍不能靠“最近字符”强行归属。
+        end=h*len(ref.lstrip("@"))
+        if angle==0:
+            for left,baseline,_,rotation in refs.values():
+                if rotation==0 and abs(baseline-y)<1e-7 and left>x:
+                    end=min(end,left-x)
+        return all(-h*.1<=(u-x)*c+(v-y)*s<=end and
                    -h*.1<=(v-y)*c-(u-x)*s<=h*1.1 for u,v in points)
     for lines in contours(root):
         hits=[ref for ref in refs if local(ref,lines)]

@@ -86,8 +86,8 @@ def validate(board,ops,access,*,fault=False):
             check(c["locked"] is False,"锁定件禁止移动 "+c["ref"])
             check(not op.get("lock") or access["init"],"不可更改锁定状态")
         elif k=="legend":
-            check(op.get("text") in ("3V3","GND","PCB-MENTOR") and "to" in op,
-                  "只在指示板使用已声明的标记")
+            check(op.get("text") in ("3V3","GND","PCB-MENTOR","SWCLK","SWDIO","VTREF","0V") and "to" in op,
+                  "只允许样板上已声明的标记")
         elif k not in {"frame","layers"}:
             check(op["net"] in access["nets"] and op["net"] in board["nets"], "网络越权")
             if k in ("trim","remove"):

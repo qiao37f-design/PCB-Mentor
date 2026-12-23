@@ -28,6 +28,18 @@ def main():
     review.add_argument("source",type=Path)
     sub.add_parser("connection", help="新建离线并联网络，验证保存、重开与六个未连焊盘")
     sub.add_parser("fault-seed", help="创建 Case 03 含测试端子的独立工程")
+    for action,description in [("stm-plan","仅复算主控去耦候选，不启动 EDA"),
+                               ("stm-optimize","只在主控基准副本调整指定去耦"),
+                               ("stm-lock","建立目标锁定对照并复验拒绝")]:
+        ctrl=sub.add_parser(action,help=description)
+        ctrl.add_argument("source",type=Path)
+        if action!="stm-lock":
+            ctrl.add_argument("--limit",type=int,default=220,help="允许的最大位移，单位 mil")
+    ctrlroute=sub.add_parser("stm-route",help="连接主控底板并复核三组去耦和实际底铜")
+    ctrlroute.add_argument("source",type=Path)
+    controller=sub.add_parser("stm-place",help="在两层主控副本中设置机械基准和锁定对象")
+    controller.add_argument("source",type=Path)
+    sub.add_parser("stm-check",help="复算主控基准、去耦改版和真实锁定板的三份读数")
     sub.add_parser("stm-seed",help="按 STM32F103C8T6 引脚和选型创建两层主控案例底稿")
     sub.add_parser("adc-seed",help="创建含采集器、上拉、去耦及接口的原理图和未布线 PCB")
     adc=sub.add_parser("adc-place",help="从 ADC 底稿建立四层机械基准")
@@ -83,6 +95,16 @@ def main():
         result = audit(args.exe)
         if args.out:
             save(fresh_dir(args.out)/"environment.json", result)
+    elif args.command=="stm-check":
+        from src.inspection.case01 import replay as replay_stm
+        root=fresh_dir(args.out)
+        print("本次输出",root,flush=True)
+        result=replay_stm(root)
+    elif args.command=="stm-plan":
+        from src.optimization.decoupling import review_plan
+        root=fresh_dir(args.out)
+        print("本次输出",root,flush=True)
+        result=review_plan(args.source,args.limit,root)
     elif args.command=="adc-check":
         from src.inspection.case02 import run
         root=fresh_dir(args.out)
@@ -129,6 +151,18 @@ def main():
         if args.command == "fault-seed":
             from src.pcb.defects import prototype
             result = prototype(cli,args.projects)
+        if args.command=="stm-optimize":
+            from src.optimization.decoupling import optimize
+            result=optimize(cli,args.source,args.limit)
+        if args.command=="stm-lock":
+            from src.optimization.decoupling import locked_trial
+            result=locked_trial(cli,args.source)
+        if args.command=="stm-route":
+            from src.pcb.controller import route as controller_route
+            result=controller_route(cli,args.source)
+        if args.command == "stm-place":
+            from src.pcb.controller import position
+            result=position(cli,args.source)
         if args.command == "stm-seed":
             from src.schematic.taps import seed
             result=seed(cli,args.projects,"case01")

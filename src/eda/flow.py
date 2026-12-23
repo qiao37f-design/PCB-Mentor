@@ -133,9 +133,15 @@ def create(cli, projects, spec, *, extra=False, wire_builder=parallel, blank_fro
             save(out/"wiring.json",wires)
             w.step("wire",wires=wires,unused=spec.get("unused",[]))
             sch = w.step("sch")
+            # 4.1.78 初次导出可能缺少器件。只补读一次，绝不重发画图。
+            if len(sch["map"])<len(parts) and len(sch["parts"])==len(parts):
+                save(out/"sch-first-incomplete.json",sch)
+                cli.record(action="netlist-partial",received=len(sch["map"]),expected=len(parts))
+                sch=w.step("sch")
             save(out/"sch.json",sch)
             checks = verify_schematic(spec,sch)
             check(all(t["ok"] for t in checks.values()), f"原理图网表不符 {checks}")
+            check(not sch["drc"],"原理图存在原生检查项，停止导入，请核对 sch.json")
             w.step("openPCB")
             w.step("import")
             board = w.step("pcb")

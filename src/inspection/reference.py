@@ -14,9 +14,9 @@ SAMPLE_ORDER=[1,15,16,2]
 MONITOR=("U1.10","R1.2")
 
 
-def gerber_rectangles(text):
-    """只支持本版公制、绝对坐标、正片、无转换、单轮廓矩形的 G1。"""
-    check("G04 Layer: InnerLayer1*" in text and "%FSLAX45Y45*%" in text and
+def gerber_rectangles(text,layer="InnerLayer1"):
+    """只支持本版公制、绝对坐标、正片、无转换、单轮廓矩形的指定铜图。"""
+    check(layer in ("InnerLayer1","BottomLayer") and f"G04 Layer: {layer}*" in text and "%FSLAX45Y45*%" in text and
           "%MOMM*%" in text and text.strip().endswith("M02*"),"内层铜图缺失、单位或坐标制不符")
     check(not any(tag in text for tag in ("%LPC","%LM","%LR","%LS","%SR","%MOI","%OF","%IPNEG")),
           "铜图负片或变换不支持")

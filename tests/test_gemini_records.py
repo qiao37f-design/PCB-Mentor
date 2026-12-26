@@ -26,6 +26,16 @@ class GeminiEvidence(TestCase):
             with self.assertRaises(Refusal):
                 evaluate(r)
 
+    def test_bulk_rejection_returns_explicit_status(self):
+        from src.agent.gemini import contract_server,via_bridge
+        payload={"project":"PCB-Mentor","instruction":"绕"*4900,"model":"contract-test"}
+        with contract_server("local-only",payload) as port:
+            for _ in range(5):
+                with self.assertRaisesRegex(Refusal,"HTTP 403"):
+                    via_bridge(payload,"invalid",port)
+            answer,_=via_bridge(payload,"local-only",port)
+            self.assertEqual(answer,"contract-ok")
+
     def test_model_disagreement(self):
         r=load(HOME/"reports/gemini/b.json")
         r["response"]["model"]="different"

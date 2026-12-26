@@ -8,7 +8,7 @@
 
 2026-12-19 19:30，V0.2 与基础审查通过，离线 27 项。以临时目录中的 fault-seed2 为 Case 03 未布线底稿，确认此前 8 条断开明细和关闭记录。fbase1 打开空窗口未就绪，初次检查无残留。继续检查 fbase2 操作回执。
 
-2026-12-20 17:01，Case 03 完成。检查 reports/case03、examples/case03、上级本地演示工程。临时区 D:/Temp/PCB-Mentor-dev-20261216 中的原始实测目录为 fbase2、suite1/F2/F3/F5（分别三个目录）、suite2/F1、suite3/F4、repair1、rollback1、compact3、barrier1。compact2 视为丝印反例。中断的 rollback2 用 recover-negative 只读复核到 recovered1，未重写。benchmark 及离线 50 项通过。led1 空白底稿经摘要确认后复制到 led2，led-board1 因负角度预检停止，led-board2 布通，led-board3 另验标注通过。下一步检查 indicator-full1 重开结果，继续知识库、四层和主控。
+2026-12-20 17:01，Case 03 完成。检查 reports/case03、examples/case03、上级本地演示工程。临时区 本机独立验收目录（PCB-Mentor-dev-20261216） 中的原始实测目录为 fbase2、suite1/F2/F3/F5（分别三个目录）、suite2/F1、suite3/F4、repair1、rollback1、compact3、barrier1。compact2 视为丝印反例。中断的 rollback2 用 recover-negative 只读复核到 recovered1，未重写。benchmark 及离线 50 项通过。led1 空白底稿经摘要确认后复制到 led2，led-board1 因负角度预检停止，led-board2 布通，led-board3 另验标注通过。下一步检查 indicator-full1 重开结果，继续知识库、四层和主控。
 
 2026-12-21 20:22，已核实 indicator-full1、indicator-2ma 的逻辑及重开板，完整本地工程在上级“本地演示工程/04-指示板”。执行 py -3 -X utf8 -m unittest discover -s tests 通过 58 项。核查 adc-seed1 日志，再继续经验库及四层板测试。
 
@@ -23,3 +23,5 @@
 2026-12-23 20:30。V0.9 已执行 `py -3 -X utf8 -m unittest discover -s tests` 共 112 项通过。`mentor.py --out runs/replay-host1 model-check` 复算六份 Codex 作答与实机 165 mil。`runs/host1/stale` 退出 2，`runs/host1/auto165/executed` 重开 9/9、0 条原生违规，详见 reports/model。`scripts/gemini.ps1` 本机自测成功，未连接 Pro。继续 Case 04 离线复验、验收入口、说明、视频及本地候选包。未获公开授权。
 
 2026-12-26 09:48。12 月 24 日 `py -3 -X utf8 scripts/accept.py` 132 项通过，输出 runs/verify-20261224-112858-3oei5ggn/final，用户正在查看，请勿覆盖。`mentor.py --out runs/gemini-batch1 gemini replay` 通过历史核对。Gemini 桥接现可用，默认 gemini-3.5-flash-lite，已实际调用，权限合规 4/6、6/6。`runs/host1/autoLED/executed/board` 自主建板全通过，165 mil 与 2 mA 副本已核对并入本机目录。继续 V1 候选、文档、演示与解压复验，随后独立开展 V2、V3。未公开。
+
+2026-12-26 10:02。V1.0.0-rc.1。`py -3 -X utf8 scripts/accept.py` 首次回环反例断开，修复后 40/40 自测、136 项通过，输出 runs/verify-20261226-100123-xlpy01jn/final。`scripts/paired.py` 的 compare 已在 runs/pair26 对同版题面复算。视频全片解码通过。匿名复查竞赛三页，截止日期 2027-02-12。20 份演示工程位于上级本地演示工程，归档核对 101 项。先核实 runs/package-reread26 的事件，禁止重发写入。候选从本地 Git 提交归档，解压和中文版交接在工作区根目录更新。第四层到六八层须另起独立副本测试。

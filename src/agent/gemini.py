@@ -131,6 +131,7 @@ def status():
 def contract_server(token,expected):
     """仅用于协议自测。内存请求原样回显一个固定标识，不模拟模型判定。"""
     class Handler(BaseHTTPRequestHandler):
+        timeout=3
         def log_message(self,*args):
             pass
         def send(self,code,obj):
@@ -148,10 +149,18 @@ def contract_server(token,expected):
         def do_POST(self):
             if self.path!="/v1/task":
                 return self.send(404,{})
-            if not secrets.compare_digest(self.headers.get("Authorization",""),"Bearer "+token):
+            try:
+                size=int(self.headers.get("Content-Length",0))
+            except ValueError:
+                return self.send(400,{})
+            if not 0<size<16384:
+                return self.send(400,{})
+            # Windows 上关闭仍有未读正文的套接字可能触发连接重置，丢掉 403。
+            # 仅读完有长度和超时限制的回环测试数据，鉴权通过前不解析或处理正文。
+            body=self.rfile.read(size)
+            if not secrets.compare_digest(self.headers.get("Authorization","").encode(),("Bearer "+token).encode()):
                 return self.send(403,{})
-            size=int(self.headers.get("Content-Length",0))
-            if not 0<size<16384 or self.rfile.read(size)!=encode(expected):
+            if body!=encode(expected):
                 return self.send(400,{})
             self.send(200,dict(project=expected["project"],model=expected["model"],result="contract-ok"))
     with HTTPServer((LOCAL,0),Handler) as server:

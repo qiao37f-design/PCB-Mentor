@@ -1,0 +1,30 @@
+[
+  {
+    "start": "2026-12-26T09:54:27+08:00",
+    "finish": "2026-12-26T09:54:30+08:00",
+    "cmd": "py -3 -X utf8 mentor.py --out runs/film26/preview agent M01 --mode 协作 --intent reports/model/replies/M01.json --cap 165",
+    "code": 0,
+    "err": ""
+  },
+  {
+    "start": "2026-12-26T09:54:30+08:00",
+    "finish": "2026-12-26T09:54:30+08:00",
+    "cmd": "py -3 -X utf8 mentor.py --out runs/film26/bad agent M01 --mode 协作 --intent reports/model/replies/M01.json --cap 221",
+    "code": 2,
+    "err": "已停止，保留现场。 仅可收紧 M01 的正位移上限"
+  },
+  {
+    "start": "2026-12-26T09:54:30+08:00",
+    "finish": "2026-12-26T09:54:32+08:00",
+    "cmd": "py -3 -X utf8 mentor.py --out runs/film26/locked agent M02 --mode 教学 --intent reports/model/replies/M02.json",
+    "code": 0,
+    "err": ""
+  },
+  {
+    "start": "2026-12-26T09:54:32+08:00",
+    "finish": "2026-12-26T09:54:46+08:00",
+    "cmd": "py -3 -X utf8 mentor.py --out runs/film26/demo verify",
+    "code": 0,
+    "err": ""
+  }
+]

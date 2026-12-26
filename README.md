@@ -2,7 +2,7 @@
 
 可复验、可回退的 PCB 局部改版助手，面向嘉立创 EDA 专业版。用户通过 Codex 提出目标，程序在授权副本中验证。参见[项目目标](PROJECT_BRIEF.md)、[路线图](ROADMAP.md)和[真实测试](TEST_REPORT.md)。
 
-Windows 用户安装 Python 3.12 或以上版本后，可双击 **验收.cmd**。约十余秒即可运行自动化测试并查看本地交互报告，无需安装 EDA 或配置模型密钥。实机改图需要嘉立创 EDA 专业版全离线环境。未经复核请勿生产或通电。
+**V1.0.0-rc.1** 为本地参赛候选。Windows 用户安装 Python 3.12 或以上版本后，可双击 **验收.cmd** 运行自动化测试并查看本地交互报告，无需安装 EDA 或配置模型密钥。实机改图需要嘉立创 EDA 专业版全离线环境。未经复核请勿生产或通电。
 
 ```powershell
 py -3 -X utf8 scripts/accept.py
@@ -14,6 +14,20 @@ py -3 -X utf8 mentor.py verify
 #嘉立创EDA AI生态热身赛
 
 参见 [Windows 安装](docs/Windows安装.md)、[排查方法](docs/故障排查.md)和 [Codex 入口](SKILL.md)。
+
+## 先看案例
+
+[96 秒字幕演示](reports/demo/PCB-Mentor.mp4) · [操作与真实回执](reports/demo/README.md) · [比赛目标逐条验收](docs/比赛验收.md) · [开发架构](docs/架构.md) · [扩展手册](docs/开发手册.md) · [依赖与许可](docs/依赖与许可.md)
+
+| 本地复现命令 | 核对的结果 | 实机建板说明 |
+|---|---|---|
+| `py -3 -X utf8 mentor.py stm-check` | C1 两端合计 17.274656 → 6.098656 mm。9/9 连通，锁定拒绝两次 | [主控](reports/case01/README.md) |
+| `py -3 -X utf8 mentor.py adc-check` | 连续、2.032 mm 主干跨隙和证据不足三种结论 | [采集](reports/case02/README.md) |
+| `py -3 -X utf8 mentor.py benchmark` | 缺陷检出 5/5，阴性误报 0/6，半修拒绝，完整修复 1/1 | [缺陷](reports/case03/README.md) |
+| `py -3 -X utf8 mentor.py indicator-check` | 两版分别为 1 和 2 kΩ，物理连接 3/3，违规为零 | [指示板](reports/case04/README.md) |
+| `py -3 -X utf8 scripts/paired.py` | OpenAI Codex 与 Gemini 同版本同题回放各 6/6，另保留初次两项拒绝 | [真实问答与边界](reports/model/README.md) |
+
+表中命令均不联网，不重新向模型提问，也不启动编辑器。实机步骤会创建新的可编辑工程。当前版本仅支持登记的电路、布局和局部操作，未验证任意项目的自动布通率。风险与后续工作见[演进路线](ROADMAP.md)。
 
 ## 只读自检
 

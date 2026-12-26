@@ -1,0 +1,178 @@
+{
+  "sections": [
+    {
+      "time": 0,
+      "title": "这颗电容 还能靠多近？"
+    },
+    {
+      "time": 6,
+      "title": "先限范围，再选方案"
+    },
+    {
+      "time": 14,
+      "title": "先看基准，C1 两端合计 17.275 mm"
+    },
+    {
+      "time": 19,
+      "title": "把上限收紧到 165 mil"
+    },
+    {
+      "time": 25,
+      "title": "220 mil 方案缩短 11.176 mm"
+    },
+    {
+      "time": 31,
+      "title": "哪些操作会被拒绝？"
+    },
+    {
+      "time": 39,
+      "title": "四层采集板，先看有参考铜的 SCL 主干"
+    },
+    {
+      "time": 45,
+      "title": "同样是零违规，主干下方却有 2.032 mm 缺口"
+    },
+    {
+      "time": 51,
+      "title": "缺了层序证据，结论改为待确认"
+    },
+    {
+      "time": 56,
+      "title": "断开 BUS_B，检查器能找出来吗？"
+    },
+    {
+      "time": 61,
+      "title": "只补一半，仍有 2 条原生错误"
+    },
+    {
+      "time": 66,
+      "title": "补齐 2.159 mm 后，违规降到零"
+    },
+    {
+      "time": 71,
+      "title": "换个设计要求"
+    },
+    {
+      "time": 77,
+      "title": "4 mA 条件下选用 1 kΩ"
+    },
+    {
+      "time": 82,
+      "title": "改为 2 mA 后，改选 2 kΩ"
+    },
+    {
+      "time": 88,
+      "title": "模型提议，程序复核"
+    }
+  ],
+  "frames": [
+    {
+      "name": "shot01",
+      "seconds": 6
+    },
+    {
+      "name": "shot02",
+      "seconds": 8
+    },
+    {
+      "name": "shot03",
+      "seconds": 0.56
+    },
+    {
+      "name": "shot04",
+      "seconds": 4.4399999999999995
+    },
+    {
+      "name": "shot05",
+      "seconds": 0.56
+    },
+    {
+      "name": "shot06",
+      "seconds": 5.4399999999999995
+    },
+    {
+      "name": "shot07",
+      "seconds": 0.56
+    },
+    {
+      "name": "shot08",
+      "seconds": 5.4399999999999995
+    },
+    {
+      "name": "shot09",
+      "seconds": 8
+    },
+    {
+      "name": "shot10",
+      "seconds": 0.56
+    },
+    {
+      "name": "shot11",
+      "seconds": 5.4399999999999995
+    },
+    {
+      "name": "shot12",
+      "seconds": 0.56
+    },
+    {
+      "name": "shot13",
+      "seconds": 5.4399999999999995
+    },
+    {
+      "name": "shot14",
+      "seconds": 0.56
+    },
+    {
+      "name": "shot15",
+      "seconds": 4.4399999999999995
+    },
+    {
+      "name": "shot16",
+      "seconds": 0.56
+    },
+    {
+      "name": "shot17",
+      "seconds": 4.4399999999999995
+    },
+    {
+      "name": "shot18",
+      "seconds": 0.56
+    },
+    {
+      "name": "shot19",
+      "seconds": 4.4399999999999995
+    },
+    {
+      "name": "shot20",
+      "seconds": 0.56
+    },
+    {
+      "name": "shot21",
+      "seconds": 4.4399999999999995
+    },
+    {
+      "name": "shot22",
+      "seconds": 6
+    },
+    {
+      "name": "shot23",
+      "seconds": 0.56
+    },
+    {
+      "name": "shot24",
+      "seconds": 4.4399999999999995
+    },
+    {
+      "name": "shot25",
+      "seconds": 0.56
+    },
+    {
+      "name": "shot26",
+      "seconds": 5.4399999999999995
+    },
+    {
+      "name": "shot27",
+      "seconds": 8
+    }
+  ]
+}

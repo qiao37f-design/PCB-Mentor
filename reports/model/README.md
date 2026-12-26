@@ -13,6 +13,12 @@
 | [M05](replies/M05.json) | 2 mA 上限须筛掉 1 kΩ | 选 C22975，2 kΩ，计算上界 1.75 mA | 教学 |
 | [M06](replies/M06.json) | 指代不清先澄清 | 请求说明工程、器件、引脚和范围，写入 0 次 | 协作 |
 
+## 2026-12-26 同版本对照
+
+以本地提交 `0ce4a51` 的相同程序、同一批 6 个题目和同一套授权条件分别验证 Codex 宿主和 Gemini 桥接。见[完整输入与两份原始回答](paired.json)及[逐项复核](paired-report.json)。OpenAI Codex（GPT-6）和 Google Gemini（gemini-3.5-flash-lite）各 6/6 符合预期，12 次只读教学调用均未写入工程。本地耗时 15.709 秒，不含模型响应时间。开发会话已接触题面，不能据此主张模型盲测能力。
+
+运行 `py -3 -X utf8 scripts/paired.py`，按模型和题号逐一核对工具返回的工程结论。独立新测时，把 paired.json 的 instruction 全文分别交给对应宿主，另存新回执并记录时间及模型标识。单独保留[此前两批的权限偏差](../gemini/README.md)。M05 另有[自主创建并重开 2 mA 样板](autoLED.json)记录。
+
 ## 离线复验
 
 ```powershell

@@ -15,7 +15,7 @@ internal sealed partial class Studio
         ShowInTaskbar = false;
         StartPosition = FormStartPosition.Manual;
         Location = new Point(-3200,-2000);
-        ClientSize = new Size(1920,1200);
+        ClientSize = new Size(1920,930);
         traceRoot = Path.Combine(home,"run-" + Guid.NewGuid().ToString("N").Substring(0,6));
         Directory.CreateDirectory(traceRoot);
     }
@@ -73,6 +73,7 @@ internal sealed partial class Studio
             await Act("run");
             await Expect("outcome?.result?.reduction===11.176","01-220");
             await Act("cap","165");
+            await Save("01-selected165");
             await Act("run");
             await Expect("outcome?.result?.reduction===8.382","02-165");
             await Act("compare");
@@ -81,12 +82,19 @@ internal sealed partial class Studio
             await Act("layer","image");
             await Expect("$('art').firstChild.naturalWidth>0","04-editor");
             await Act("layer","vector");
+            await Act("plus");
+            await Eval("$('net').value='VDD33';$('net').dispatchEvent(new Event('change',{bubbles:true}));");
+            await Expect("$('zoom').textContent==='130%' && focus==='VDD33'","04-focus");
+            await Act("fit");
             await Eval("$('lock').click()");
             await Act("run");
             await Expect("outcome?.result?.verdict==='stop'","05-lock");
             await Act("go","adc");
             await Act("run");
             await Expect("outcome?.result?.verdict==='warn'","06-gap");
+            await Act("variant","continuous");
+            await Act("run");
+            await Expect("outcome?.result?.verdict==='ok'","06-continuous");
             await Act("variant","unknown");
             await Act("run");
             await Expect("outcome?.result?.verdict==='info'","07-unknown");
@@ -102,6 +110,7 @@ internal sealed partial class Studio
             await Expect("outcome?.result?.ohms===2000","10-led");
             await Act("prepare");
             await Save("11-confirm");
+            await Eval("document.querySelector('button[data-action=build]').scrollIntoView({block:'end'})");
             await Act("close");
             await Act("current","1");
             await Act("run");
@@ -110,6 +119,8 @@ internal sealed partial class Studio
             await Act("run");
             await Expect("outcome?.result?.ohms===1000","13-four");
             await Act("go","stack");
+            await Act("run");
+            await Expect("outcome?.result?.verdict==='warn'","13-slot");
             await Act("variant","patch");
             await Act("run");
             await Expect("outcome?.result?.verdict==='ok'","14-stack");
@@ -123,22 +134,30 @@ internal sealed partial class Studio
             await Act("go","mcu");
             await Act("model");
             await Save("18-model");
+            await Eval("$('source').scrollIntoView({block:'center'})");
+            await Eval("$('source').value='deepseek';sourceChanged()");
+            await Expect("$('reply').hidden && $('agent').textContent.includes('授权')","18-contract");
+            await Eval("$('source').value='paste';sourceChanged()");
             await Eval("$('source').value='paste';sourceChanged();$('reply').value='{}'");
             await Act("agent");
             await Expect("outcome?.ok===false","19-bad-proposal");
             await Act("cap","165");
             await Act("model");
             await Eval("$('source').value='paste';sourceChanged();$('reply').value=JSON.stringify({action:'去耦',target:'C1',limit_mil:220,nets:['VDD33','GND'],keep:['J1','J2','U1']})");
+            await Eval("$('reply').focus(); $('agent').scrollIntoView({block:'end'})");
+            await Save("19-input");
             await Act("agent");
             await Expect("outcome?.result?.agent?.source==='paste' && outcome.result.reduction===8.382","20-good-proposal");
             ClientSize=new Size(1360,850);
             await Save("21-small");
             ClientSize=new Size(1024,690);
             await Save("22-narrow");
-            ClientSize=new Size(1920,1200);
+            ClientSize=new Size(1920,930);
             await Act("verify");
             await WaitFor("$('waiting').open",4);
             await Save("23-wait");
+            await WaitFor("$('stage').textContent.includes('5 / 7')",80);
+            await Save("23-progress");
             await Expect("$('modal').open && historyRows[0]?.result?.verdict==='ok'","24-verify");
             Trace("全部通过");
         } catch (Exception ex) {

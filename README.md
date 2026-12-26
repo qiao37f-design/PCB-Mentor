@@ -1,8 +1,20 @@
 # PCB-Mentor · 智绘PCB
 
-可复验、可回退的 PCB 局部改版助手，面向嘉立创 EDA 专业版。用户通过 Codex 提出目标，程序在授权副本中验证。参见[项目目标](PROJECT_BRIEF.md)、[路线图](ROADMAP.md)和[真实测试](TEST_REPORT.md)。
+面向学过两层板的学生。让模型提出方案，再用工程读数检查能不能改、改了什么、是否值得保留。支持 Windows 独立桌面应用和 [Codex Skill](SKILL.md)，实机操作使用嘉立创 EDA 专业版的独立副本。
 
-**V1.0.0-rc.1** 为本地参赛候选。Windows 用户安装 Python 3.12 或以上版本后，可双击 **验收.cmd** 运行自动化测试并查看本地交互报告，无需安装 EDA 或配置模型密钥。实机改图需要嘉立创 EDA 专业版全离线环境。未经复核请勿生产或通电。
+**v1.0.0-rc.2 便携版**　解压 Windows x64 包，保留 `resources`，双击 **智绘PCB.exe**。教学案例免安装 Python，无需密钥或编辑器。桌面环境要求见 [Windows 说明](docs/Windows安装.md)。
+
+1. 在「主控去耦」点 **运行分析**，查看 C1 两端合计缩短 11.176 mm。
+2. 改选 **165 mil**，再算一次。缩短量变成 8.382 mm。点 **对照原板** 找到原位置。
+3. 勾选 **锁定 C1**，检查移动被拦截。点右上角 **一键验收**，查看六组核心复核和四个多层对照。
+
+[新手操作卡](docs/桌面使用.md) · [95 秒桌面演示](reports/desktop/PCB-Mentor-Desktop.mp4) · [实测证据](reports/desktop/README.md) · [比赛目标逐项核验](docs/比赛验收.md)
+
+默认复核历史模型提案和保存重开的真实样板读数。右上角「模型提案」可切换为手动粘贴或单次在线服务。只有用户明确选择实机任务并确认后，才会打开选定副本或请求新建工程。真实改版与复验范围见[项目目标](PROJECT_BRIEF.md)、[路线图](ROADMAP.md)和[测试记录](TEST_REPORT.md)。
+
+## 从源码运行
+
+源码归档不带已编译的 Windows 程序。Windows 用户安装 Python 3.12 或以上版本后，即可双击 **验收.cmd** 运行自动化测试并查看本地交互报告，也可按[桌面构建步骤](docs/Windows安装.md)生成便携包。实机操作需要专业版全离线环境和本机元件库。未经复核请勿生产或通电。
 
 ```powershell
 py -3 -X utf8 scripts/accept.py
@@ -13,13 +25,13 @@ py -3 -X utf8 mentor.py verify
 
 #嘉立创EDA AI生态热身赛
 
-**V2 多层开发版** 的 [六、八层对照报告](reports/case05/README.md) 单独验收，原参赛候选保留在本地提交 `d8f5d83`。运行 `py -3 -X utf8 mentor.py --out runs/stack-review stack-check` 生成多层示意和局部补铜前后对照图。实际介质叠构与制造适用性待确认。
+**V2 多层开发版** 的 [六、八层对照报告](reports/case05/README.md) 单独验收，原 rc.1 参赛候选保留在本地提交 `d8f5d83`。运行 `py -3 -X utf8 mentor.py --out runs/stack-review stack-check` 生成多层示意和局部补铜前后对照图。实际介质叠构与制造适用性待确认。
 
 参见 [Windows 安装](docs/Windows安装.md)、[排查方法](docs/故障排查.md)和 [Codex 入口](SKILL.md)。
 
 ## 先看案例
 
-[96 秒字幕演示](reports/demo/PCB-Mentor.mp4) · [操作与真实回执](reports/demo/README.md) · [比赛目标逐条验收](docs/比赛验收.md) · [开发架构](docs/架构.md) · [扩展手册](docs/开发手册.md) · [依赖与许可](docs/依赖与许可.md)
+[早期 96 秒命令行及案例演示](reports/demo/PCB-Mentor.mp4) · [操作与真实回执](reports/demo/README.md) · [比赛目标逐条验收](docs/比赛验收.md) · [开发架构](docs/架构.md) · [扩展手册](docs/开发手册.md) · [依赖与许可](docs/依赖与许可.md)
 
 | 本地复现命令 | 核对的结果 | 实机建板说明 |
 |---|---|---|

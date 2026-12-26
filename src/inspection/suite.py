@@ -20,7 +20,7 @@ SUITE=[
 ]
 
 
-def collect(root,suite=SUITE):
+def collect(root,suite=SUITE,*,progress=None):
     if (root/"summary.json").exists():
         raise FileExistsError("已有验收记录，请使用新目录")
     check(len({k for k,_,_ in suite})==len(suite),"验收项编号重复")
@@ -28,7 +28,9 @@ def collect(root,suite=SUITE):
     data=dict(started=now(),python=platform.python_version(),platform=platform.system(),
               type="读取既有实机快照并重新计算，不调用编辑器或模型。经验库为隔离的本机演练。",
               external_calls=0,tests={})
-    for key,title,task in suite:
+    for index,(key,title,task) in enumerate(suite,1):
+        if progress is not None:
+            progress(index,len(suite),title)
         row={"title":title,"passed":False}
         data["tests"][key]=row
         t=perf_counter()

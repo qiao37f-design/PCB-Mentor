@@ -125,7 +125,7 @@ function paint(){
     if(sch)available.push(["schematic","原理图"]);
     if(!available.some(a=>a[0]===layer))layer="vector";
     $("tabs").innerHTML=available.map(([k,v])=>button("layer",v,layer===k?"active":"",k)).join("");
-    let comparable=outcome?.result && (initial()!==outcome.result.board || key==="patch" || (compare&&current==="stack"));
+    const comparable=outcome?.result && (initial()!==outcome.result.board || outcome.result.board==="patch");
     const alt=current==="stack"?"开槽板":"原板";
     $("boardState").innerHTML=comparable ? button("compare",compare?"返回候选":"对照"+alt,"flip"):
         `<span class="local">${unknown?"无铜图":(current==="led"?"选型示例":b.layers+" 层 · 教学样板")}</span>`;
@@ -142,7 +142,7 @@ function links(row){
     const action=(label,key,style="lite")=>button("open",label,style,key,`data-id="${esc(row.id)}"`);
     if(!row.result)return row.id?action("查看记录","folder"):"";
     const d=row.result;
-    return (d.design?action(I("folder","工程目录"),"design","primary"):"")+
+    return (d.design?button("editor","在 EDA 中编辑","primary",row.id)+action(I("folder","工程目录"),"design"):"")+
         (d.details?action("查看核心报告","checks","primary")+action("多层对照","stack"):"")+
         action(I("doc","打开报告"),"report")+action("记录目录","folder","link");
 }
@@ -189,7 +189,7 @@ function selection(key,title,fallback){
 function projectPage(){
     $("content").innerHTML=`<div class="page-title"><div><h1>我的工程</h1><p>仅使用本机专业版，保留原件。此页不调用在线模型。</p></div></div>
         <div class="split">
-        <section class="card block"><h2>${I("folder","读取已有工程")}</h2><p>选择已关闭、已授权的全离线目录工程副本。程序复制后读取原理图、PCB 和规则检查项，并核对原件摘要。</p>
+        <section class="card block"><h2>${I("folder","已有工程 · 只读")}</h2><p>选择已关闭、已授权的全离线目录工程副本。程序复制后读取原理图、PCB 和规则检查项，并核对原件摘要。</p>
         ${selection("project","工程索引","请选择独立目录中的 .eprj3 文件")}
         ${button("inspect",I("shield","只读检查副本"),"primary")}
         </section>
@@ -203,7 +203,7 @@ function projectPage(){
 function prepare(){
     dialog("生成可编辑的指示板",`<p>${esc(draft.text)}</p>${metrics(outcome.result)}
         ${selection("eda","专业版程序","选择官方 lceda-pro.exe")}${selection("projects","全离线默认工程目录","请与专业版设置中的目录一致")}
-        <div class="tip">本机会创建独立空白底稿，然后在副本中绘制。请预留数分钟，期间不要编辑这份新板。完成后点“工程目录”打开成品。</div>
+        <div class="tip">本机会创建独立空白底稿，然后在副本中绘制。请预留数分钟，期间不要编辑这份新板。完成后点“在 EDA 中编辑”打开独立编辑副本。</div>
         <div class="row">${button("build","确认需求并继续","primary","",state.eda&&state.projects?"":"disabled")}${button("close","取消","lite")}</div>`);
 }
 function libraryPage(){
@@ -255,25 +255,25 @@ function help(){
         <li>勾选锁定 C1，点“检查锁定保护”，验证软件拒绝移动。</li></ol>
         <h3>怎么看图和报告</h3><p>滚轮或双击放大，拖动平移，底部选择网络高亮。交互图按工程读数绘制，标注和边框用于定位。EDA 原图来自编辑器导出。DRC 是设计规则检查。</p>
         <p>右上角“一键验收”在本机重算真实重开记录。报告可以打印。无需联网、安装 Python 或配置模型。</p>
-        <h3>使用实际工程</h3><p>在“我的工程”中检测专业版，选择已关闭的目录工程副本。新建指示灯板请使用全离线模式和本机元件库。完成后在“工程目录”中打开 .eprj3。记录和工程副本仅供本人保管。</p>
+        <h3>使用实际工程</h3><p>在“我的工程”中检测专业版，选择已关闭的目录工程副本。新建指示灯板请使用全离线模式和本机元件库。完成后点“在 EDA 中编辑”，也可从“工程目录”中打开 .eprj3。记录和工程副本仅供本人保管。</p>
         <div class="tip">本工具用于工程教学。几何检查不能代替电气仿真和实物验证，请勿直接用于量产。</div>
         <small>智绘 PCB · Windows x64 · #嘉立创EDA AI生态热身赛</small>`);
 }
 function changed(){
     outcome=null;compare=false;layer="vector";focus="";
 }
-async function perform(op,data={}){
+async function perform(op,data={},id=""){
     if(op==="case"&&current==="mcu"&&!draft.locked&&(!$("cap").checkValidity()||!Number.isInteger(draft.cap)||draft.cap<1)){
         notify("请输入 1 至 220 之间的整数");$("cap").focus();return;
     }
-    const real=["doctor","inspect","build"].includes(op), started=Date.now();
+    const real=["doctor","inspect","build","edit"].includes(op), started=Date.now();
     $("stage").textContent=real?"准备本机 EDA 任务":"正在复核输入和工程记录";
-    $("patience").textContent=real?"实机任务可能需要几分钟。请勿重复操作。":"请稍候，完成后自动显示结果。";
+    $("patience").textContent=real?"实机任务可能需要几分钟。请勿重复操作。":op==="verify"?"只核对内置记录。不同组用时不同，完成后自动打开结果。":"请稍候，完成后自动显示结果。";
     $("elapsed").textContent="0 秒";
     const clock=setInterval(()=>$("elapsed").textContent=Math.floor((Date.now()-started)/1000)+" 秒",1000);
     $("waiting").showModal();
     let row;
-    try{row=await send(op,{data})}finally{clearInterval(clock);$("waiting").close()}
+    try{row=await send(op,{data,id})}finally{clearInterval(clock);$("waiting").close()}
     if(row.cancelled){notify("已取消本次操作");return}
     historyRows.unshift(row);
     if(op==="case"){
@@ -326,6 +326,7 @@ async function click(el){
     case "history":resultDialog(historyRows[+v]);break;
     case "verify":case "doctor":case "inspect":await perform(a);break;
     case "prepare":prepare();break;
+    case "editor":$("modal").close();await perform("edit",{},v);break;
     case "build":$("modal").close();await perform(a,{text:draft.text});break;
     case "choose":{
         const response=await send("choose",{kind:v});

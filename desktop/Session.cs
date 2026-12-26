@@ -11,6 +11,7 @@ internal sealed class Session
     internal readonly string Root;
     internal string Eda = "", Project = "", Projects = "";
     private readonly Map records = new Map();
+    private readonly Map designs = new Map();
 
     internal Session(string home)
     {
@@ -95,8 +96,31 @@ internal sealed class Session
             }
         }
         records.Add(id, output);
+        if (Field(packet,"op") == "build" && Object.Equals(last["ok"],true))
+            designs.Add(id, Field(packet,"eda"));
         last["id"] = id;
         return last;
+    }
+
+    internal string EditFile(string id)
+    {
+        if (!designs.ContainsKey(id) || !records.ContainsKey(id)) throw new InvalidDataException();
+        var root = new DirectoryInfo(Path.Combine((string)records[id], "editable"));
+        DirectoryInfo[] children = root.GetDirectories();
+        if ((root.Attributes & FileAttributes.ReparsePoint) != 0 || children.Length != 1 ||
+            (children[0].Attributes & FileAttributes.ReparsePoint) != 0 ||
+            !System.Text.RegularExpressions.Regex.IsMatch(children[0].Name, "^PM-[a-f0-9]{12}$"))
+            throw new InvalidDataException();
+        FileInfo[] files = children[0].GetFiles("*.eprj3");
+        if (files.Length != 1 || files[0].Name != children[0].Name + ".eprj3" ||
+            (files[0].Attributes & FileAttributes.ReparsePoint) != 0) throw new InvalidDataException();
+        return files[0].FullName;
+    }
+
+    internal Map EditRequest(string id)
+    {
+        string file = EditFile(id);
+        return new Map { {"op","edit"}, {"approved",true}, {"eda",designs[id]}, {"project",file} };
     }
 
     // 网页只能打开本次运行中已登记的固定报告和目录。不能拼接文件名或执行命令。
@@ -112,10 +136,7 @@ internal sealed class Session
                 case "stack": destination = Path.Combine(folder, "stack", "index.html"); break;
                 case "folder": destination = folder; break;
                 case "design":
-                    string dir = Path.Combine(folder, "board", "design");
-                    string[] list = Directory.GetDirectories(dir);
-                    if (list.Length != 1 || Directory.GetFiles(list[0],"*.eprj3").Length != 1) throw new InvalidDataException();
-                    destination = list[0];
+                    destination = Path.GetDirectoryName(EditFile(id));
                     break;
                 default: throw new InvalidDataException();
             }

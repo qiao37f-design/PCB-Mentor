@@ -1,7 +1,7 @@
 """实机入口只接受本机窗口选择的路径，写入仅限新建的指示灯教学板。"""
 from pathlib import Path
 import re
-from src.eda.client import Client, check, plain, fresh_dir, run_cli
+from src.eda.client import Client, check, clone, plain, manifest, load, fresh_dir, run_cli
 from src.eda.flow import inspect_copy
 from src.pcb.indicator import layout
 from src.schematic.indicator import generate
@@ -42,6 +42,38 @@ def doctor(exe):
                   title="本机环境检查", scope="本次实机检测 · 只读", agent=None)
 
 
+def editable(board):
+    # 用户可编辑自己的副本，验收时测量的原板及摘要始终留在 board/design 下。
+    paths = list((board / "design").glob("*/*.eprj3"))
+    check(len(paths) == 1 and plain(paths[0]).is_relative_to(board)
+          and re.fullmatch("PM-[a-f0-9]{12}", paths[0].stem) and paths[0].parent.name == paths[0].stem,
+          "生成结果未能确认，请先检查运行记录，不要重复创建")
+    index = paths[0]
+    checks = load(board / "design-hashes.json")
+    check(checks["saved"] == checks["reopened"] == manifest(index.parent), "成品已变更，停止复制")
+    new = clone(index, board.parent / "editable" / index.stem)
+    check(manifest(new.parent) == checks["saved"], "编辑副本与重开读数不一致，请先核对")
+    return new
+
+
+def show_editor(cli, file):
+    # 只响应用户在成功任务上点击编辑。可见窗口归用户，此处绝不自动关闭。
+    index = plain(file)
+    check(index.suffix.lower() == ".eprj3" and index.parent.name == index.stem
+          and re.fullmatch("PM-[a-f0-9]{12}", index.stem)
+          and index.parent.parent.name == "editable", "只支持本次生成的编辑副本")
+    check(load(index).get("name") == index.stem, "编辑副本的项目身份已经改变，请从目录确认")
+    cli.check_closed(index)
+    row = cli.call("open", "--path", index.as_posix())
+    check(isinstance(row, dict) and row.get("sessionId") and row.get("headless") is False
+          and row.get("path") and Path(row["path"]).resolve() == index,
+          "未能确认可见窗口，请先查看专业版窗口，不要重复打开")
+    return result("编辑副本已在专业版中打开", "保存时会同步到编辑副本，验收板和原始记录不受影响。",
+                  [["可见窗口", "已交接"], ["验收板", "保留"], ["编辑副本", "独立"]],
+                  ["请在专业版中自行保存、关闭此窗口。", "需要再次打开时，从生成任务点“工程目录”。"],
+                  title="打开编辑副本", scope="本次 EDA 实机运行", agent=None)
+
+
 def run(req, out, progress):
     op = req["op"]
     check(req.get("approved") is True, "需要本机确认实机操作")
@@ -49,6 +81,9 @@ def run(req, out, progress):
     check(exe.is_file() and exe.name.lower() == "lceda-pro.exe", "请先选择官方 lceda-pro.exe")
     if op == "doctor":
         return doctor(exe)
+    if op == "edit":
+        progress("正在打开独立编辑副本")
+        return show_editor(Client(out, exe), req["project"])
     if op == "inspect":
         file = plain(req["project"])
         check(file.is_file() and file.suffix.lower() == ".eprj3" and not out.is_relative_to(file.parent),
@@ -78,12 +113,12 @@ def run(req, out, progress):
     progress("生成布局和布线候选，准备保存与重开")
     board = fresh_dir(out / "board")
     d = layout(DesktopClient(board, exe, progress), cli.output)
-    files = list((board / "design").glob("*/*.eprj3"))
-    check(d["accepted"] and len(files) == 1 and plain(files[0]).is_relative_to(board),
-          "生成结果未能确认，请先检查运行记录，不要重复创建")
+    check(d["accepted"], "成品复验未通过，未创建编辑副本")
+    progress("保存验收记录，单独准备可编辑副本")
+    editable(board)
     chosen = next(c for c in spec["candidates"] if c["eligible"])
     return result("已生成可编辑的 LED 指示板",
-                  "点“工程目录”，在专业版中打开其中的 .eprj3 文件。原理图和 PCB 均已保存、关闭并重新打开。",
+                  "点“在 EDA 中编辑”打开独立副本。原理图和 PCB 已保存重开，验收板另行保留。",
                   [["R1", "%g kΩ" % (chosen["ohm"]/1000)], ["连通网络", "%d / 3" % d["connected"]],
                    ["DRC 明细", str(d["drc"])]],
                   ["实测 %d 个器件、%d 个焊盘和 %d 层铜。" % (d["parts"], d["pads"], d["layers"]),

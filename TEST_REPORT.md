@@ -85,3 +85,12 @@
 - `py -3 -X utf8 scripts/build_windows.py --qa --out runs/ui-test-02` 后运行独立内部测试窗口，25 个界面节点通过。ui-test-01 在模型对话框发现按钮未绑定，已修复。测试窗口真实调用桌面工作进程，没有点击付费确认。测试程序不进入正式分发包。
 - 2026-12-26 晚，本机 Python 经 `-m src.studio.worker` 执行 build 和 inspect。新建 2 mA 样板 C22975，3 器件、6 焊盘、7 段线、3/3 连通、0 短路、0 DRC 明细。保存重开无差异，原件 5 文件摘要不变，8 次会话全部收回，无未确认写入。见 [分阶段证据](reports/desktop/led-readback.json)。
 - `gemini_task` 真实返回 M01 后由手动提案入口验证 165 mil，减少 8.382 mm。模型为 gemini-3.5-flash-lite，非 Pro，未验证 DeepSeek 在线。未做仿真、打样、上电或量产验证。
+
+## 2026-12-27 · v1.0.0-rc.2 本地交付验证
+
+- `py -3 -X utf8 scripts/accept.py` 在 verify-20261227-013316-vwc12qr9 收集 189 个测试，49.870 s 全通过。6/6 核心验收，15.824 s。另用 `py -3 -X utf8 scripts/paired.py` 对原同题记录复算，GPT-6 和 gemini-3.5-flash-lite 各 6/6，未新增实时调用。
+- `py -3 -X utf8 scripts/build_windows.py --out runs/rc2-portable-test`，随后 `py -3 -X utf8 scripts/pack_windows.py runs/rc2-portable-test runs/rc2-portable-test.zip`。189 个交付文件，15,084,387 字节，SHA-256 为 `ab444cb7fe0a45322534b3a64b21e95c371cb296be2943f11c4f4186b3256373`。在全新中文目录解压通过，使用内置 Python 完成 6 组、4 项多层和 6 个交互条件。交付目录回读与源目录完全一致。文件数与测试数恰好相同，分别统计。
+- `scripts/build_windows.py --qa --out runs/ui-test-04` 得到 32 个窗口状态，21 个显式条件检查，确认 7 组进度、三种宽度、拒绝后重试及验收弹窗。启动正式应用测试副本，以 Windows UI 自动化单击「运行分析」，取得 11.176 mm，已关闭本次测试窗口。初次隐藏启动没有可访问控件，将自建测试窗口放到屏幕外后完成验证。
+- 随包运行时从中文路径执行本机 doctor、build、inspect。4 mA 设计使用 C21190，1 kΩ，3/3 网，0 短路和 0 DRC 明细。5 份文件的独立编辑副本与验收版本一致。7 个隐藏会话全部收回，0 次未确认写入。见[独立读回数据](reports/desktop/portable-led-readback.json)。可见编辑交接只做模拟回执测试，用户本人窗口未自动打开。
+- `scripts/demo_windows.py` 合成影片，首版因 PNG 像素格式切换在 57.041667 到 71 s 出现帧间断，弃用。改用统一 RGB 格式，最后用 ui-test-04 重录的 22 组画面在 film29c 输出。FFprobe 确认 95 s、24 fps、1920×1080、2,280 帧，最大相邻间隔 0.041667 s。无音轨。影片 SHA-256 为 `9006d14c1f9041261a617fedfb46b8126b319d0b7e445b29efe2f23650fa5639`。
+- 工程状态、API 限制和安装环境见[桌面记录](reports/desktop/README.md)。未在第二台电脑测试，未使用真实 DeepSeek 密钥，未上传、打样、采购或验证实物。

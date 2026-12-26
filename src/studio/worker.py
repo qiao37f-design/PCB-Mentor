@@ -5,20 +5,22 @@ from pathlib import Path
 import json
 import sys
 from src.agent.workflow import LESSONS
-from src.eda.client import Refusal, check, fresh_dir, load, now, save
+from src.eda.client import Refusal, check, fresh_dir, now, save
 from src.inspection import case05, suite
 from . import cases, eda
 from .receipt import receipt
 
 
 def verify(out, progress):
-    progress("复算主控板、采集板、故障板和指示灯板，核对模型与经验库记录")
+    def started(index, count, label):
+        progress("第 %d / %d 组 · %s" % (index, count + 1, label))
+
     folder = fresh_dir(out / "checks")
     with redirect_stdout(StringIO()):
-        summary = suite.collect(folder)
+        summary = suite.collect(folder, progress=started)
     from src.reporting.dashboard import render
     render(folder, summary)
-    progress("复核六层、八层参考地和补铜记录")
+    started(summary["total"] + 1, summary["total"], "复核六层、八层参考地和补铜记录")
     stack = case05.run(fresh_dir(out / "stack"))
     count, total = summary["passed"], summary["total"]
     steps = [("通过 · " if x["passed"] else "失败 · ") + x["title"] for x in summary["tests"].values()]
@@ -44,7 +46,7 @@ def execute(req, out, progress):
     elif op == "verify":
         result = verify(out, progress)
     else:
-        check(op in ("doctor", "inspect", "build"), "不支持的操作")
+        check(op in ("doctor", "inspect", "build", "edit"), "不支持的操作")
         result = eda.run(req, out, progress)
     result["time"] = now()
     save(out / "result.json", result)
@@ -53,7 +55,9 @@ def execute(req, out, progress):
 
 
 def emit(obj):
-    print(json.dumps(obj, ensure_ascii=True, allow_nan=False, separators=(",", ":")), flush=True)
+    # 验收套件会把普通命令行文字重定向，桌面进度只使用最初打开的专用管道。
+    print(json.dumps(obj, ensure_ascii=True, allow_nan=False, separators=(",", ":")),
+          file=sys.__stdout__, flush=True)
 
 
 def main():

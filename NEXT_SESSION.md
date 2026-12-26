@@ -31,3 +31,5 @@
 2026-12-26 15:28。V2 多层 dev.1。实测 l6-place1、l8-place1、l6-route1、l8-route1、l8-gap1、l8-patch2、l6-gap1。l8-patch1 为只读超时且已关闭，未执行修改。其余均保存重开。运行 `py -3 -X utf8 mentor.py --out runs/l8-pair1 stack-check --six runs/l6-route1 --eight runs/l8-route1 --gap runs/l8-gap1 --repair runs/l8-patch2`，与 l8-offline1 比较通过。163 测试及六组原验收通过，报告见 reports/case05。应用层不要按 Two Layers Board 名称推断真实压合。下一步分离 V3 模型与实测，建立仿真和工程复核用例。
 
 2026-12-27 01:13。首轮桌面验收已完成，详见 TEST_REPORT 最新小节和 reports/desktop。原始独立测试批次 desktop-1226-a 只供个人回读。已确认 build、inspect 的 8 个本次会话全部关闭，未遗留未知写入。GUI 回归脚本在 desktop/qa，ui-test-02 通过。下一步做实际进度反馈、解压版验证、可编辑样板与演示视频，保留旧候选和多层开发记录。未经许可不对外发布。
+
+2026-12-27 01:34。v1.0.0-rc.2 候选。执行 scripts/accept.py 189 项通过、6/6，scripts/paired.py 各 6/6，scripts/pack_windows.py 复验通过。ui-test-04 的 32 个窗口状态通过，film29c 对应交付成片。desktop-1226-a 为本机 Python 测试，第二批为嵌入解释器 4 mA，两个独立批次共 15 个隐藏窗口全部收回，无未确认写入。以 TEST_REPORT、reports/desktop 和上级交付目录中的摘要为准。保留本版和旧版，下一步在本机存档复验后独立处理 V3 专项模型。公开前仍需本人决定许可与发布。

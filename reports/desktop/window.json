@@ -1,0 +1,355 @@
+{
+  "scope": "内部验收构建。真实 WebView2 窗口和进程。仅公开样板。宽高以逻辑像素计。",
+  "completion": "全部通过",
+  "frames": [
+    {
+      "frame": "00-start",
+      "viewport": [
+        1280,
+        620
+      ],
+      "width": 1078,
+      "contentWidth": 1078,
+      "verticalScrollPx": 0
+    },
+    {
+      "frame": "01-220",
+      "viewport": [
+        1280,
+        620
+      ],
+      "width": 1078,
+      "contentWidth": 1078,
+      "verticalScrollPx": 0
+    },
+    {
+      "frame": "01-selected165",
+      "viewport": [
+        1280,
+        620
+      ],
+      "width": 1078,
+      "contentWidth": 1078,
+      "verticalScrollPx": 0
+    },
+    {
+      "frame": "02-165",
+      "viewport": [
+        1280,
+        620
+      ],
+      "width": 1078,
+      "contentWidth": 1078,
+      "verticalScrollPx": 0
+    },
+    {
+      "frame": "03-before",
+      "viewport": [
+        1280,
+        620
+      ],
+      "width": 1078,
+      "contentWidth": 1078,
+      "verticalScrollPx": 0
+    },
+    {
+      "frame": "04-editor",
+      "viewport": [
+        1280,
+        620
+      ],
+      "width": 1078,
+      "contentWidth": 1078,
+      "verticalScrollPx": 0
+    },
+    {
+      "frame": "04-focus",
+      "viewport": [
+        1280,
+        620
+      ],
+      "width": 1078,
+      "contentWidth": 1078,
+      "verticalScrollPx": 0
+    },
+    {
+      "frame": "05-lock",
+      "viewport": [
+        1280,
+        620
+      ],
+      "width": 1078,
+      "contentWidth": 1078,
+      "verticalScrollPx": 0
+    },
+    {
+      "frame": "06-gap",
+      "viewport": [
+        1280,
+        620
+      ],
+      "width": 1068,
+      "contentWidth": 1068,
+      "verticalScrollPx": 27
+    },
+    {
+      "frame": "06-continuous",
+      "viewport": [
+        1280,
+        620
+      ],
+      "width": 1068,
+      "contentWidth": 1068,
+      "verticalScrollPx": 27
+    },
+    {
+      "frame": "07-unknown",
+      "viewport": [
+        1280,
+        620
+      ],
+      "width": 1068,
+      "contentWidth": 1068,
+      "verticalScrollPx": 27
+    },
+    {
+      "frame": "08-rejected",
+      "viewport": [
+        1280,
+        620
+      ],
+      "width": 1078,
+      "contentWidth": 1078,
+      "verticalScrollPx": 0
+    },
+    {
+      "frame": "09-repair",
+      "viewport": [
+        1280,
+        620
+      ],
+      "width": 1078,
+      "contentWidth": 1078,
+      "verticalScrollPx": 0
+    },
+    {
+      "frame": "10-led",
+      "viewport": [
+        1280,
+        620
+      ],
+      "width": 1068,
+      "contentWidth": 1068,
+      "verticalScrollPx": 18
+    },
+    {
+      "frame": "11-confirm",
+      "viewport": [
+        1280,
+        620
+      ],
+      "width": 1068,
+      "contentWidth": 1068,
+      "verticalScrollPx": 18
+    },
+    {
+      "frame": "12-limited",
+      "viewport": [
+        1280,
+        620
+      ],
+      "width": 1078,
+      "contentWidth": 1078,
+      "verticalScrollPx": 0
+    },
+    {
+      "frame": "13-four",
+      "viewport": [
+        1280,
+        620
+      ],
+      "width": 1068,
+      "contentWidth": 1068,
+      "verticalScrollPx": 18
+    },
+    {
+      "frame": "13-slot",
+      "viewport": [
+        1280,
+        620
+      ],
+      "width": 1078,
+      "contentWidth": 1078,
+      "verticalScrollPx": 0
+    },
+    {
+      "frame": "14-stack",
+      "viewport": [
+        1280,
+        620
+      ],
+      "width": 1078,
+      "contentWidth": 1078,
+      "verticalScrollPx": 0
+    },
+    {
+      "frame": "15-project",
+      "viewport": [
+        1280,
+        620
+      ],
+      "width": 1068,
+      "contentWidth": 1068,
+      "verticalScrollPx": 6
+    },
+    {
+      "frame": "16-search",
+      "viewport": [
+        1280,
+        620
+      ],
+      "width": 1078,
+      "contentWidth": 1078,
+      "verticalScrollPx": 0
+    },
+    {
+      "frame": "17-history",
+      "viewport": [
+        1280,
+        620
+      ],
+      "width": 1068,
+      "contentWidth": 1068,
+      "verticalScrollPx": 783
+    },
+    {
+      "frame": "18-model",
+      "viewport": [
+        1280,
+        620
+      ],
+      "width": 1078,
+      "contentWidth": 1078,
+      "verticalScrollPx": 0
+    },
+    {
+      "frame": "18-contract",
+      "viewport": [
+        1280,
+        620
+      ],
+      "width": 1078,
+      "contentWidth": 1078,
+      "verticalScrollPx": 0
+    },
+    {
+      "frame": "19-bad-proposal",
+      "viewport": [
+        1280,
+        620
+      ],
+      "width": 1078,
+      "contentWidth": 1078,
+      "verticalScrollPx": 0
+    },
+    {
+      "frame": "19-input",
+      "viewport": [
+        1280,
+        620
+      ],
+      "width": 1078,
+      "contentWidth": 1078,
+      "verticalScrollPx": 0
+    },
+    {
+      "frame": "20-good-proposal",
+      "viewport": [
+        1280,
+        620
+      ],
+      "width": 1078,
+      "contentWidth": 1078,
+      "verticalScrollPx": 0
+    },
+    {
+      "frame": "21-small",
+      "viewport": [
+        907,
+        567
+      ],
+      "width": 786,
+      "contentWidth": 786,
+      "verticalScrollPx": 39
+    },
+    {
+      "frame": "22-narrow",
+      "viewport": [
+        683,
+        460
+      ],
+      "width": 573,
+      "contentWidth": 573,
+      "verticalScrollPx": 551
+    },
+    {
+      "frame": "23-wait",
+      "viewport": [
+        1280,
+        620
+      ],
+      "width": 1078,
+      "contentWidth": 1078,
+      "verticalScrollPx": 0
+    },
+    {
+      "frame": "23-progress",
+      "viewport": [
+        1280,
+        620
+      ],
+      "width": 1078,
+      "contentWidth": 1078,
+      "verticalScrollPx": 0
+    },
+    {
+      "frame": "24-verify",
+      "viewport": [
+        1280,
+        620
+      ],
+      "width": 1078,
+      "contentWidth": 1078,
+      "verticalScrollPx": 0
+    }
+  ],
+  "results": [
+    "通过 01-220",
+    "通过 02-165",
+    "通过 03-before",
+    "通过 04-editor",
+    "通过 04-focus",
+    "通过 05-lock",
+    "通过 06-gap",
+    "通过 06-continuous",
+    "通过 07-unknown",
+    "通过 08-rejected",
+    "通过 09-repair",
+    "通过 10-led",
+    "通过 12-limited",
+    "通过 13-four",
+    "通过 13-slot",
+    "通过 14-stack",
+    "通过 16-search",
+    "通过 18-contract",
+    "通过 19-bad-proposal",
+    "通过 20-good-proposal",
+    "通过 24-verify"
+  ],
+  "release_check": "另在无内部测试入口的正式程序副本中，使用 Windows UI 自动化调用运行分析，取得 11.176 mm 的缩短量，仅关闭本次测试窗口。",
+  "omitted": [
+    "未使用真实密钥点击云服务付费确认",
+    "未在全新电脑检验安装",
+    "可见的 EDA 编辑窗口交接仅验证受控请求和模拟回执"
+  ]
+}

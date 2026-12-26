@@ -152,7 +152,9 @@ internal sealed partial class Studio : Form
         Map data = req.TryGetValue("data",out value) ? value as Map : new Map();
         if (data == null || data.ContainsKey("key") || data.ContainsKey("consent")) throw new InvalidDataException();
         var packet = new Map { {"op",op}, {"data",data} };
-        if (op == "case") {
+        if (op == "edit") {
+            packet = session.EditRequest(Session.Field(req,"id"));
+        } else if (op == "case") {
             string mode = Session.Field(data,"mode");
             if (mode == "gemini" || mode == "deepseek") {
                 string key = Chooser.AskKey(this, mode == "gemini" ? "Gemini · gemini-3.5-flash-lite" : "DeepSeek · deepseek-flash");

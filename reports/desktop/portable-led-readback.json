@@ -1,0 +1,101 @@
+{
+  "scope": "Windows 便携包自带工作进程 + 嵌入 Python 3.14.11 + 嘉立创 EDA 专业版。独立新建 4 mA 指示板，再对可编辑副本执行只读检查。",
+  "actions": [
+    {
+      "phase": "board",
+      "first": "2026-12-27T01:28:37+08:00",
+      "last": "2026-12-27T01:31:34+08:00",
+      "events": 26,
+      "opened": 2,
+      "closed": 2,
+      "unconfirmed": 0
+    },
+    {
+      "phase": "logic",
+      "first": "2026-12-27T01:23:08+08:00",
+      "last": "2026-12-27T01:28:16+08:00",
+      "events": 37,
+      "opened": 4,
+      "closed": 4,
+      "unconfirmed": 0
+    },
+    {
+      "phase": "inspect",
+      "first": "2026-12-27T01:32:01+08:00",
+      "last": "2026-12-27T01:32:42+08:00",
+      "events": 8,
+      "opened": 1,
+      "closed": 1,
+      "unconfirmed": 0
+    }
+  ],
+  "schematic": {
+    "editor": "4.1.78",
+    "parts": 3,
+    "pads": 6,
+    "nets": [
+      "GND",
+      "LED_A",
+      "VPLUS"
+    ],
+    "layers": 2,
+    "sch_issues": 0
+  },
+  "board": {
+    "editor": "4.1.78",
+    "accepted": true,
+    "parts": 3,
+    "pads": 6,
+    "layers": 2,
+    "connected": 3,
+    "shorts": 0,
+    "drc": 0,
+    "locked": [
+      "J1"
+    ],
+    "led_pin_1": "LED_A",
+    "led_pin_2": "GND",
+    "candidates": 3,
+    "length_mm": 14.843751,
+    "vias": 0,
+    "tracks": 7,
+    "reopen_changes": [],
+    "elapsed_s": 198.44,
+    "resistor": "C21190"
+  },
+  "files": {
+    "reopened": 5,
+    "isolated_backup_matches": true,
+    "original_read_matches": true,
+    "read_files": 5
+  },
+  "readback": {
+    "heading": "已检查副本并核对原件",
+    "note": "原始目录的 5 份文件读前、读后摘要一致。仅对副本打开图纸。",
+    "metrics": [
+      [
+        "器件",
+        "3"
+      ],
+      [
+        "网络",
+        "3"
+      ],
+      [
+        "铜层",
+        "2"
+      ]
+    ],
+    "steps": [
+      "原理图检查项 0，PCB 规则检查分组 0。",
+      "详细信息在记录目录的 inspect 文件夹内。工程数据只保存在本机。",
+      "只统计可识别对象与编辑器检查项，未验证所有电气连接、走线或可制造性。"
+    ],
+    "verdict": "info",
+    "title": "我的工程 · 只读检查",
+    "scope": "本次实机检测 · 原件未改动",
+    "agent": null,
+    "time": "2026-12-27T01:32:42+08:00"
+  },
+  "limitations": "软件实机验证，不含上电、打样或实物测试。"
+}

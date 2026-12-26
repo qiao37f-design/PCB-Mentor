@@ -1,4 +1,4 @@
-# Gemini Pro 可选接入
+# Gemini 可选接入
 
 用户给出的分享页展示了一份 Python 服务示例。它约定本机端口 8765 下的 `GET /health`、带令牌的 `POST /v1/task`，默认模型为 Flash。仅打开分享链接不会在本机启动服务。项目根据接口约定独立实现了客户端和限时本机测试，未运行分享页脚本。建议优先使用直接接口，可省去常驻服务。
 
@@ -12,11 +12,11 @@ py -3 -X utf8 mentor.py gemini status
 py -3 -X utf8 mentor.py agent M01
 ```
 
-第一条只检查当前进程是否配置变量，不测试可用性。第二条在随机回环端口验证请求格式、正常回执、错误令牌拒绝并关闭端口。第三条显示将要发送的教学题。2026-12-23 本机通过回环自测，固定端口无服务，未配置调用凭据。没有 Gemini Pro 真机调用数据。离线案例和 Codex 宿主可独立运行。
+第一条只检查当前进程是否配置变量，不测试可用性。第二条在随机回环端口验证请求格式、正常回执、错误令牌拒绝并关闭端口。第三条显示将要发送的教学题。2026-12-23 本机通过回环自测。12 月 24 日，宿主已接入本人配置的桥接工具，实测型号为 gemini-3.5-flash-lite。运行 `py -3 -X utf8 mentor.py gemini replay` 可复算[两次真实回执](../reports/gemini/README.md)。Pro 尚未验证，离线功能独立运行。
 
 ## 本人自选的一次调用
 
-先核对自己账号可用的 [Google 模型](https://ai.google.dev/gemini-api/docs/models)、[调用方式](https://ai.google.dev/gemini-api/docs/quickstart)、[数据处理及计费](https://ai.google.dev/gemini-api/docs/pricing)。只有在接受相应费用和数据条件后才执行下方包含 `-Live` 的命令。示例模型名需按本人账号实际可用的 Pro 型号替换。脚本没有自动降级、重试或后台运行。直接模式只向 Google 官方生成接口发一次请求，若当前进程未配置密钥会在本机隐藏输入。
+先核对自己账号可用的 [Google 模型](https://ai.google.dev/gemini-api/docs/models)、[调用方式](https://ai.google.dev/gemini-api/docs/quickstart)、[数据处理及计费](https://ai.google.dev/gemini-api/docs/pricing)。只有在接受相应费用和数据条件后才执行下方包含 `-Live` 的命令。示例模型名按本人账号可用型号替换。入口接受显式 Pro 型号或本次桥接回执中的 gemini-3.5-flash-lite。脚本没有自动降级、重试或后台运行。直接模式只向 Google 官方生成接口发一次请求，若当前进程未配置密钥会在本机隐藏输入。
 
 ```powershell
 .\scripts\gemini.ps1 -Via google -Sample M01 -Model gemini-3.1-pro-preview -Live

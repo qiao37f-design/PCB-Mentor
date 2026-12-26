@@ -49,3 +49,9 @@
 ## V0.9 · 2026-12-23
 
 `py -3 -X utf8 -m unittest discover -s tests` 112 项通过，14.294 秒，其中 14 项为新增模式、越权与接口测试。`mentor.py --out runs/replay-host1 model-check` 复算 6/6 宿主提案和保存的实机结果。`agent M01 --cap 165` 预估 8.892656 mm，改为 160 后旧审批退出 2。自主 165 mil 副本重新打开，9/9 必连网，DRC 0 → 0，实测缩短 8.382 mm，未新增问题。[问答、原始读数与复现](reports/model/README.md)。`scripts/gemini.ps1` 本机协议及拒绝对照通过，外部调用零次。Gemini Pro 和 DeepSeek 未实测。
+
+## V0.9.5 · 2026-12-26 汇总
+
+- 12 月 23 日通过 `agent M05 --mode 自主 --intent reports/model/replies/M05.json --apply` 创建独立新板，重开 3/3 连通、0 条 DRC、7 段走线、5 份设计文件一致。见[实测](reports/model/autoLED.json)。放置前预测 14.846291 mm，放置后实测 14.843751 mm。R1.2 横坐标从预估 229.6 变为 229.7 mil，按实测重建 7 段逐一核对通过。
+- 12 月 24 日 `py -3 -X utf8 scripts/accept.py` 在 Windows 11、Python 3.14.3 实际运行 132 项通过，6 组复算通过，复算用时 5.326 秒。Chrome 独立会话点击 11 个控件全部切换正确，宽度 360、390、768、950、1280 px 未发现水平溢出。U1.6 标签移开并复查。未模拟通过记录。
+- `py -3 -X utf8 mentor.py gemini replay` 两批原始回执合规 4/6 与 6/6。见[真实失败和第二轮](reports/gemini/README.md)。模型写工程次数为零。测试脚本会拒绝缺失报告、只有通过数字的摘要及既有输出。

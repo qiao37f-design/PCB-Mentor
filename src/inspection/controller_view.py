@@ -40,8 +40,11 @@ def clock_view(clock):
         lines.append(wires(dict(segments=[row]),"#c97435"))
     for label,(a,b) in labels.items():
         up=label in ("U1.5","X1.1","C8.1")
+        # U1 的两只晶振脚间距较小，向右侧留白引出，避免标签压在电源线上。
+        offset=32 if label in ("U1.5","U1.6") else 0
+        y_label=-b+((-3 if up else 10) if offset else (-14 if up else 24))
         lines.append(f'<circle cx="{a}" cy="{-b}" r="4" fill="#12344d"/>'
-                     f'<text x="{a}" y="{-b+(-14 if up else 24)}" text-anchor="middle">{escape(label)}</text>')
+                     f'<text x="{a+offset}" y="{y_label}" text-anchor="middle">{escape(label)}</text>')
     nets="、".join(sorted({escape(row["net"]) for row in clock["foreign"]})) or "无"
     return (f'<svg viewBox="{x-54} {-t-45} {r-x+108} {t-y+90}" role="img" aria-label="时钟与相邻异网线段">'
             f'<rect fill="#e2f1eb" x="{x}" y="{-t}" width="{r-x}" height="{t-y}"/>'

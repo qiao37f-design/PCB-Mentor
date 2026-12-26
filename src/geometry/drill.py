@@ -62,6 +62,11 @@ def manufacture(root,index,board):
     with ZipFile(Path(root)/"gerber.zip") as z:
         probe=json.loads(z.read("FlyingProbeTesting.json"))
         text=z.read("Drill_PTH_Through.DRL").decode("ascii")
+    return reconcile(pins,probe,text)
+
+
+def reconcile(pins,probe,text,*,exact=False):
+    """已授权样板可在不包含完整工程的情况下重新核对封装孔与钻孔表。"""
     check(probe["lengthUnit"]=="mil" and "METRIC," in text and "G90" in text,"导出单位或格式未知")
     rows=probe["pins"]
     data=[dict(zip(rows["fields"],row,strict=True)) for row in rows["rows"]]
@@ -75,6 +80,9 @@ def manufacture(root,index,board):
             m=re.fullmatch(r"X(-?\d+(?:\.\d+)?)Y(-?\d+(?:\.\d+)?)",raw)
             check(m and selected,"钻孔表中有不支持的指令")
             holes.append((float(m[1]),float(m[2]),selected))
+    if exact:
+        check(len(holes)==len(pins) and len({(x,y) for x,y,d in holes})==len(holes),
+              "钻表有多余、重叠或缺失的孔")
     for pin in pins:
         selected=[p for p in data if p["PIN_NAME"]==pin["pin"].replace(".","_")]
         check(selected and len({(p["PIN_X"],p["PIN_Y"],p["HOLE_SIZE"]) for p in selected})==1,

@@ -49,5 +49,7 @@ def verify(out):
                 stale="已有拒绝记录，未重放写命令",connected=real["connected"],drc=real["drc"],
                 length_mm=real["length_mm"],reduction_mm=v["reduction_mm"],model_calls=0,
                 method="既有宿主回答及真实板图离线复算，不表示模型再次作答")
+    from .batch import replay as gemini_replay
+    result["gemini"]=gemini_replay(out)
     save(out/"replay.json",result)
     return result

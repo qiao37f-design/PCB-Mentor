@@ -18,8 +18,10 @@ LIMIT=65536
 
 
 def model_id(value):
+    if value=="gemini-3.5-flash-lite":
+        return value
     check(isinstance(value,str) and re.fullmatch(r"gemini-[0-9]+(?:\.[0-9]+)?-pro(?:-preview(?:-[0-9-]+)?|-\d{3})?",value),
-          "需明确指定 Google 提供的 Pro 文本模型，不能使用 Flash 或自动别名")
+          "需明确选择 Pro 型号或已接入的 gemini-3.5-flash-lite")
     return value
 
 
@@ -77,7 +79,7 @@ def google(payload,key):
     text="".join(v["text"] for v in parts if isinstance(v.get("text"),str) and not v.get("thought"))
     version=data.get("modelVersion")
     check(isinstance(version,str) and re.fullmatch(re.escape(model)+r"(?:-[0-9]+)*",version),
-          "返回版本不是请求的 Pro 模型，不能计为通过")
+          "返回版本与请求的模型不同，不能计为通过")
     usage=data.get("usageMetadata",{})
     check(isinstance(usage,dict),"用量回执无效")
     counts={k:usage[k] for k in ("promptTokenCount","candidatesTokenCount","totalTokenCount")
@@ -122,7 +124,7 @@ def live(sample,model,via,out):
 def status():
     return {"接口":"本机回环 8765","Google 密钥已配置":bool(os.getenv("GEMINI_API_KEY")),
             "桥接密钥已配置":bool(os.getenv("BRIDGE_API_KEY")),
-            "Pro 型号已配置":bool(os.getenv("GEMINI_MODEL")),"已向模型发送":False}
+            "型号变量已设置":bool(os.getenv("GEMINI_MODEL")),"已向模型发送":False}
 
 
 @contextmanager
@@ -178,8 +180,8 @@ def selftest():
                 scope="真实本机 HTTP 协议自测，未调用模型，临时端口已关闭")
 
 def register(sub):
-    entry=sub.add_parser("gemini",allow_abbrev=False,help="Gemini Pro 公共题目验证，默认不联网")
-    entry.add_argument("operation",choices=["status","selftest","verify"],nargs="?",default="status")
+    entry=sub.add_parser("gemini",allow_abbrev=False,help="Gemini 公开题目验证，默认不联网")
+    entry.add_argument("operation",choices=["status","selftest","verify","replay"],nargs="?",default="status")
     entry.add_argument("--sample",choices=sorted(QUESTIONS),default="M01")
     entry.add_argument("--via",choices=["bridge","google"],default="bridge")
     entry.add_argument("--model",default=os.getenv("GEMINI_MODEL"))
@@ -191,6 +193,9 @@ def command(args,out):
         check(args.live,"接入真实模型可能计费，请由本人明确 --live")
         return live(args.sample,args.model,args.via,out)
     check(not args.live,"--live 只能用于 verify")
+    if args.operation=="replay":
+        from .batch import replay
+        return replay(out)
     result=selftest() if args.operation=="selftest" else status()
     save(out/"gemini.json",result)
     return result

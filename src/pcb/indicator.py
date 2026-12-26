@@ -32,6 +32,28 @@ def route(spec,points,width):
     return segments
 
 
+def projected_pads(board,targets):
+    parts=by_ref(board)
+    projections={}
+    for ref,(x,y0,rot) in targets.items():
+        c=parts[ref]
+        sign=1 if rot==0 else -1
+        for p in c["pads"]:
+            # 候选使用放置前有限精度的读数。焊盘实际落点必须在移动后重新读取。
+            mid=sum(k["x"] for k in c["pads"])/2
+            projections[ref+"."+p["n"]]=[round(x+sign*(p["x"]-mid),1),y0]
+    return projections
+
+
+def verify_routes(board,spec):
+    expected=route(spec,{k:xy(p) for k,p in pins(board).items()},rules(board)["width"])
+    def key(s):
+        return (s["net"],s["layer"],tuple(s["start"]),tuple(s["end"]),s["width"])
+    check(not board["vias"] and not board["arcs"] and sorted(map(key,expected))==sorted(map(key,board["lines"])),
+          "按重开焊盘复建的走线与实际线段不符")
+    return round(MIL*sum(math.dist(s["start"],s["end"]) for s in expected),6)
+
+
 def choices(board,spec,bodies):
     m=spec["mechanical"]
     parts=by_ref(board)
@@ -44,15 +66,9 @@ def choices(board,spec,bodies):
     options=[]
     for y in m["axis_y"]:
         targets={**m["fixed"],"R1":[m["component_x"]["R1"],y,0],"D1":[m["component_x"]["D1"],y,180]}
-        projections={}
+        projections=projected_pads(board,targets)
         boxes={}
         for ref,(x,y0,rot) in targets.items():
-            c=parts[ref]
-            sign=1 if rot==0 else -1
-            for p in c["pads"]:
-                # 预测阶段对称封装用两焊盘中心，决策后必须再读真实落点。
-                mid=sum(k["x"] for k in c["pads"])/2
-                projections[ref+"."+p["n"]]=[round(x+sign*(p["x"]-mid),1),y0]
             u,v,r,s=bodies[ref]
             boxes[ref]=[x-(r-u)/2,y0-(s-v)/2,x+(r-u)/2,y0+(s-v)/2]
         frame=m["frame"]
@@ -121,6 +137,7 @@ def layout(cli,source):
     save(root/"review.json",review)
     report(review,root/"review.md")
     verify_placement(after,spec,target)
+    check(verify_routes(after,spec)==review["length_mm"],"重开后的实测长度复核不符")
     silk=inspect(root,path,after)
     save(root/"silk.json",silk)
     check(silk["ok"] and sorted(v["text"] for v in after["silk"])==["3V3","GND","PCB-MENTOR"],

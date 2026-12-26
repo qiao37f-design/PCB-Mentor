@@ -39,3 +39,7 @@
 ## 0.9 · 2026-12-23
 
 新增 SKILL.md、agent、model-check、Gemini Pro 公开题客户端与回环自测。协作执行核对已审提案、工程摘要和允许对象。原件复制完成后再次比对已授权来源。支持在 220 mil 以内收紧本次主控样板位移。
+
+## 0.9.5 · 2026-12-26
+
+新增 verify、indicator-check、gemini replay、验收.cmd 与 scripts/accept.py。按保存重开的真实端点复算指示板，启用交互对照和第二家宿主回执校验。补充用户手册、故障排查、Windows 安装步骤。

@@ -22,6 +22,8 @@ description: 中文 PCB 设计助手。用于嘉立创 EDA 专业版全离线样
 | 采集板 | `mentor adc-check` | comparison.json 与 projection.html，区分主干和尾段 |
 | 已知故障、恢复与回退 | `mentor benchmark` | metrics.json，逐一复核缺陷及阴性对照 |
 | 其他支持的读数 | `mentor review examples/open.json` | review.md 的实测、位置、来源、建议和复核方式 |
+| 指示板离线复算 | `mentor indicator-check` | indicator-check.json 中的上界、钻孔与实际线长 |
+| 一次复算全部项目 | `mentor verify` | index.html 和 summary.json，新模型评测须另行标明 |
 | 受限中文低压灯板 | 先核对 [输入格式](examples/indicator.json) 和 [选型边界](reports/case04/README.md)，用 `indicator --request` 在授权全离线目录新建 | 原理图、PCB、钻孔、飞针和两次重开 |
 | 经验复核 | `mentor learn-demo` 或 `mentor memory --help` | 区分待核、稳定规则、禁用及回退 |
 

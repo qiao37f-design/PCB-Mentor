@@ -1,0 +1,114 @@
+{
+  "command": "py -3 -X utf8 mentor.py --out runs/host1/autoLED agent M05 --mode 自主 --intent reports/model/replies/M05.json --apply",
+  "time": {
+    "logic": {
+      "start": "2026-12-23T20:36:44+08:00",
+      "end": "2026-12-23T20:40:04+08:00",
+      "closed": 4,
+      "verified_files": 5
+    },
+    "board": {
+      "start": "2026-12-23T20:40:23+08:00",
+      "end": "2026-12-23T20:42:35+08:00",
+      "closed": 2,
+      "verified_files": 5
+    }
+  },
+  "report": {
+    "sample": "M05",
+    "mode": "自主",
+    "rule": "POWER-01",
+    "review_digest": "201ba6dcf3fa753348042e73aa576807b88b2ad38fa22df12efa1bf2877444fa",
+    "outcome": {
+      "result": "可审核",
+      "resistor": "C22975",
+      "candidates": [
+        {
+          "supplier": "C21190",
+          "name": "0603WAF1001T5E",
+          "ohm": 1000,
+          "part_tolerance_percent": 1,
+          "rated_mw": 100,
+          "r_min_ohm": 990.0,
+          "v_max": 3.465,
+          "i_upper_ma": 3.5,
+          "p_upper_mw": 12.1275,
+          "eligible": false,
+          "footprint": "R0603",
+          "source": "https://www.lcsc.com/product-detail/C21190.html"
+        },
+        {
+          "supplier": "C22975",
+          "name": "0603WAF2001T5E",
+          "ohm": 2000,
+          "part_tolerance_percent": 1,
+          "rated_mw": 100,
+          "r_min_ohm": 1980.0,
+          "v_max": 3.465,
+          "i_upper_ma": 1.75,
+          "p_upper_mw": 6.06375,
+          "eligible": true,
+          "footprint": "R0603",
+          "source": "https://www.lcsc.com/product-detail/C22975.html"
+        }
+      ],
+      "spec_digest": "62a5c3b3d29803ccb37fdf48039819fae6db19f1504329d1a990e57ea411cdf9"
+    },
+    "executed": true,
+    "verified": {
+      "editor": "4.1.78",
+      "accepted": true,
+      "parts": 3,
+      "pads": 6,
+      "layers": 2,
+      "connected": 3,
+      "shorts": 0,
+      "drc": 0,
+      "locked": [
+        "J1"
+      ],
+      "led_pin_1": "LED_A",
+      "led_pin_2": "GND",
+      "candidates": 3,
+      "length_mm": 14.843751,
+      "vias": 0,
+      "tracks": 7,
+      "reopen_changes": [],
+      "elapsed_s": 151.83,
+      "resistor": "C22975"
+    }
+  },
+  "verified": {
+    "resistor": "C22975",
+    "ohms": 2000,
+    "upper_ma": 1.75,
+    "limit_ma": 2,
+    "connected": 3,
+    "drc": 0,
+    "length_mm": 14.843751,
+    "predicted_mm": 14.846291,
+    "difference_mm": -0.00254,
+    "pad_changes": {
+      "R1.2": {
+        "predicted": [
+          229.6,
+          -325
+        ],
+        "actual": [
+          229.7,
+          -325
+        ]
+      }
+    },
+    "probe_pins": 6,
+    "drill_mm": [
+      1.0,
+      1.0
+    ],
+    "api_discrepancies": [
+      "J1.2",
+      "J1.1"
+    ],
+    "verification": "保存、重开及来源摘要一致，钻表、飞针和封装核对"
+  }
+}

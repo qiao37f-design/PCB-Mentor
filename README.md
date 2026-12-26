@@ -2,9 +2,18 @@
 
 可复验、可回退的 PCB 局部改版助手，面向嘉立创 EDA 专业版。用户通过 Codex 提出目标，程序在授权副本中验证。参见[项目目标](PROJECT_BRIEF.md)、[路线图](ROADMAP.md)和[真实测试](TEST_REPORT.md)。
 
-开发中。不得用未经复核的结果生产或通电。
+Windows 用户安装 Python 3.12 或以上版本后，可双击 **验收.cmd**。约十余秒即可运行自动化测试并查看本地交互报告，无需安装 EDA 或配置模型密钥。实机改图需要嘉立创 EDA 专业版全离线环境。未经复核请勿生产或通电。
+
+```powershell
+py -3 -X utf8 scripts/accept.py
+py -3 -X utf8 mentor.py verify
+```
+
+两条命令可单独使用。第一条在 runs 下保留每次测试记录及 final/index.html，第二条只做六组离线复验。查看[用户手册](docs/用户手册.md)和[两轮 Gemini 实测](reports/gemini/README.md)。
 
 #嘉立创EDA AI生态热身赛
+
+参见 [Windows 安装](docs/Windows安装.md)、[排查方法](docs/故障排查.md)和 [Codex 入口](SKILL.md)。
 
 ## 只读自检
 
@@ -67,4 +76,4 @@ py -3 -X utf8 mentor.py --out runs/open review examples/open.json
 
 ## 模型与三种模式
 
-从 [Codex 入口](SKILL.md) 开始，运行 `py -3 -X utf8 mentor.py model-check` 离线复核 [六份宿主回答及新增 165 mil 实机改版](reports/model/README.md)。教学只读、协作核对已审提案、自主限于已授权的独立副本。[Gemini Pro 可选接入](docs/Gemini.md) 默认只做本机协议自测，不影响其他功能。
+从 [Codex 入口](SKILL.md) 开始，运行 `py -3 -X utf8 mentor.py model-check` 离线复核 [六份宿主回答及新增 165 mil 实机改版](reports/model/README.md)。教学只读、协作核对已审提案、自主限于已授权的独立副本。[Gemini 可选接入](docs/Gemini.md) 默认只做本机协议自测，不影响其他功能。

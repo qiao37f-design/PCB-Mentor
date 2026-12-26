@@ -24,3 +24,7 @@ py -3 -X utf8 mentor.py --out runs/missing indicator --request "画一块两层�
 ```
 
 先查 board/result.json 与 board/indicator.md，完整工程保存在 board/design 内。可单独运行 `py -3 -X utf8 mentor.py --out runs/check-led review examples/case04/4mA.json` 离线复算。4 mA 首次整链路测完后增加飞针检查与设计报告，已用原包补验。2 mA 包由新流程生成。初试中位号倒置已用官方属性接口修正，旋转焊盘约 −90° 的尾差也加入回归。
+
+## 两组完整读数复算
+
+`py -3 -X utf8 mentor.py indicator-check` 从原始物料、初始落点、两次独立制造输出和重开记录重建两个候选。两版均为 7 段线 14.843751 mm。R1.2 的 X 坐标由预测 229.6 变为实测 229.7 mil，投影估算多出 0.00254 mm。按实际端点重建的网络、层、宽度和坐标逐段完全一致。另用[自主入口](../model/autoLED.json)得到独立的第三份可编辑样板。

@@ -10,8 +10,8 @@ if (-not $Live) {
     & py -3 -X utf8 $entry gemini selftest
     exit $LASTEXITCODE
 }
-if ($Model -notmatch '^gemini-[0-9]+(\.[0-9]+)?-pro(-preview(-[0-9-]+)?|-[0-9]{3})?$') {
-    throw 'Specify a Pro model id using -Model before using -Live.'
+if ($Model -ne 'gemini-3.5-flash-lite' -and $Model -notmatch '^gemini-[0-9]+(\.[0-9]+)?-pro(-preview(-[0-9-]+)?|-[0-9]{3})?$') {
+    throw 'Specify a supported model id using -Model before using -Live.'
 }
 $name=if ($Via -eq 'google') {'GEMINI_API_KEY'} else {'BRIDGE_API_KEY'}
 $temporary=-not [Environment]::GetEnvironmentVariable($name,'Process')

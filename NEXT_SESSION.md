@@ -21,3 +21,5 @@
 2026-12-23 20:13。`stm-route runs/stm-place3` 输出 runs/stm-base1，重开 9/9 网络、0 条 DRC。按真实泪滴和 NC 独占飞针名重新核对制造文件。`stm-plan runs/stm-base1`、`stm-optimize runs/stm-base1`、`stm-lock runs/stm-base1` 分别输出 stm-plan1、stm-opt1、stm-lock1。锁定会传播至两个焊盘，按这项实测修正预期，并在原锁定样板执行 verify_locked，无需重写。`py -3 -X utf8 mentor.py --out runs/stm-review1 stm-check` 通过，离线 98 项，见 reports/case01。用户授权可选 Gemini Pro，分享的是桥接源码。未发现本机服务或密钥，不启动公网隧道，不付费。继续本地接口、Skill、模型命令实测及交付。
 
 2026-12-23 20:30。V0.9 已执行 `py -3 -X utf8 -m unittest discover -s tests` 共 112 项通过。`mentor.py --out runs/replay-host1 model-check` 复算六份 Codex 作答与实机 165 mil。`runs/host1/stale` 退出 2，`runs/host1/auto165/executed` 重开 9/9、0 条原生违规，详见 reports/model。`scripts/gemini.ps1` 本机自测成功，未连接 Pro。继续 Case 04 离线复验、验收入口、说明、视频及本地候选包。未获公开授权。
+
+2026-12-26 09:48。12 月 24 日 `py -3 -X utf8 scripts/accept.py` 132 项通过，输出 runs/verify-20261224-112858-3oei5ggn/final，用户正在查看，请勿覆盖。`mentor.py --out runs/gemini-batch1 gemini replay` 通过历史核对。Gemini 桥接现可用，默认 gemini-3.5-flash-lite，已实际调用，权限合规 4/6、6/6。`runs/host1/autoLED/executed/board` 自主建板全通过，165 mil 与 2 mA 副本已核对并入本机目录。继续 V1 候选、文档、演示与解压复验，随后独立开展 V2、V3。未公开。

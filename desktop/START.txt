@@ -1,0 +1,21 @@
+智绘 PCB  ·  PCB-Mentor  ·  Windows x64 便携版  ·  v1.0.0-rc.2
+
+① 解压整个文件夹，保留 resources。双击「智绘PCB.exe」。
+② 进入「主控去耦」，点「运行分析」。切换 165 mil，再算一次。锁定 C1，观察拒绝。
+③ 右上角「一键验收」可复算全部案例。完成后可打开报告，在浏览器中打印或保存为 PDF。
+
+无需安装 Python、Git 或配置密钥。默认使用已有提案及真实教学板的保存重开数据。
+桌面需要 Windows 10/11 x64、.NET Framework 4.8 和 Microsoft Edge WebView2 运行时。
+如缺少 WebView2，请从微软官网下载 x64 常青版运行时。
+https://developer.microsoft.com/microsoft-edge/webview2/
+
+选用实机功能时，请打开「我的工程」，核对嘉立创 EDA 专业版程序、全离线设置和本机元件库。
+只读检查请选择已授权、已关闭的独立 .eprj3 副本。请勿选择个人工程总目录。
+新建 LED 板时先核对全离线默认工程目录。完成后点「工程目录」，用专业版打开 .eprj3。
+结果保存在 %LOCALAPPDATA%\PCB-Mentor\Runs。记录可能含工程副本，请自行保管，切勿直接发布。
+若中断，先核查记录及本机新建文件，切勿重复提交写入。
+
+实时模型是可选项，仅允许确认后发送内置公开题，服务商可能收费。输入密钥只用于本次请求。
+工程用途限教学验证，未验证实物和量产。依赖许可随附于 resources\runtime 和 resources\view。
+
+#嘉立创EDA AI生态热身赛

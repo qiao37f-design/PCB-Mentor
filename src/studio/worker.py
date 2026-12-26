@@ -1,0 +1,90 @@
+"""每次操作一个隔离工作进程。只接收一条请求，密钥不通过命令行、环境变量或文件传递。"""
+from contextlib import redirect_stdout
+from io import StringIO
+from pathlib import Path
+import json
+import sys
+from src.agent.workflow import LESSONS
+from src.eda.client import Refusal, check, fresh_dir, load, now, save
+from src.inspection import case05, suite
+from . import cases, eda
+from .receipt import receipt
+
+
+def verify(out, progress):
+    progress("复算主控板、采集板、故障板和指示灯板，核对模型与经验库记录")
+    folder = fresh_dir(out / "checks")
+    with redirect_stdout(StringIO()):
+        summary = suite.collect(folder)
+    from src.reporting.dashboard import render
+    render(folder, summary)
+    progress("复核六层、八层参考地和补铜记录")
+    stack = case05.run(fresh_dir(out / "stack"))
+    count, total = summary["passed"], summary["total"]
+    steps = [("通过 · " if x["passed"] else "失败 · ") + x["title"] for x in summary["tests"].values()]
+    return cases.result("核心复核 %d / %d，多层对照 %d 项" % (count, total, stack["checks"]),
+                        "本次读取已有重开记录重新计算，不启动编辑器或模型。展开报告查看各项证据。",
+                        [["核心检查", "%d / %d" % (count, total)], ["多层对照", str(stack["checks"])],
+                         ["外部调用", "0 次"]], steps + ["六层、八层、开槽、修复四组实机数据的离线对照。"],
+                        title="一键验收", scope="本机复算 · 保留失败项", agent=None,
+                        verdict="ok" if summary["ok"] else "stop", details=True)
+
+
+def execute(req, out, progress):
+    check(isinstance(req, dict), "需要单条请求")
+    op = req.get("op")
+    data = req.get("data", {})
+    check(isinstance(data, dict), "任务参数格式有误")
+    if op == "case":
+        progress("检查公开题和模型提案" if data.get("mode") not in ("gemini", "deepseek")
+                 else "等待所选模型返回提案，只发送本次确认的公开题")
+        result = cases.run(data, out)
+        if result.get("agent"):
+            result["lesson"] = LESSONS[result["agent"]["sample"]]
+    elif op == "verify":
+        result = verify(out, progress)
+    else:
+        check(op in ("doctor", "inspect", "build"), "不支持的操作")
+        result = eda.run(req, out, progress)
+    result["time"] = now()
+    save(out / "result.json", result)
+    receipt(out, result)
+    return result
+
+
+def emit(obj):
+    print(json.dumps(obj, ensure_ascii=True, allow_nan=False, separators=(",", ":")), flush=True)
+
+
+def main():
+    out = None
+    try:
+        record = sys.stdin.buffer.read(32769)
+        check(0 < len(record) <= 32768, "请求为空或过长")
+        req = json.loads(record.decode("utf-8-sig"))
+        out = fresh_dir(Path(sys.argv[1]))
+        result = execute(req, out, lambda message: emit({"progress": message}))
+        emit({"ok": True, "result": result})
+    except Exception as exc:
+        # 外部错误可能含有密钥、原始回执或用户路径，不直接串接到诊断。
+        if isinstance(exc, Refusal):
+            message = str(exc)[:260]
+        elif isinstance(exc, FileNotFoundError):
+            message = "未找到所选文件或随包资源。请完整解压，并检查设置中的路径。"
+        elif isinstance(exc, PermissionError):
+            message = "需要本机目录读写权限。请关闭正在使用该副本的程序。"
+        else:
+            message = "任务未完成，请查看本次记录。错误类型 " + type(exc).__name__
+        error = dict(ok=False, error=message, kind=type(exc).__name__)
+        if out:
+            try:
+                save(out / "error.json", error)
+            except OSError:
+                pass
+        emit(error)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

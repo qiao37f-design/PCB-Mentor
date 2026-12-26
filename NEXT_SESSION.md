@@ -29,3 +29,5 @@
 2026-12-26 10:10。已完成 V1.0.0-rc.1 解压复验，参考 TEST_REPORT.md。原生归档回读已关闭本次窗口，五文件摘要完全一致。后续 V2、V3 更改只在主开发目录，保留 d8f5d83 和原候选包。未上传。
 
 2026-12-26 15:28。V2 多层 dev.1。实测 l6-place1、l8-place1、l6-route1、l8-route1、l8-gap1、l8-patch2、l6-gap1。l8-patch1 为只读超时且已关闭，未执行修改。其余均保存重开。运行 `py -3 -X utf8 mentor.py --out runs/l8-pair1 stack-check --six runs/l6-route1 --eight runs/l8-route1 --gap runs/l8-gap1 --repair runs/l8-patch2`，与 l8-offline1 比较通过。163 测试及六组原验收通过，报告见 reports/case05。应用层不要按 Two Layers Board 名称推断真实压合。下一步分离 V3 模型与实测，建立仿真和工程复核用例。
+
+2026-12-27 01:13。首轮桌面验收已完成，详见 TEST_REPORT 最新小节和 reports/desktop。原始独立测试批次 desktop-1226-a 只供个人回读。已确认 build、inspect 的 8 个本次会话全部关闭，未遗留未知写入。GUI 回归脚本在 desktop/qa，ui-test-02 通过。下一步做实际进度反馈、解压版验证、可编辑样板与演示视频，保留旧候选和多层开发记录。未经许可不对外发布。

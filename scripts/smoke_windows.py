@@ -1,0 +1,46 @@
+"""直接从解压目录验证自带的解释器、案例与模型记录。失败项使本次检查失败。"""
+import json
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+
+
+def run(folder, out, req):
+    assets = folder / "resources"
+    p = subprocess.run([str(assets / "runtime/python.exe"), "-I", "-B", "-u", "-X", "utf8", "-m",
+                        "src.studio.worker", str(out)], cwd=assets / "engine", capture_output=True,
+                       input=json.dumps(req, ensure_ascii=False).encode(), timeout=180)
+    if not p.stdout:
+        raise RuntimeError("未返回结果 " + str(p.returncode))
+    reply = json.loads(p.stdout.splitlines()[-1])
+    if not reply.get("ok") or p.returncode:
+        raise RuntimeError(reply.get("error") or "工作进程退出异常")
+    d = reply["result"]
+    if not (out / "report.html").is_file():
+        raise RuntimeError("未生成报告")
+    print(d["heading"], flush=True)
+    return d
+
+
+def main(folder):
+    if not (folder / "智绘PCB.exe").is_file() or (folder / "内部测试.exe").exists():
+        raise ValueError("需要正式构建的目录")
+    with TemporaryDirectory(prefix="智绘 PCB 复验 ") as tmp:
+        root = Path(tmp)
+        data = run(folder, root / "复核", {"op": "verify"})
+        if data["verdict"] != "ok":
+            tests = json.loads((root / "复核/checks/summary.json").read_text(encoding="utf8"))["tests"]
+            raise ValueError([v["error"] for v in tests.values() if not v["passed"]])
+        for index, (case, args, key, target) in enumerate([
+                ("mcu", {"cap": 165}, "reduction", 8.382), ("mcu", {"locked": True}, "verdict", "stop"),
+                ("adc", {"variant": "unknown"}, "verdict", "info"),
+                ("fault", {"variant": "rejected"}, "verdict", "stop"),
+                ("led", {}, "ohms", 2000), ("stack", {"variant": "patch"}, "verdict", "ok")]):
+            row = run(folder, root / str(index), {"op": "case", "data": dict(args, case=case)})
+            if row.get(key) != target:
+                raise ValueError("未满足复验条件 " + case)
+
+
+if __name__ == "__main__":
+    main(Path(sys.argv[1]).resolve())

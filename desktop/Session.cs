@@ -1,0 +1,126 @@
+using System;
+using System.Diagnostics;
+using System.IO;
+using System.Text;
+using System.Threading.Tasks;
+using System.Web.Script.Serialization;
+using Map = System.Collections.Generic.Dictionary<string, object>;
+
+internal sealed class Session
+{
+    internal readonly string Root;
+    internal string Eda = "", Project = "", Projects = "";
+    private readonly Map records = new Map();
+
+    internal Session(string home)
+    {
+        Root = Path.Combine(home, "Runs");
+        Directory.CreateDirectory(Root);
+        foreach (string candidate in new [] {
+            Environment.GetEnvironmentVariable("LCEDA_PRO"),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "lceda-pro", "lceda-pro.exe"),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "lceda-pro", "lceda-pro.exe"),
+            @"D:\EDA-V4\lceda-pro\lceda-pro.exe" }) {
+            if (Local(candidate) && File.Exists(candidate) && Path.GetFileName(candidate).ToLowerInvariant() == "lceda-pro.exe") {
+                Eda = candidate;
+                break;
+            }
+        }
+        string root = Environment.GetEnvironmentVariable("PCB_MENTOR_PROJECTS");
+        if (Local(root) && Directory.Exists(root)) Projects = root;
+    }
+
+    internal static bool Local(string path)
+    {
+        if (String.IsNullOrWhiteSpace(path) || !Path.IsPathRooted(path) || path.StartsWith(@"\\")) return false;
+        try {
+            return new DriveInfo(Path.GetPathRoot(path)).DriveType == DriveType.Fixed;
+        } catch { return false; }
+    }
+
+    internal Map State()
+    {
+        return new Map { {"eda",Eda}, {"project",Project}, {"projects",Projects}, {"root",Root} };
+    }
+
+    internal static string Field(Map obj, string key)
+    {
+        object value;
+        return obj.TryGetValue(key, out value) ? value as string ?? "" : "";
+    }
+
+    internal static JavaScriptSerializer Serializer()
+    {
+        return new JavaScriptSerializer { MaxJsonLength=1024*1024, RecursionLimit=32 };
+    }
+
+    internal async Task<Map> Run(Map packet, Action<string> stage)
+    {
+        string id = DateTime.Now.ToString("yyyyMMdd-HHmmss") + "-" + Guid.NewGuid().ToString("N").Substring(0,10);
+        string output = Path.Combine(Root, id);
+        var start = new ProcessStartInfo {
+            FileName=Path.Combine(Program.Assets, "runtime", "python.exe"),
+            WorkingDirectory=Path.Combine(Program.Assets, "engine"),
+            Arguments="-I -B -u -X utf8 -m src.studio.worker \"" + output + "\"",
+            RedirectStandardInput=true, RedirectStandardError=true, RedirectStandardOutput=true,
+            CreateNoWindow=true, UseShellExecute=false,
+            StandardOutputEncoding=Encoding.UTF8, StandardErrorEncoding=Encoding.UTF8
+        };
+        foreach (string name in new [] { "GEMINI_API_KEY", "DEEPSEEK_API_KEY", "BRIDGE_API_KEY", "OPENAI_API_KEY",
+                "PYTHONPATH", "PYTHONHOME", "PYTHONSTARTUP", "PCB_MENTOR_PROJECTS", "LCEDA_PRO" })
+            start.EnvironmentVariables.Remove(name);
+        var js = Serializer();
+        byte[] body = Encoding.UTF8.GetBytes(js.Serialize(packet));
+        if (body.Length > 32768) throw new InvalidDataException();
+        Map last = null;
+        using (Process job = Process.Start(start)) {
+            // 同步引擎只有标准输入一条请求。不断读取两条输出流，避免长任务被系统缓冲区阻塞。
+            var error = job.StandardError.ReadToEndAsync();
+            try {
+                await job.StandardInput.BaseStream.WriteAsync(body, 0, body.Length);
+            } finally {
+                Array.Clear(body, 0, body.Length);
+                job.StandardInput.Close();
+            }
+            string line;
+            while ((line = await job.StandardOutput.ReadLineAsync()) != null) {
+                Map msg = js.Deserialize<Map>(line);
+                if (msg.ContainsKey("progress")) stage(Field(msg, "progress"));
+                else if (msg.ContainsKey("ok")) last = msg;
+            }
+            await error;
+            await Task.Run(() => job.WaitForExit());
+            if (last == null || (job.ExitCode != 0 && !Object.Equals(last["ok"], false))) {
+                last = new Map { {"ok",false}, {"error","计算进程没有返回完整结果，请核对本次记录。请勿重复新建工程。"} };
+            }
+        }
+        records.Add(id, output);
+        last["id"] = id;
+        return last;
+    }
+
+    // 网页只能打开本次运行中已登记的固定报告和目录。不能拼接文件名或执行命令。
+    internal void Open(string id, string which)
+    {
+        string destination = Root;
+        if (which != "root") {
+            if (!records.ContainsKey(id)) throw new InvalidDataException();
+            string folder = (string)records[id];
+            switch (which) {
+                case "report": destination = Path.Combine(folder, "report.html"); break;
+                case "checks": destination = Path.Combine(folder, "checks", "index.html"); break;
+                case "stack": destination = Path.Combine(folder, "stack", "index.html"); break;
+                case "folder": destination = folder; break;
+                case "design":
+                    string dir = Path.Combine(folder, "board", "design");
+                    string[] list = Directory.GetDirectories(dir);
+                    if (list.Length != 1 || Directory.GetFiles(list[0],"*.eprj3").Length != 1) throw new InvalidDataException();
+                    destination = list[0];
+                    break;
+                default: throw new InvalidDataException();
+            }
+        }
+        if (!Directory.Exists(destination) && !File.Exists(destination)) throw new FileNotFoundException();
+        Process.Start(new ProcessStartInfo(destination) { UseShellExecute=true });
+    }
+}

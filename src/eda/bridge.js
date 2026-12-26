@@ -266,6 +266,20 @@ if (action==='edit') {
             }else if(o.kind==='via'){
                 requireState(isPoint(o.at)&&o.diameter>o.hole&&o.hole>0,'过孔参数非法');
                 obj=await PV.create(o.net,...o.at,o.hole,o.diameter);
+            }else if(o.kind==='patch-reference'){
+                // 补铜是单独授权的修复动作，不复用新建样板时的整板权限。
+                const copper=await eda.pcb_PrimitiveFill.getAll();
+                const ids=copper.map(idOf).sort();
+                const active=(await layers.getAllLayers()).filter(l=>l.id===15);
+                requireState(!policy.init && ops.length===1 && o.net==='GND' && o.layer===15 &&
+                    o.width===0 && JSON.stringify(o.box)==='[1190,-603,1270,-525]' &&
+                    policy.nets.length===1 && policy.kinds.length===1 &&
+                    await layers.getTheNumberOfCopperLayers()===8 && active.length===1 &&
+                    active[0].layerStatus===1 && active[0].locked===false &&
+                    ids.length===10 && JSON.stringify(ids)===JSON.stringify(policy.ground_ids) &&
+                    copper.every(item=>{const f=shape(item);return f.layer===15 && f.net==='GND' && f.locked===false;}),
+                    '样板、修复对象或范围不符');
+                obj=await eda.pcb_PrimitiveFill.create(o.layer,rect(o.box),o.net,0,o.width,false);
             }else if(o.kind==='fill'){
                 requireState(policy.init,'不允许更换参考面');
                 obj=await eda.pcb_PrimitiveFill.create(o.layer,rect(o.box),o.net,0,o.width,false);

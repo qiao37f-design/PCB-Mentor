@@ -35,6 +35,10 @@ description: 中文 PCB 设计助手。用于嘉立创 EDA 专业版全离线样
 - 协作预览用 `mentor --out runs/plan agent M01 --mode 协作 --source runs/stm-base --intent 本次回答.json --cap 165`。来源须由本工具实测生成并已关闭。上限只能收紧。告知用户涉及的器件、两条线、可保留的基准和预计改善。确获同意后换新输出目录，保持参数，加 `--apply --approved runs/plan/proposal.json`。变更后重新审。
 - 已授权的自主执行仅 M01 和 M05 开放，明确选择 `--mode 自主 --apply`。M05 新建需要在子命令前指定 `--projects` 或由操作者提供真实全离线目录变量。其他四题只复核、拒绝或澄清。
 
+## 多层样板
+
+用 `mentor stack-check` 复算六、八层逻辑铜层、主干和接口尾段，报告物理叠层的证据缺口。[Case 05](reports/case05/README.md) 中 `stack-patch` 仅可按已授权范围在自建八层对照副本使用，需同源正常版。不得套用到用户板或自动补接口尾段。
+
 ## 实机验证与答复
 
 先运行 `mentor doctor`。只读外部目录工程需本人授权，`mentor read 指定工程.eprj3` 在新副本上工作。任意工程无通用自动改版授权。操作前核对独立路径、会话归属、CLI 与桥接版本、全离线状态和保护对象。在新副本执行。超时后保留目录，读事件和实际状态，禁止盲目重试。

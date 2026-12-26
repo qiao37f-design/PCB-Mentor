@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>智绘 PCB · 六层与八层采集板复核</title><style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: #ffffff; color: #0b2545; margin: 0; padding: 12px; font-size: 13px; line-height: 1.4; }
+    h1 { font-size: 18px; color: #0b2545; border-bottom: 2px solid #134074; padding-bottom: 4px; margin: 0 0 12px 0; display: flex; justify-content: space-between; align-items: center; }
+    .badge { font-size: 11px; background: #0f586b; color: #ffffff; padding: 2px 6px; border-radius: 3px; font-weight: normal; }
+    .container { display: flex; flex-direction: column; gap: 12px; }
+    @media(min-width: 900px) { .container { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } }
+    .card { border: 1px solid #dae5e8; border-top: 3px solid #134074; border-radius: 4px; padding: 10px; background: #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .card-title { font-size: 14px; font-weight: bold; color: #134074; margin-bottom: 8px; border-bottom: 1px solid #dae5e8; padding-bottom: 4px; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 12px; margin-bottom: 8px; }
+    .label { color: #4c5c68; }
+    .val { font-weight: 500; text-align: right; }
+    .stack { margin: 8px 0; border: 1px solid #dae5e8; border-radius: 3px; overflow: hidden; }
+    .layer-bar { padding: 4px 8px; font-size: 11px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(0,0,0,0.03); }
+    .layer-bar:last-child { border-bottom: none; }
+    .section-title { font-size: 12px; font-weight: bold; color: #134074; margin: 8px 0 4px 0; border-left: 3px solid #dae5e8; padding-left: 4px; }
+    .row { display: flex; justify-content: space-between; padding: 2px 0; border-bottom: 1px dashed #dae5e8; }
+    .row:last-child { border-bottom: none; }
+    .status-ok { color: #016955; font-weight: bold; }
+    .status-risk { color: #b4360a; font-weight: bold; }
+    .status-warn { color: #885200; font-weight: bold; }
+    body { max-width: 1050px; margin: 0 auto; padding: 24px 16px; background: #f4f8fa; font-family: "Segoe UI","Microsoft YaHei",sans-serif; font-variant-numeric: tabular-nums; font-size: 14px; }
+    h1 { font-size: 25px; flex-wrap: wrap; gap: 8px; border: none; margin: 4px 0; }
+    h2 { font-size: 18px; margin: 16px 0 8px; }
+    p { margin: 8px 0 14px; color: #3e5669; line-height: 1.6; }
+    .card { padding: 14px 16px; border-radius: 8px; min-width: 0; }
+    .card-title { font-size: 17px; }
+    .layer-bar,.section-title,.badge { font-size: 13px; }
+    .row { gap: 8px; padding: 4px 0; }
+    svg { display: block; background: #f4f8fa; border-radius: 5px; overflow: hidden; }
+    .compare { margin-bottom: 16px; }
+    .compare .card { border-top-color: #157563; }
+    .compare .risk { border-top-color: #cc410f; }
+    .focus { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+    .muted { font-size: 13px; color: #495f74; margin-top: 8px; }
+    .pill { color: #694288; font-weight: 600; }
+    .legend { margin-top: 8px; }
+    @media(max-width: 530px) { .grid { grid-template-columns: 1fr; } h1 { font-size: 20px; } body { padding: 12px; } }
+    @media print { .container { display: grid; grid-template-columns: 1fr 1fr; } .card { break-inside: avoid; } body { padding: 0; font-size: 12px; } .card { box-shadow: none; border-color: #0b2545; } }
+    </style></head>
+<body>
+<h1>六层与八层采集板复核 <span class="badge">脱敏重开读数复算</span></h1>
+<p>智绘 PCB · Case 05　ADS1115 低压教学板。按编辑器重开读数和制造图复核逻辑铜层、布线及参考地。</p>
+
+        <h2>同一条 SCL，补铜前后</h2>
+        <div class="container compare">
+        <section class="card risk">
+            <div class="focus card-title">八层 · 缺口对照
+                <span class="status-risk">跨隙风险</span></div>
+            <svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SCL 与第一内层 GND 局部投影" viewBox="923.1 490.6 796.9 240.0" width="100%"><rect x="345" y="460" width="676" height="610" fill="#b3e6dc"/><rect x="1021" y="732" width="64" height="338" fill="#b3e6dc"/><rect x="1021" y="460" width="64" height="208" fill="#b3e6dc"/><rect x="1085" y="460" width="105" height="610" fill="#b3e6dc"/><rect x="1190" y="603" width="80" height="467" fill="#b3e6dc"/><rect x="1190" y="460" width="80" height="65" fill="#b3e6dc"/><rect x="1270" y="460" width="118" height="610" fill="#b3e6dc"/><rect x="1388" y="832" width="64" height="238" fill="#b3e6dc"/><rect x="1388" y="460" width="64" height="308" fill="#b3e6dc"/><rect x="1452" y="460" width="128" height="610" fill="#b3e6dc"/><line x1="983.1" y1="660.6" x2="1025" y2="660.6" stroke="#113f5b" stroke-width="8" stroke-dasharray="none" stroke-linecap="round"/><line x1="1025" y1="660.6" x2="1125" y2="560.6" stroke="#113f5b" stroke-width="8" stroke-dasharray="none" stroke-linecap="round"/><line x1="1125" y1="560.6" x2="1360" y2="560.6" stroke="#113f5b" stroke-width="8" stroke-dasharray="none" stroke-linecap="round"/><line x1="1360" y1="560.6" x2="1660" y2="560.6" stroke="#257c91" stroke-width="6" stroke-dasharray="none" stroke-linecap="round"/><line x1="1190" y1="560.6" x2="1270" y2="560.6" stroke="#cc410f" stroke-width="13" stroke-dasharray="none" stroke-linecap="round"/><line x1="1580" y1="560.6" x2="1660" y2="560.6" stroke="#703b9b" stroke-width="8" stroke-dasharray="10 12" stroke-linecap="round"/><circle cx="983.1" cy="660.6" r="9" fill="#113f5b" stroke="white" stroke-width="3"/><text x="983.1" y="703.6" text-anchor="middle" font-size="24" fill="#153454" font-weight="600">U1.10</text><circle cx="1360" cy="560.6" r="9" fill="#113f5b" stroke="white" stroke-width="3"/><text x="1360" y="603.6" text-anchor="middle" font-size="24" fill="#153454" font-weight="600">R1.2</text><circle cx="1660" cy="560.6" r="9" fill="#113f5b" stroke="white" stroke-width="3"/><text x="1660" y="603.6" text-anchor="middle" font-size="24" fill="#153454" font-weight="600">J3.1</text></svg>
+            <div class="row"><span>主干未覆盖</span><b>2.032 mm</b></div>
+            <div class="row"><span>接口尾段未覆盖</span><b class="pill">2.032 mm</b></div>
+            <div class="muted">DRC 0 条 · 9 网连通 · 第一内层 10 块地铜</div>
+        </section>
+        <section class="card ok">
+            <div class="focus card-title">八层 · 补铜后
+                <span class="status-ok">连续</span></div>
+            <svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SCL 与第一内层 GND 局部投影" viewBox="923.1 490.6 796.9 240.0" width="100%"><rect x="345" y="460" width="676" height="610" fill="#b3e6dc"/><rect x="1021" y="732" width="64" height="338" fill="#b3e6dc"/><rect x="1021" y="460" width="64" height="208" fill="#b3e6dc"/><rect x="1085" y="460" width="105" height="610" fill="#b3e6dc"/><rect x="1190" y="603" width="80" height="467" fill="#b3e6dc"/><rect x="1190" y="460" width="80" height="65" fill="#b3e6dc"/><rect x="1270" y="460" width="118" height="610" fill="#b3e6dc"/><rect x="1388" y="832" width="64" height="238" fill="#b3e6dc"/><rect x="1388" y="460" width="64" height="308" fill="#b3e6dc"/><rect x="1452" y="460" width="128" height="610" fill="#b3e6dc"/><rect x="1190" y="525" width="80" height="78" fill="#b3e6dc"/><line x1="983.1" y1="660.6" x2="1025" y2="660.6" stroke="#113f5b" stroke-width="8" stroke-dasharray="none" stroke-linecap="round"/><line x1="1025" y1="660.6" x2="1125" y2="560.6" stroke="#113f5b" stroke-width="8" stroke-dasharray="none" stroke-linecap="round"/><line x1="1125" y1="560.6" x2="1360" y2="560.6" stroke="#113f5b" stroke-width="8" stroke-dasharray="none" stroke-linecap="round"/><line x1="1360" y1="560.6" x2="1660" y2="560.6" stroke="#257c91" stroke-width="6" stroke-dasharray="none" stroke-linecap="round"/><line x1="1580" y1="560.6" x2="1660" y2="560.6" stroke="#703b9b" stroke-width="8" stroke-dasharray="10 12" stroke-linecap="round"/><circle cx="983.1" cy="660.6" r="9" fill="#113f5b" stroke="white" stroke-width="3"/><text x="983.1" y="703.6" text-anchor="middle" font-size="24" fill="#153454" font-weight="600">U1.10</text><circle cx="1360" cy="560.6" r="9" fill="#113f5b" stroke="white" stroke-width="3"/><text x="1360" y="603.6" text-anchor="middle" font-size="24" fill="#153454" font-weight="600">R1.2</text><circle cx="1660" cy="560.6" r="9" fill="#113f5b" stroke="white" stroke-width="3"/><text x="1660" y="603.6" text-anchor="middle" font-size="24" fill="#153454" font-weight="600">J3.1</text></svg>
+            <div class="row"><span>主干未覆盖</span><b>0 mm</b></div>
+            <div class="row"><span>接口尾段未覆盖</span><b class="pill">2.032 mm</b></div>
+            <div class="muted">DRC 0 条 · 9 网连通 · 第一内层 11 块地铜</div>
+        </section></div>
+        <p class="legend">浅绿为导出地铜，深蓝为时钟主干。<strong class="status-risk">橙色</strong>标出主干跨隙，
+        <span class="pill">紫色虚线</span>标出仍需复核的接口尾段。按中心线投影，显示线宽只用于辨认。</p>
+<h2>正常样板的层序与制造输出</h2>
+<div class="container">
+
+        <div class="card">
+            <div class="card-title">六层采集板</div>
+            <div class="grid">
+                <div class="row"><span class="label">层数</span><span class="val">6</span></div>
+                <div class="row"><span class="label">网络数</span><span class="val">9</span></div>
+                <div class="row"><span class="label">焊盘数</span><span class="val">28</span></div>
+                <div class="row"><span class="label">DRC 明细</span><span class="val">0</span></div>
+                <div class="row"><span class="label">过孔数</span><span class="val">9</span></div>
+                <div class="row"><span class="label">走线总长</span><span class="val">203.842012 mm</span></div>
+                <div class="row"><span class="label">电源段数</span><span class="val">9</span></div>
+                <div class="row"><span class="label">焊环核对</span><span class="val">54</span></div>
+                <div class="row"><span class="label">通孔总数</span><span class="val">19</span></div>
+                <div class="row"><span class="label">接口孔径差异</span><span class="val">10</span></div>
+            </div>
+            <div class="section-title">层序结构示意</div>
+            <div class="stack"><div class="layer-bar" style="background-color: #e0fbfc;"><span>第 1 层 · ID 1</span><span>顶层信号</span></div><div class="layer-bar" style="background-color: #c2dfef;"><span>第 2 层 · ID 15</span><span>第一内层 · GND 实心铜</span></div><div class="layer-bar" style="background-color: #f4f6f8;"><span>第 3 层 · ID 16</span><span>预留内层</span></div><div class="layer-bar" style="background-color: #f4f6f8;"><span>第 4 层 · ID 17</span><span>预留内层</span></div><div class="layer-bar" style="background-color: #c2dfef;"><span>第 5 层 · ID 18</span><span>末内层 · VCC 走线</span></div><div class="layer-bar" style="background-color: #e0fbfc;"><span>第 6 层 · ID 2</span><span>底层 · 无信号线</span></div></div>
+
+            <div class="section-title">SCL 参考地投影</div>
+            <div class="row"><span class="label">SCL 主干</span><span class="status-ok">连续</span></div>
+            <div class="row"><span class="label">主干未覆盖段</span><span class="val">0.0 mm</span></div>
+            <div class="row"><span class="label">主干长度</span><span class="val">10.625362 mm</span></div>
+            <div class="row"><span class="label">接口未覆盖尾段</span><span class="val">2.032 mm</span></div>
+
+        </div>
+
+
+        <div class="card">
+            <div class="card-title">八层采集板</div>
+            <div class="grid">
+                <div class="row"><span class="label">层数</span><span class="val">8</span></div>
+                <div class="row"><span class="label">网络数</span><span class="val">9</span></div>
+                <div class="row"><span class="label">焊盘数</span><span class="val">28</span></div>
+                <div class="row"><span class="label">DRC 明细</span><span class="val">0</span></div>
+                <div class="row"><span class="label">过孔数</span><span class="val">9</span></div>
+                <div class="row"><span class="label">走线总长</span><span class="val">203.842012 mm</span></div>
+                <div class="row"><span class="label">电源段数</span><span class="val">9</span></div>
+                <div class="row"><span class="label">焊环核对</span><span class="val">72</span></div>
+                <div class="row"><span class="label">通孔总数</span><span class="val">19</span></div>
+                <div class="row"><span class="label">接口孔径差异</span><span class="val">10</span></div>
+            </div>
+            <div class="section-title">层序结构示意</div>
+            <div class="stack"><div class="layer-bar" style="background-color: #e0fbfc;"><span>第 1 层 · ID 1</span><span>顶层信号</span></div><div class="layer-bar" style="background-color: #c2dfef;"><span>第 2 层 · ID 15</span><span>第一内层 · GND 实心铜</span></div><div class="layer-bar" style="background-color: #f4f6f8;"><span>第 3 层 · ID 16</span><span>预留内层</span></div><div class="layer-bar" style="background-color: #f4f6f8;"><span>第 4 层 · ID 17</span><span>预留内层</span></div><div class="layer-bar" style="background-color: #f4f6f8;"><span>第 5 层 · ID 18</span><span>预留内层</span></div><div class="layer-bar" style="background-color: #f4f6f8;"><span>第 6 层 · ID 19</span><span>预留内层</span></div><div class="layer-bar" style="background-color: #c2dfef;"><span>第 7 层 · ID 20</span><span>末内层 · VCC 走线</span></div><div class="layer-bar" style="background-color: #e0fbfc;"><span>第 8 层 · ID 2</span><span>底层 · 无信号线</span></div></div>
+
+            <div class="section-title">SCL 参考地投影</div>
+            <div class="row"><span class="label">SCL 主干</span><span class="status-ok">连续</span></div>
+            <div class="row"><span class="label">主干未覆盖段</span><span class="val">0.0 mm</span></div>
+            <div class="row"><span class="label">主干长度</span><span class="val">10.625362 mm</span></div>
+            <div class="row"><span class="label">接口未覆盖尾段</span><span class="val">2.032 mm</span></div>
+
+        </div>
+
+</div>
+<h2>还需要确认什么</h2>
+<p>预留层仍有贯通孔焊环。接口读出的插件孔径与封装库不同，已另核飞针和钻表。工程沿用双层板命名的规则。
+图中顺序表示逻辑层，实际介质、层距、阻抗、回流噪声和板厂压合仍需工程复核。本页未包含仿真或实物测试。</p>
+</body></html>

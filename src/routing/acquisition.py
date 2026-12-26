@@ -26,7 +26,7 @@ def boxes(missing):
     return result
 
 
-def tracks(board):
+def tracks(board,power=16):
     p=pins(board)
     check(all(round(p[k]["y"],1)==y for k,y in
               [("U1.10",-660.6),("J3.1",-560.6),("R2.2",-660.6)]),"引脚朝向变化")
@@ -58,10 +58,10 @@ def tracks(board):
         chain("VCC",pin,pt,width=8)
         ops.append(via("VCC",pt,rule))
     chain("VCC",POWER_VIAS[0],"C1.1",width=8)
-    # 第二内层只承载电源树，无假定电源平面。与第一内层 GND 相邻。
+    # 电源树走指定内层。内层编号表明逻辑分配，无法证明物理介质或阻抗。
     for seq in [("J1.1",(840,-255),(840,-422),(840,-700),POWER_VIAS[0],(1150,-700),(1250,-800),POWER_VIAS[1]),
                 (POWER_VIAS[2],(840,-255)),((840,-422),POWER_VIAS[3])]:
-        chain("VCC",*seq,layer=16,width=10)
+        chain("VCC",*seq,layer=power,width=10)
     return ops
 
 
@@ -80,9 +80,14 @@ def preview(board,ops):
 
 
 def plan(board,spec,missing):
-    ops=tracks(board)
+    from src.inspection.stack import sample_layers,route_policy
+    count=spec["expected"]["layers"]
+    order=sample_layers(board,count)
+    ops=tracks(board,order[-2])
     ops.extend(dict(kind="fill",net="GND",box=b,layer=15,width=0) for b in boxes(missing))
     board2=preview(board,ops)
+    if count!=4:
+        route_policy(board2,count)
     network=connectivity(board2,spec["nets"])
     check(network["ok"],"预检未布通 "+str(network["shorts"][:3])+" "+str(network["unknown"][:2])+
           str([k for k,v in network["nets"].items() if not v["connected"]]))

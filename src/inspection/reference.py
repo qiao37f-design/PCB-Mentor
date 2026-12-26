@@ -112,16 +112,18 @@ def signal_path(board):
     return seq[:split],seq[split:]
 
 
-def analyze(board,proof):
+def analyze(board,proof,*,sample_count=4):
     result=dict(rule="REF-01",signal="SCL",pins=list(MONITOR),signal_layer=1,reference="GND",
                 layer=15,physical_status="待确认板厂压合参数",status="待确认",ok=False,gaps_mil=None)
     try:
-        check(proof and proof.get("order")==SAMPLE_ORDER and proof.get("basis"),"缺少可核实的层序")
-        check(len(proof.get("copper_files",[]))==4 and
+        from .stack import layer_names
+        expected=layer_names(sample_count)
+        check(proof and proof.get("order")==list(expected) and proof.get("basis"),"缺少可核实的层序")
+        check(len(proof.get("copper_files",[]))==sample_count and
               all(re.fullmatch("[a-f0-9]{64}",proof.get(k,"")) for k in ("archive_sha256","g1_sha256")),
               "缺少内层制造图记录")
         names={v["id"]:v["name"] for v in board["layers"] if v["type"]=="SIGNAL"}
-        check(board["count"]==4 and names=={1:"Top Layer",15:"Inner1",16:"Inner2",2:"Bottom Layer"},
+        check(board["count"]==len(board["layers"])==sample_count and names==expected,
               "活动铜层与案例指定顺序不一致")
         check(not board["pours"] and not board["poured"] and not board["keepouts"],
               "动态覆铜、禁布区或极性未完成核查")

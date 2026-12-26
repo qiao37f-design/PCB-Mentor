@@ -1,0 +1,235 @@
+{
+  "editor": "4.1.78",
+  "count": 6,
+  "order": [
+    1,
+    15,
+    16,
+    17,
+    18,
+    2
+  ],
+  "power": 18,
+  "locked": [
+    "J1",
+    "J2",
+    "J3",
+    "J4",
+    "J5"
+  ],
+  "physical": "待确认",
+  "routing": {
+    "ok": true,
+    "codes": [],
+    "used": [
+      1,
+      15,
+      18
+    ],
+    "physical": "待确认"
+  },
+  "connected": 9,
+  "drc": 0,
+  "probe": {
+    "components": 10,
+    "pins": 28,
+    "rows": 38,
+    "identical_through_repeats": 10,
+    "ok": true,
+    "unused": 0,
+    "isolated_test_labels": 0
+  },
+  "pads": 28,
+  "vias": 9,
+  "length_mm": 203.842012,
+  "power_segments": 9,
+  "via_flashes": 54,
+  "drill_count": 19,
+  "api_diameter_mismatches": 10,
+  "rule": "JLCPCB Capability(Two Layers Board)",
+  "reference": {
+    "rule": "REF-01",
+    "signal": "SCL",
+    "pins": [
+      "U1.10",
+      "R1.2"
+    ],
+    "signal_layer": 1,
+    "reference": "GND",
+    "layer": 15,
+    "physical_status": "待确认板厂压合参数",
+    "status": "跨隙风险",
+    "ok": false,
+    "gaps_mil": [
+      [
+        [
+          1190.0,
+          -560.6
+        ],
+        [
+          1270.0,
+          -560.6
+        ]
+      ]
+    ],
+    "order": [
+      1,
+      15,
+      16,
+      17,
+      18,
+      2
+    ],
+    "basis": "样板指定顺序、启用层名称、每份铜图层配置及重开图元互证",
+    "inspected_mil": [
+      [
+        [
+          983.1,
+          -660.6
+        ],
+        [
+          1025,
+          -660.6
+        ]
+      ],
+      [
+        [
+          1025,
+          -660.6
+        ],
+        [
+          1125,
+          -560.6
+        ]
+      ],
+      [
+        [
+          1125,
+          -560.6
+        ],
+        [
+          1360,
+          -560.6
+        ]
+      ]
+    ],
+    "interface_mil": [
+      [
+        [
+          1360,
+          -560.6
+        ],
+        [
+          1660,
+          -560.6
+        ]
+      ]
+    ],
+    "interface_uncovered_mil": [
+      [
+        [
+          1580.0,
+          -560.6
+        ],
+        [
+          1660,
+          -560.6
+        ]
+      ]
+    ],
+    "uncovered_mm": 2.032,
+    "length_mm": 10.625362,
+    "source": "TI SCAA082A 第 12 页图 9、图 10 及 G1 实际矩形投影",
+    "impact": "缺口可能使高频回流绕行。仅评估信号中心线，不量化噪声或转换精度。",
+    "fix": "在许可区域补齐参考地或移动信号，重新导出并复核。另查接口尾段。",
+    "verify": "复核层序、地脚连通、投影区间和原生 DRC",
+    "tail_mm": 2.032
+  },
+  "proof": {
+    "copper_files": [
+      "Gerber_TopLayer.GTL",
+      "Gerber_InnerLayer1.G1",
+      "Gerber_InnerLayer2.G2",
+      "Gerber_InnerLayer3.G3",
+      "Gerber_InnerLayer4.G4",
+      "Gerber_BottomLayer.GBL"
+    ],
+    "order": [
+      1,
+      15,
+      16,
+      17,
+      18,
+      2
+    ],
+    "g1_sha256": "826b3cb9156fbeb048f666d77a4a0d6c63095d8b8b30d8615c7b92c00e33e9bf",
+    "archive_sha256": "4cae71e774292e2ccddf8714a4afa360fe46344c7c99d17ac1d6fafa0ee23495",
+    "boxes_mil": [
+      [
+        345.0,
+        -1070.0,
+        1021.0,
+        -460.0
+      ],
+      [
+        1021.0,
+        -1070.0,
+        1085.0,
+        -732.0
+      ],
+      [
+        1021.0,
+        -668.0,
+        1085.0,
+        -460.0
+      ],
+      [
+        1085.0,
+        -1070.0,
+        1190.0,
+        -460.0
+      ],
+      [
+        1190.0,
+        -1070.0,
+        1270.0,
+        -603.0
+      ],
+      [
+        1190.0,
+        -525.0,
+        1270.0,
+        -460.0
+      ],
+      [
+        1270.0,
+        -1070.0,
+        1388.0,
+        -460.0
+      ],
+      [
+        1388.0,
+        -1070.0,
+        1452.0,
+        -832.0
+      ],
+      [
+        1388.0,
+        -768.0,
+        1452.0,
+        -460.0
+      ],
+      [
+        1452.0,
+        -1070.0,
+        1580.0,
+        -460.0
+      ]
+    ],
+    "power_segments": 9,
+    "via_flashes": 54,
+    "drill_count": 19,
+    "api_diameter_mismatches": 10,
+    "basis": "样板指定顺序、启用层名称、每份铜图层配置及重开图元互证"
+  }
+}

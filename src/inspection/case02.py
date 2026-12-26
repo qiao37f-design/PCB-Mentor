@@ -19,8 +19,9 @@ def assess(d,proof):
                 rule_name=b["rule"]["name"],reference=assessment,proximity=analog_proximity(b))
 
 
-def compare(a,b):
-    check(a["spec"]==b["spec"]==load(HOME/"examples/case02.json"),"两版设计意图不符")
+def compare(a,b,*,count=4):
+    from src.pcb.acquisition import design
+    check(a["spec"]==b["spec"]==design(count),"两版设计意图不符")
     for name in ("components","nets","frames","layers","silk","lines","vias","arcs","pours"):
         def rows(d):
             for row in d["board"][name]:

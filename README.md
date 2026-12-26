@@ -13,6 +13,8 @@ py -3 -X utf8 mentor.py verify
 
 #嘉立创EDA AI生态热身赛
 
+**V2 多层开发版** 的 [六、八层对照报告](reports/case05/README.md) 单独验收，原参赛候选保留在本地提交 `d8f5d83`。运行 `py -3 -X utf8 mentor.py --out runs/stack-review stack-check` 生成多层示意和局部补铜前后对照图。实际介质叠构与制造适用性待确认。
+
 参见 [Windows 安装](docs/Windows安装.md)、[排查方法](docs/故障排查.md)和 [Codex 入口](SKILL.md)。
 
 ## 先看案例

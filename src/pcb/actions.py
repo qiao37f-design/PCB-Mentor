@@ -88,7 +88,12 @@ def validate(board,ops,access,*,fault=False):
         elif k=="legend":
             check(op.get("text") in ("3V3","GND","PCB-MENTOR","SWCLK","SWDIO","VTREF","0V") and "to" in op,
                   "只允许样板上已声明的标记")
-        elif k not in {"frame","layers"}:
+        elif k=="layers":
+            check(type(op.get("count")) is int and op["count"] in (4,6,8)
+                  and board.get("count")==2 and not any(board.get(key) for key in ("lines","vias","fills","pours","frames"))
+                  and sum(x["kind"]=="layers" for x in ops)==1 and op is ops[0],
+                  "仅允许在空白双层底板起始时设置一次铜层数")
+        elif k!="frame":
             check(op["net"] in access["nets"] and op["net"] in board["nets"], "网络越权")
             if k in ("trim","remove"):
                 seg=segs.get(op["id"])
@@ -96,8 +101,18 @@ def validate(board,ops,access,*,fault=False):
                       and seg["locked"] is False,"走线锁定或身份不符")
             if k in ("line","trim") and "width" in op and not fault:
                 check(rule["minimum"]<=op["width"]<=rule["maximum"],"禁止放宽线宽硬规则")
+            if k=="patch-reference":
+                from src.routing.acquisition import SLOT
+                check(not access["init"] and access["kinds"]==[k] and access["nets"]==["GND"]
+                      and len(ops)==1 and board["count"]==8 and len(board["fills"])==10
+                      and access.get("ground_ids")==sorted(f["id"] for f in board["fills"])
+                      and all(f["net"]=="GND" and f["layer"]==15 and f["locked"] is False for f in board["fills"])
+                      and type(op.get("width")) is int and op==dict(kind=k,net="GND",layer=15,box=list(SLOT),width=0),
+                      "修复只授权八层样板一个已核验缺口")
+            if k in ("line","fill","pour","patch-reference"):
+                check(type(op.get("layer")) is int and op["layer"] in
+                      {l["id"] for l in board["layers"] if l["locked"] is False},"图层未启用或已锁")
             if k=="line":
-                check(op["layer"] in {l["id"] for l in board["layers"] if not l["locked"]},"图层未启用或已锁")
                 check(math.dist(op["start"],op["end"])>0,"零长度走线")
         for name in ("to","start","end","at","box"):
             if name in op:

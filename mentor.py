@@ -49,11 +49,19 @@ def main():
     sub.add_parser("stm-check",help="复算主控基准、去耦改版和真实锁定板的三份读数")
     sub.add_parser("stm-seed",help="按 STM32F103C8T6 引脚和选型创建两层主控案例底稿")
     sub.add_parser("adc-seed",help="创建含采集器、上拉、去耦及接口的原理图和未布线 PCB")
-    adc=sub.add_parser("adc-place",help="从 ADC 底稿建立四层机械基准")
+    adc=sub.add_parser("adc-place",help="从 ADC 底稿建立独立的多层机械基准")
     adc.add_argument("source",type=Path)
-    route=sub.add_parser("adc-route",help="布通四层采集案例或建立参考铜缺口对照")
+    adc.add_argument("--layers",type=int,choices=(4,6,8),default=4,help="目标逻辑铜层数，默认 4")
+    route=sub.add_parser("adc-route",help="布通多层采集案例或建立参考铜缺口对照")
     route.add_argument("source",type=Path)
     route.add_argument("--gap",action="store_true")
+    route.add_argument("--layers",type=int,choices=(4,6,8),default=4,help="须与已重开底板一致")
+    patch=sub.add_parser("stack-patch",help="仅对同源八层缺口样板的独立副本补一片 GND")
+    patch.add_argument("source",type=Path,help="已重开的八层缺口对照")
+    patch.add_argument("--normal",type=Path,required=True,help="同源正常版，用于确认修复范围")
+    stack=sub.add_parser("stack-check",help="复算六、八层板及同源缺口、补铜对照")
+    for option in ("six","eight","gap","repair"):
+        stack.add_argument("--"+option,type=Path,help="可选，四份实机目录须一并提供")
     ref=sub.add_parser("adc-check",help="对比连续地铜、跨隙和缺资料三组，默认使用实机快照")
     ref.add_argument("--normal",type=Path)
     ref.add_argument("--gap",type=Path)
@@ -135,6 +143,11 @@ def main():
         root=fresh_dir(args.out)
         print("本次输出",root,flush=True)
         result=review_plan(args.source,args.limit,root)
+    elif args.command=="stack-check":
+        from src.inspection.case05 import run as stack_check
+        root=fresh_dir(args.out)
+        print("本次输出",root,flush=True)
+        result=stack_check(root,args.six,args.eight,args.gap,args.repair)
     elif args.command=="adc-check":
         from src.inspection.case02 import run
         root=fresh_dir(args.out)
@@ -201,10 +214,13 @@ def main():
             result=seed(cli,args.projects,"case02")
         if args.command == "adc-place":
             from src.pcb.acquisition import position
-            result=position(cli,args.source)
+            result=position(cli,args.source,args.layers)
+        if args.command=="stack-patch":
+            from src.optimization.reference import patch
+            result=patch(cli,args.source,args.normal)
         if args.command=="adc-route":
             from src.pcb.acquisition import route as build_route
-            result=build_route(cli,args.source,args.gap)
+            result=build_route(cli,args.source,args.gap,args.layers)
         if args.command == "fault-base":
             from src.pcb.defects import reference
             result = reference(cli,args.source)

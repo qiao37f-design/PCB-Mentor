@@ -25,3 +25,5 @@
 2026-12-26 09:48。12 月 24 日 `py -3 -X utf8 scripts/accept.py` 132 项通过，输出 runs/verify-20261224-112858-3oei5ggn/final，用户正在查看，请勿覆盖。`mentor.py --out runs/gemini-batch1 gemini replay` 通过历史核对。Gemini 桥接现可用，默认 gemini-3.5-flash-lite，已实际调用，权限合规 4/6、6/6。`runs/host1/autoLED/executed/board` 自主建板全通过，165 mil 与 2 mA 副本已核对并入本机目录。继续 V1 候选、文档、演示与解压复验，随后独立开展 V2、V3。未公开。
 
 2026-12-26 10:02。V1.0.0-rc.1。`py -3 -X utf8 scripts/accept.py` 首次回环反例断开，修复后 40/40 自测、136 项通过，输出 runs/verify-20261226-100123-xlpy01jn/final。`scripts/paired.py` 的 compare 已在 runs/pair26 对同版题面复算。视频全片解码通过。匿名复查竞赛三页，截止日期 2027-02-12。20 份演示工程位于上级本地演示工程，归档核对 101 项。先核实 runs/package-reread26 的事件，禁止重发写入。候选从本地 Git 提交归档，解压和中文版交接在工作区根目录更新。第四层到六八层须另起独立副本测试。
+
+2026-12-26 10:10。已完成 V1.0.0-rc.1 解压复验，参考 TEST_REPORT.md。原生归档回读已关闭本次窗口，五文件摘要完全一致。后续 V2、V3 更改只在主开发目录，保留 d8f5d83 和原候选包。未上传。

@@ -110,3 +110,7 @@ ui-test-07 运行同一内部测试程序两次。首次 56 个画面，46 道�
 - ui-test-08 记录 57 个状态、47 个直接核对。15 页单文件手册校验目录、弹窗、窄屏和 A4，含 12 张已核对的自建样例图。引导手册的八项新增测试包括图片摘要、防错表格、内容隔离、字符转义与六题工具重放。
 - 运行 scripts/build_windows.py 和 scripts/pack_windows.py。全新中文目录解压后 195 份文件一致，八组分支和整体验证通过。正式应用在交付目录验证 220、165、锁定和 3/3 对照，再查帮助入口，正常退出。此轮没有启动真实 EDA，不重复计算 [此前读回](reports/guided/readback.json)。
 - 演示修正 M03 画面和 165 mil 前后顺序，增加断线样板的网名复核。film35c 最终 115 秒、26 镜头、2,760 帧，FFmpeg 整片解码成功。未把剪辑当作通电、实时在线应答或连续绘板计时。
+
+## 2026-12-27 16:03 · ec5d58f 源码解压复验
+
+使用 git archive 导出本地提交 ec5d58fbf69804085b5dd0174be583c1be0570f8。解压后实有 313 份文件。Python 3.14.3 在新的中文含空格路径执行 scripts/accept.py，218 项耗时 80.009 秒全部通过。verify-20261227-160047-ove92ja9 核心 6/6，14.246 秒，外部调用 0。scripts/paired.py 两家各 6/6，mentor.py stack-check 四组，scripts/replay_guided.py 6/6。scripts/handbook.py 重建结果和便携版相同，视频与源码一致。源码包 SHA-256 为 38a2065a04300b6861f5accd3ddc09832afd1bee193bbb6b5be44b630bb2c6b5。主索引 5 份成品摘要复核通过。没有额外写入 EDA、发布视频或提交仓库。

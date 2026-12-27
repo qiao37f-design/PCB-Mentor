@@ -17,7 +17,8 @@ internal static class Chooser
         }
         bool exe = kind == "eda";
         using (var picker = new OpenFileDialog()) {
-            picker.Title = exe ? "选择官方专业版 lceda-pro.exe" : "选择独立、已关闭的工程副本";
+            picker.Title = exe ? "选择官方专业版 lceda-pro.exe" :
+                kind == "candidate" ? "选择改后版本，须为已关闭的独立工程副本" : "选择独立、已关闭的工程副本";
             picker.Filter = exe ? "专业版程序|lceda-pro.exe" : "专业版目录工程|*.eprj3";
             picker.CheckFileExists = true;
             picker.RestoreDirectory = true;

@@ -148,7 +148,7 @@ internal sealed partial class Studio : Form
         }
         if (op == "choose") {
             string key = Session.Field(req,"kind");
-            if (key != "eda" && key != "project" && key != "projects") throw new InvalidDataException();
+            if (key != "eda" && key != "project" && key != "candidate" && key != "projects") throw new InvalidDataException();
             string file = Chooser.Pick(this, key, Session.Field(session.State(), key));
             if (file != null) {
                 if (!Session.Local(file)) return new {ok=false,error="请选择本机固定磁盘上的文件或目录。"};
@@ -157,6 +157,7 @@ internal sealed partial class Studio : Form
                         return new {ok=false,error="请选择官方专业版 lceda-pro.exe。"};
                     session.Eda = file;
                 } else if (key == "project") session.Project = file;
+                else if (key == "candidate") session.Candidate = file;
                 else session.Projects = file;
             }
             return new { ok=true, state=session.State() };
@@ -175,15 +176,22 @@ internal sealed partial class Studio : Form
                 data["key"] = key;
                 data["consent"] = true;
             }
-        } else if (op != "verify" && op != "pairs" && op != "pin-example") {
-            if (op != "doctor" && op != "inspect" && op != "build") throw new InvalidDataException();
+        } else if (op != "verify" && op != "pairs" && op != "pin-example" && op != "revision-example") {
+            if (op != "doctor" && op != "inspect" && op != "revision" && op != "build") throw new InvalidDataException();
             if (!File.Exists(session.Eda)) return new {ok=false,error="请先在「我的工程」里选择专业版程序。"};
             if (op == "inspect" && !File.Exists(session.Project))
                 return new {ok=false,error="请先选择已关闭的 .eprj3 工程副本。"};
+            if (op == "revision" && (!File.Exists(session.Project) || !File.Exists(session.Candidate) ||
+                String.Equals(session.Project,session.Candidate,StringComparison.OrdinalIgnoreCase)))
+                return new {ok=false,error="请先选择分别保存在两个目录的改前、改后 .eprj3 副本。"};
             if (op == "build" && !Directory.Exists(session.Projects))
                 return new {ok=false,error="请选择专业版全离线模式下设置的默认工程目录。"};
             if (op != "doctor") {
-                string notice = op == "inspect"
+                string notice = op == "revision"
+                    ? "确认这两份工程均已授权、已关闭，且是同一块板的两个版本？\n\n改前　" + session.Project +
+                      "\n\n改后　" + session.Candidate +
+                      "\n\n仅打开另行复制的文件，分别核对摘要。两份临时工程和比较结果保存在本机。"
+                    : op == "inspect"
                     ? "确认这是已授权且已关闭的工程副本？\n\n" + session.Project + "\n\n只打开新复制的文件，核对原件摘要，记录只保存在本机。"
                     : "确认使用以下需求新建指示板？\n\n" + Session.Field(data,"text") +
                       "\n\n请确认这是全离线默认工程目录\n" + session.Projects +
@@ -193,7 +201,8 @@ internal sealed partial class Studio : Form
             }
             packet["approved"] = true;
             packet["eda"] = session.Eda;
-            if (op == "inspect") packet["project"] = session.Project;
+            if (op == "inspect" || op == "revision") packet["project"] = session.Project;
+            if (op == "revision") packet["candidate"] = session.Candidate;
             if (op == "build") packet["projects"] = session.Projects;
         }
         return await session.Run(packet, message => Send(new { progress=message }));

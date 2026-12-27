@@ -45,6 +45,9 @@ def execute(req, out, progress):
         result = cases.run(data, out)
         if result.get("agent"):
             result["lesson"] = LESSONS[result["agent"]["sample"]]
+    elif op in ("revision", "revision-example"):
+        from .revisions import run as review_versions
+        result = review_versions(req, out, progress)
     elif op == "pin-example":
         progress("复算 F3 样板的原理图与焊盘归属")
         sample = load(HOME / "examples/case03/F3.json")
@@ -59,7 +62,8 @@ def execute(req, out, progress):
         result = eda.run(req, out, progress)
     result["time"] = now()
     save(out / "result.json", result)
-    receipt(out, result)
+    if op not in ("revision", "revision-example"):
+        receipt(out, result)
     return result
 
 
@@ -75,6 +79,10 @@ def main():
         record = sys.stdin.buffer.read(32769)
         check(0 < len(record) <= 32768, "请求为空或过长")
         req = json.loads(record.decode("utf-8-sig"))
+        if isinstance(req,dict) and req.get("op")=="revision":
+            from src.inspection.project_pair import indexes
+            check(req.get("approved") is True, "需要确认两个独立副本")
+            indexes(req["project"],req["candidate"],Path(sys.argv[1]))
         out = fresh_dir(Path(sys.argv[1]))
         result = execute(req, out, lambda message: emit({"progress": message}))
         emit({"ok": True, "result": result})

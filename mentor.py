@@ -23,6 +23,8 @@ def main():
     register_gemini(sub)
     from src.agent.workflow import register as register_agent
     register_agent(sub)
+    from src.studio.revisions import register as register_revision
+    register_revision(sub)
     sub.add_parser("verify",help="一键复算四个案例、模型记录和经验回退，输出本地交互报告")
     sub.add_parser("indicator-check",help="离线复算两种指示板的选型、网络与实际钻孔")
     sub.add_parser("model-check",help="复算本次 Codex 回答及 165 mil 实机证据，不连接模型")
@@ -110,6 +112,9 @@ def main():
         result = audit(args.exe)
         if args.out:
             save(fresh_dir(args.out)/"environment.json", result)
+    elif args.command=="revision":
+        from src.studio.revisions import command
+        result=command(args)
     elif args.command=="verify":
         from src.inspection.suite import verify as verify_all
         root=fresh_dir(args.out)

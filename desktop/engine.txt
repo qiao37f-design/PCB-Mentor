@@ -85,8 +85,10 @@ src/inspection/controller_view.py
 src/inspection/pinmap.py
 src/inspection/plane_view.py
 src/inspection/probe.py
+src/inspection/project_pair.py
 src/inspection/reference.py
 src/inspection/review.py
+src/inspection/revision.py
 src/inspection/silk.py
 src/inspection/stack.py
 src/inspection/stack_export.py
@@ -111,6 +113,8 @@ src/reporting/dashboard.py
 src/reporting/evidence.py
 src/reporting/indicator.py
 src/reporting/pinmap.py
+src/reporting/revision.html
+src/reporting/revision.py
 src/reporting/stack.py
 src/routing/acquisition.py
 src/routing/clearance.py
@@ -125,4 +129,5 @@ src/studio/eda.py
 src/studio/models.py
 src/studio/paired.py
 src/studio/receipt.py
+src/studio/revisions.py
 src/studio/worker.py

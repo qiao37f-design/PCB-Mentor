@@ -1,0 +1,73 @@
+{
+  "client": "Windows 便携版内置工作进程，正式解压版本，入口为本机教学副本",
+  "sources": [
+    {
+      "files": 5,
+      "unchanged": true
+    },
+    {
+      "files": 5,
+      "unchanged": true
+    }
+  ],
+  "status": "warn",
+  "drc": [
+    0,
+    0
+  ],
+  "changed": [
+    "R1"
+  ],
+  "plan": {
+    "requested": [
+      "R1"
+    ],
+    "changed": [
+      "R1"
+    ],
+    "unverified": [],
+    "unexpected": []
+  },
+  "narrow": [
+    0,
+    0
+  ],
+  "notes": [
+    {
+      "sessions": 1,
+      "closed": 1,
+      "actions": [
+        "open",
+        "tree",
+        "tree",
+        "tree",
+        "tree",
+        "tree",
+        "tree",
+        "openSCH",
+        "sch",
+        "openPCB",
+        "pcb",
+        "close"
+      ]
+    },
+    {
+      "sessions": 1,
+      "closed": 1,
+      "actions": [
+        "open",
+        "tree",
+        "tree",
+        "tree",
+        "tree",
+        "tree",
+        "tree",
+        "openSCH",
+        "sch",
+        "openPCB",
+        "pcb",
+        "close"
+      ]
+    }
+  ]
+}

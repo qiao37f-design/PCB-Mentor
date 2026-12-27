@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'sha256-$signature';base-uri 'none';form-action 'none'">
+<title>智绘 PCB · 工程版本对比</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#f2f6f8;color:#15354b;font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+main,.head{width:min(1240px,95%);margin:auto}header{background:#102b40;color:white}.head,.tools,.title,.modes,.keys,#counts{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.head,.title{justify-content:space-between}
+.head{min-height:63px;padding:10px 0}.head strong{font-size:17px;color:#8affdf}.head small{color:#d1e4ed}
+button,input,select{font:inherit;color:inherit;border:1px solid #bfd1da;background:white;border-radius:7px;padding:6px 12px;max-width:100%}button{cursor:pointer;font-weight:600;font-size:14px}button:hover,button:focus-visible{border-color:#037561}button[aria-pressed=true],#print{background:#00745f;border-color:#00745f;color:white}button:focus-visible,input:focus-visible{outline:3px solid #29b794;outline-offset:3px}
+h1,h2,p{margin:0}h1{font-size:clamp(23px,2vw,32px);line-height:1.4;margin:2px 0 4px}h2{font-size:18px}.case{color:#067561;font-size:13px;font-weight:700}
+.title{margin:20px 0 8px}.title>p{color:#4a6476;font-size:14px}#stats,.split{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
+#stats div,section{background:white;border:1px solid #d2e1e8;border-radius:12px;padding:16px 20px}
+#stats span{font-size:14px;color:#4c6476}#stats strong{display:block;font-size:27px;font-weight:670}
+.split{grid-template-columns:1.32fr 1fr;align-items:stretch}
+#drawing{background:#0d263a;border-radius:9px;overflow:hidden;min-height:132px;display:grid;place-items:center;margin-top:13px;position:relative}
+#drawing svg{width:100%;max-height:350px}
+svg polyline{fill:none}svg .piece{stroke:#84afc5;stroke-width:2;fill:#97bbcc;opacity:.58}
+svg .fills polyline{fill:currentColor;fill-opacity:.13}svg .fills.same{color:#84afc5}
+svg .old{color:#ffae6b;fill:#ffae6b;stroke:#ffae6b;stroke-dasharray:7 3;stroke-width:5;opacity:1}
+svg .new{color:#43e8b0;fill:#43e8b0;stroke:#43e8b0;stroke-width:3.2;opacity:1}
+svg .part.focus{opacity:1;stroke-width:2.5;stroke-dasharray:none}
+svg .part.focus.same{fill:#fff2a6;stroke:#fff2a6}
+svg text{paint-order:stroke;stroke:#102a40;stroke-width:4px;font-size:20px;font-weight:bold;fill:#fff7d2}
+#drawing[data-side=old] .new,#drawing[data-side=new] .old{display:none}
+svg .dim{opacity:.08!important}svg .hit{opacity:1;stroke-width:4}
+.keys{font-size:13px;color:#406078;margin-top:9px}.keys span:before{display:inline-block;content:"";width:11px;height:11px;margin-right:5px;background:#b96423;border-radius:3px}.keys span+span:before{background:#00755c}
+.help{font-size:13px;color:#51687b;margin-top:9px}
+.summary p{padding:12px 0;border-bottom:1px solid #dce5e9;font-size:14px}
+.summary p:last-child{border:0;padding-bottom:0}
+.notice{margin-top:13px;background:#e6f5f1;border-left:3px solid #00745f;padding:9px 12px;font-size:14px}
+.tools{margin:12px 0}.tools input{flex:1;min-width:180px}.tools #clear{font-weight:400}
+#counts{font-size:13px;margin-bottom:10px;color:#4c6678}
+table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:left;font-size:14px}
+th{background:#143349;color:white;font-weight:600;position:sticky;top:0}
+td,th{padding:10px;border-bottom:1px solid #dee9ed;vertical-align:top}
+tbody tr:nth-child(even){background:#f3f7fa}
+td b{display:inline-block;font-size:13px;border-radius:6px;padding:2px 7px}.stop{background:#ffe6df;color:#a53617}.review{background:#fff0d7;color:#85500a}.change{background:#e8f3ff;color:#254e80}.cleared{background:#e1f4ec;color:#00634c}
+footer{padding:17px 2px 30px;font-size:13px;color:#4a6276}
+@media screen and (max-width:940px){.split{grid-template-columns:1fr}td,th{padding:7px}#stats div{padding:12px}}
+@media screen and (max-width:745px){#stats{grid-template-columns:1fr 1fr;gap:8px}section{padding:12px}#stats strong{font-size:23px}.head small{font-size:12px}.tools input{flex-basis:100%}
+table,tbody,tr,td{display:block}thead,colgroup{display:none}tr{border:1px solid #d6e3e9;background:#fff;margin:10px 0;border-radius:8px}
+td{border:0;display:grid;grid-template-columns:72px minmax(0,1fr);justify-items:start}td:before{content:attr(data-name);color:#547086;font-size:13px}td+td{padding-top:0}.modes{gap:5px}.modes button{padding:6px 10px}}
+@media print{body{background:white;font-size:11pt}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+button,.tools,.modes{display:none}.head,main{width:100%}.head{padding:8px}
+tr,.split,#stats,section>h2{break-inside:avoid}thead{display:table-header-group}th{position:static}section{border:0;padding:0}
+.split{grid-template-columns:1.1fr 1fr}.summary p,.help{font-size:9pt}.summary p{padding:7px 0}#stats div{padding:8px}
+#stats span{font-size:10pt}#stats strong{font-size:14pt}#drawing svg{height:220px}td,th{font-size:9pt;padding:7px}}
+@page{size:A4 landscape;margin:12mm}
+</style></head><body>
+<header><div class="head"><strong>智绘 PCB　/　工程版本对比</strong><small>只读检查　·　请在本机保管</small></div></header>
+<main>
+<div class="title"><div><div class="case">$case</div><h1>$title</h1></div><button id="print">打印全部差异</button></div>
+<p>$note</p>
+<div id="stats">$cards</div>
+<div class="split">
+<section><div class="title" style="margin:0"><h2>改动位置</h2><div class="modes" aria-label="选择版本">
+<button data-mode="both" aria-pressed="true">叠加</button><button data-mode="old" aria-pressed="false">改前</button><button data-mode="new" aria-pressed="false">改后</button></div></div>
+<div id="drawing" data-side="both">$map</div>
+<div class="keys"><span>改前独有</span><span>改后独有</span> 浅黄标出相关器件</div>
+<p class="help">各层投影到同一坐标系。器件只标中心，走线只画直线。板框和填充区只画可解析的闭合直线形状。重叠处可切换版本查看。图上点击任意线或点，可按网络或位号查表。</p>
+</section>
+<section class="summary"><h2>两版概况</h2><p><strong>改前</strong>　$old</p><p><strong>改后</strong>　$new</p>
+<p>按位号可比 $common 个器件。按规则、网络和位置等字段，改后多出 $added 条未匹配的 PCB 违规明细。位置变化也可能导致重新计数。</p>
+<div class="notice">$width</div><p>位移参考编辑器原点，坐标与线宽已换算为 mm。原生违规位置按原始字段显示。图层 ID 是编辑器标识，与层序不同。未检测到差异也不能据此放行。</p></section>
+</div>
+<section><h2>变动与处理建议</h2>
+<div class="tools"><input type="search" placeholder="输入位号、网络名、料号或关键词" aria-label="搜索差异" id="q">
+<button data-group="all" aria-pressed="true">全部 $total</button>$filters<button id="clear">重置</button></div>
+<p id="counts" role="status">共 $total 条。按原生结果、位号与几何核对。新增和移除分别计数。</p>
+<table><colgroup><col style="width:10%"><col style="width:12%"><col style="width:16%"><col style="width:18%"><col style="width:18%"><col style="width:26%"></colgroup>
+<thead><tr><th>处理顺序</th><th>类别</th><th>对象</th><th>改前</th><th>改后</th><th>下一步</th></tr></thead>
+<tbody>$table</tbody>
+</table></section>
+<footer>DRC 指设计规则检查。变更表不验证整板电气功能、全部铜连接、阻抗、回流路径或可制造性。请保留来源工程，逐项核对授权范围及改版目的。报告包含本机工程数据，请勿直接公开。</footer>
+</main>
+<script>
+"use strict";
+const q=document.getElementById("q"), drawing=document.getElementById("drawing");
+const pieces=[...drawing.querySelectorAll(".piece")];
+const rows=Array.from(document.querySelectorAll("tbody tr"));
+const names=Array.from(document.querySelectorAll("th"),el=>el.textContent);
+rows.forEach(row=>Array.from(row.cells).forEach((c,i)=>c.dataset.name=names[i]));
+let group="all",side="both";
+function changeSide(next){
+    drawing.dataset.side=next;
+    document.querySelectorAll("[data-mode]").forEach(el=>el.setAttribute("aria-pressed",String(el.dataset.mode===next)));
+}
+function apply(all=false){
+    const search=all?"":q.value.trim().toLowerCase();
+    let seen=0;
+    rows.forEach(row=>{
+        const use=all||((group==="all"||row.dataset.level===group)&&row.textContent.toLowerCase().includes(search));
+        row.hidden=!use;
+        if(use)seen++;
+    });
+    document.getElementById("counts").textContent=rows.length?
+        "显示 "+seen+" / "+rows.length+" 条。新增和移除分别计数。"+(!seen?"可重置筛选。":""):
+        "在当前可比范围内未发现差异。两版相同的问题仍需单独检查。";
+    document.querySelectorAll("[data-group]").forEach(el=>el.setAttribute("aria-pressed",String(el.dataset.group===group)));
+    const hit=search&&pieces.some(el=>el.dataset.key.toLowerCase().includes(search));
+    pieces.forEach(el=>{
+        const yes=el.dataset.key.toLowerCase().includes(search);
+        el.classList.toggle("hit",Boolean(hit&&yes));
+        el.classList.toggle("dim",Boolean(hit&&!yes));
+    });
+}
+q.addEventListener("input",()=>apply());
+drawing.addEventListener("click",event=>{
+    const t=event.target.closest("[data-key]");
+    if(t){q.value=t.dataset.key;group="all";apply();q.focus()}
+});
+document.querySelectorAll("[data-group]").forEach(el=>el.onclick=()=>{group=el.dataset.group;apply()});
+document.querySelectorAll("[data-mode]").forEach(el=>el.onclick=()=>{side=el.dataset.mode;changeSide(side)});
+document.getElementById("clear").onclick=()=>{group="all";q.value="";side="both";changeSide(side);apply()};
+document.getElementById("print").onclick=()=>window.print();
+window.addEventListener("beforeprint",()=>{changeSide("both");apply(true)});
+window.addEventListener("afterprint",()=>{changeSide(side);apply()});
+apply();
+</script></body></html>

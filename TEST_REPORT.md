@@ -114,3 +114,12 @@ ui-test-07 运行同一内部测试程序两次。首次 56 个画面，46 道�
 ## 2026-12-27 16:03 · ec5d58f 源码解压复验
 
 使用 git archive 导出本地提交 ec5d58fbf69804085b5dd0174be583c1be0570f8。解压后实有 313 份文件。Python 3.14.3 在新的中文含空格路径执行 scripts/accept.py，218 项耗时 80.009 秒全部通过。verify-20261227-160047-ove92ja9 核心 6/6，14.246 秒，外部调用 0。scripts/paired.py 两家各 6/6，mentor.py stack-check 四组，scripts/replay_guided.py 6/6。scripts/handbook.py 重建结果和便携版相同，视频与源码一致。源码包 SHA-256 为 38a2065a04300b6861f5accd3ddc09832afd1bee193bbb6b5be44b630bb2c6b5。主索引 5 份成品摘要复核通过。没有额外写入 EDA、发布视频或提交仓库。
+
+## 2026-12-27 21:43　v1.1.0-preview.1 工程版本对比
+
+本机专业版 4.1.78，实读自建样板 4 对，另用正式解压包内的工作进程重读 1 对。前四对 40 份来源文件和另测 10 份读取前后摘要一致。10 次和 2 次本轮隐藏会话分别全部核实关闭。第一次冷启动环境读取超时一次，未执行写板。见[完整复核](reports/revision/README.md)和[随包复读](reports/revision/portable.json)。
+
+- py -3 -X utf8 scripts/replay_revisions.py 四组完整结果摘要一致，反向断线、R1 与 D1 计划、0.254 与 0.255 mm 边界通过。新增版本测试 36 项。实际几何、孔径、线段换向、DRC 同数量换位置和第二端、原件变化、授权缺失等都有反例。
+- scripts/accept.py 首轮工作区 272 项中 test_package_list 的排序检查失败，修正五条新增资源的顺序后，桌面 13 项和全量 272 项、核心 6/6 通过。这里有 18 项单独开发中的理想模型测试，不计入本版源码。原始失败保留在 runs/verify-20261227-213902-sf5libka，复验 runs/verify-20261227-214125-6w9c6avq。
+- scripts/build_windows.py --qa 两轮各 64 张界面记录、54 个明确核对项。四份实读差异表分别验证七档宽度、筛选、切换、打印完整性。两轮 scripts/handbook.py 16 页均无屏幕溢出，九档浏览器宽度及页脚间距通过。
+- scripts/build_windows.py --out runs/portable37 和 scripts/pack_windows.py 在临时中文目录重新解压。200 文件，17,449,307 字节，SHA-256 69a6c2047aa1f78a3a1440d3e71720b7b1d272d46d76152ebe9ce0bf12db3b79。清单重排后重新核对 200 项内容及解压字节。正式程序用系统辅助功能实点「版本对比 → 对比样板」，确认换料标题与图表入口，正常退出。打开实际副本由随包工作进程直接验证。未测试第二台机器、实物、量产或在线 DeepSeek。

@@ -40,6 +40,10 @@ description: 中文 PCB 设计助手。用于嘉立创 EDA 专业版全离线样
 
 用 `mentor stack-check` 复算六、八层逻辑铜层、主干和接口尾段，报告物理叠层的证据缺口。[Case 05](reports/case05/README.md) 中 `stack-patch` 仅可按已授权范围在自建八层对照副本使用，需同源正常版。不得套用到用户板或自动补接口尾段。
 
+## 只读改版对照
+
+先复算 `mentor revision --example part --only-parts R1`。实际检查用 `mentor revision --before 原版索引 --after 新版索引`，仅接收明确授权、均已关闭、两个独立目录中的单板单页 `.eprj3` 副本。结果目录在两份来源之外。只在用户提供明确线宽下限或只换料清单时附上 `--min-width-mm` 或 `--only-parts`。报告包括摘要保护、改前与改后、未覆盖项和需处理项，不能据此写回、承诺连通或批准替料。读取不向在线模型发送个人工程。见[实测](reports/revision/README.md)。
+
 ## 实机验证与答复
 
 先运行 `mentor doctor`。只读外部目录工程需本人授权，`mentor read 指定工程.eprj3` 在新副本上工作。任意工程无通用自动改版授权。操作前核对独立路径、会话归属、CLI 与桥接版本、全离线状态和保护对象。在新副本执行。超时后保留目录，读事件和实际状态，禁止盲目重试。

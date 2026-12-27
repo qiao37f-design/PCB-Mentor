@@ -36,6 +36,17 @@ def main(folder):
         if (not (root / "试读/inspect/pinmap.html").is_file() or pins["verdict"] != "warn" or
                 [m[1] for m in pins["metrics"]] != ["8", "0 / 0", "2"]):
             raise ValueError("未识别端子同网但仍有断点的反例")
+        for i, (key, width, only, expected, drc) in enumerate([
+                ("part", "", "R1", "warn", [0,0]), ("part", "", "D1", "stop", [0,0]),
+                ("part", ".255", "", "stop", [0,0]), ("move", "", "", "info", [0,0]),
+                ("open", "", "", "stop", [0,2]), ("fault", "", "", "info", [2,0]),
+                ("copper", "", "", "warn", [0,0])]):
+            out = root / f"版本{i}"
+            row = run(folder,out,dict(op="revision-example",data=dict(example=key,min_width=width,only_parts=only)))
+            detail = json.loads((out/"revision.json").read_text(encoding="utf8"))
+            if not (row["revision"] and detail["drc"] == drc and row["verdict"] == expected and
+                    (not width or detail["narrow"] == [7,7]) and (not only or detail["plan"]["requested"] == [only])):
+                raise ValueError("改版复核未满足条件 " + key)
         pair = run(folder, root / "同题", {"op": "pairs"})
         if pair.get("experiment", {}).get("external_calls") != 0 or pair["metrics"][-1][1] != "2 题":
             raise ValueError("同题复核的调用边界或早期拦截项有变")

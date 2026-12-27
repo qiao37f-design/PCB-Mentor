@@ -1,0 +1,496 @@
+{
+  "date": "2026-12-27",
+  "scope": "自建教学副本实机只读。结果摘要为完整比较对象，不含路径或编辑器对象号。",
+  "sessions": 10,
+  "coldTimeout": 1,
+  "sourceFiles": 40,
+  "comparisons": {
+    "move": {
+      "verdict": "info",
+      "geometry": {
+        "直线": [
+          2,
+          2
+        ],
+        "弧线": [
+          0,
+          0
+        ],
+        "过孔": [
+          0,
+          0
+        ]
+      },
+      "materials": [],
+      "moves": [
+        {
+          "ref": "C1",
+          "before": [
+            1158.4,
+            -1250
+          ],
+          "after": [
+            1158.4,
+            -1030
+          ],
+          "mm": 5.588,
+          "locked": false
+        }
+      ],
+      "drc": [
+        0,
+        0
+      ],
+      "pins": [
+        {
+          "matched": 48,
+          "uncertain": 0,
+          "different": 0,
+          "empty": 32
+        },
+        {
+          "matched": 48,
+          "uncertain": 0,
+          "different": 0,
+          "empty": 32
+        }
+      ],
+      "boards": [
+        {
+          "parts": 16,
+          "nets": 9,
+          "layers": 2,
+          "tracks": 90,
+          "vias": 12,
+          "editor": "4.1.78"
+        },
+        {
+          "parts": 16,
+          "nets": 9,
+          "layers": 2,
+          "tracks": 90,
+          "vias": 12,
+          "editor": "4.1.78"
+        }
+      ],
+      "levels": {
+        "change": 7
+      },
+      "added_issues": 0,
+      "rows": 7,
+      "digest": "117c0ba027e207faf7c9a07f1985bbe76245b7e9b74ac81dbeb96b5f4612615c",
+      "equal_to_example": true,
+      "sources": [
+        {
+          "files": 5,
+          "unchanged": true
+        },
+        {
+          "files": 5,
+          "unchanged": true
+        }
+      ],
+      "events": [
+        {
+          "opened": 3,
+          "closed": 3,
+          "coldTimeout": 1,
+          "actions": [
+            "open",
+            "env",
+            "close",
+            "cold-read-timeout",
+            "open",
+            "env",
+            "close",
+            "open",
+            "tree",
+            "tree",
+            "tree",
+            "tree",
+            "tree",
+            "tree",
+            "openSCH",
+            "sch",
+            "openPCB",
+            "pcb",
+            "close"
+          ]
+        },
+        {
+          "opened": 1,
+          "closed": 1,
+          "coldTimeout": 0,
+          "actions": [
+            "open",
+            "tree",
+            "tree",
+            "tree",
+            "openSCH",
+            "sch",
+            "openPCB",
+            "pcb",
+            "close"
+          ]
+        }
+      ],
+      "widths": {
+        "320": 305,
+        "390": 375,
+        "600": 585,
+        "745": 730,
+        "815": 800,
+        "1000": 985,
+        "1380": 1365
+      }
+    },
+    "fault": {
+      "verdict": "info",
+      "geometry": {
+        "直线": [
+          1,
+          1
+        ],
+        "弧线": [
+          0,
+          0
+        ],
+        "过孔": [
+          0,
+          0
+        ]
+      },
+      "materials": [],
+      "moves": [],
+      "drc": [
+        2,
+        0
+      ],
+      "pins": [
+        {
+          "matched": 8,
+          "uncertain": 0,
+          "different": 0,
+          "empty": 0
+        },
+        {
+          "matched": 8,
+          "uncertain": 0,
+          "different": 0,
+          "empty": 0
+        }
+      ],
+      "boards": [
+        {
+          "parts": 4,
+          "nets": 2,
+          "layers": 2,
+          "tracks": 10,
+          "vias": 0,
+          "editor": "4.1.78"
+        },
+        {
+          "parts": 4,
+          "nets": 2,
+          "layers": 2,
+          "tracks": 10,
+          "vias": 0,
+          "editor": "4.1.78"
+        }
+      ],
+      "levels": {
+        "change": 3,
+        "cleared": 2
+      },
+      "added_issues": 0,
+      "rows": 5,
+      "digest": "e2b61c481caf7760d56884a29e255b8775e2380615dd87121ad2e8ca3ae01408",
+      "equal_to_example": true,
+      "sources": [
+        {
+          "files": 5,
+          "unchanged": true
+        },
+        {
+          "files": 5,
+          "unchanged": true
+        }
+      ],
+      "events": [
+        {
+          "opened": 1,
+          "closed": 1,
+          "coldTimeout": 0,
+          "actions": [
+            "open",
+            "tree",
+            "tree",
+            "tree",
+            "openSCH",
+            "sch",
+            "openPCB",
+            "pcb",
+            "close"
+          ]
+        },
+        {
+          "opened": 1,
+          "closed": 1,
+          "coldTimeout": 0,
+          "actions": [
+            "open",
+            "tree",
+            "tree",
+            "tree",
+            "openSCH",
+            "sch",
+            "openPCB",
+            "pcb",
+            "close"
+          ]
+        }
+      ],
+      "widths": {
+        "320": 305,
+        "390": 375,
+        "600": 585,
+        "745": 730,
+        "815": 800,
+        "1000": 985,
+        "1380": 1365
+      }
+    },
+    "part": {
+      "verdict": "warn",
+      "geometry": {
+        "直线": [
+          0,
+          0
+        ],
+        "弧线": [
+          0,
+          0
+        ],
+        "过孔": [
+          0,
+          0
+        ]
+      },
+      "materials": [
+        "R1"
+      ],
+      "moves": [],
+      "drc": [
+        0,
+        0
+      ],
+      "pins": [
+        {
+          "matched": 6,
+          "uncertain": 0,
+          "different": 0,
+          "empty": 0
+        },
+        {
+          "matched": 6,
+          "uncertain": 0,
+          "different": 0,
+          "empty": 0
+        }
+      ],
+      "boards": [
+        {
+          "parts": 3,
+          "nets": 3,
+          "layers": 2,
+          "tracks": 7,
+          "vias": 0,
+          "editor": "4.1.78"
+        },
+        {
+          "parts": 3,
+          "nets": 3,
+          "layers": 2,
+          "tracks": 7,
+          "vias": 0,
+          "editor": "4.1.78"
+        }
+      ],
+      "levels": {
+        "review": 1
+      },
+      "added_issues": 0,
+      "rows": 1,
+      "digest": "ad4e3aee4167fb628ce6dcae5ee5c2c4cd1af5c7d679555bf01ae6f626a183b7",
+      "equal_to_example": true,
+      "sources": [
+        {
+          "files": 5,
+          "unchanged": true
+        },
+        {
+          "files": 5,
+          "unchanged": true
+        }
+      ],
+      "events": [
+        {
+          "opened": 1,
+          "closed": 1,
+          "coldTimeout": 0,
+          "actions": [
+            "open",
+            "tree",
+            "tree",
+            "tree",
+            "openSCH",
+            "sch",
+            "openPCB",
+            "pcb",
+            "close"
+          ]
+        },
+        {
+          "opened": 1,
+          "closed": 1,
+          "coldTimeout": 0,
+          "actions": [
+            "open",
+            "tree",
+            "tree",
+            "tree",
+            "openSCH",
+            "sch",
+            "openPCB",
+            "pcb",
+            "close"
+          ]
+        }
+      ],
+      "widths": {
+        "320": 305,
+        "390": 375,
+        "600": 585,
+        "745": 730,
+        "815": 800,
+        "1000": 985,
+        "1380": 1365
+      }
+    },
+    "copper": {
+      "verdict": "warn",
+      "geometry": {
+        "直线": [
+          0,
+          0
+        ],
+        "弧线": [
+          0,
+          0
+        ],
+        "过孔": [
+          0,
+          0
+        ]
+      },
+      "materials": [],
+      "moves": [],
+      "drc": [
+        0,
+        0
+      ],
+      "pins": [
+        {
+          "matched": 28,
+          "uncertain": 0,
+          "different": 0,
+          "empty": 0
+        },
+        {
+          "matched": 28,
+          "uncertain": 0,
+          "different": 0,
+          "empty": 0
+        }
+      ],
+      "boards": [
+        {
+          "parts": 10,
+          "nets": 9,
+          "layers": 8,
+          "tracks": 46,
+          "vias": 9,
+          "editor": "4.1.78"
+        },
+        {
+          "parts": 10,
+          "nets": 9,
+          "layers": 8,
+          "tracks": 46,
+          "vias": 9,
+          "editor": "4.1.78"
+        }
+      ],
+      "levels": {
+        "review": 1
+      },
+      "added_issues": 0,
+      "rows": 1,
+      "digest": "a6f5a671ebc06f13797e4a5efc4ec04788362d76e3bca51ed4f1ecbc0326c5fd",
+      "equal_to_example": true,
+      "sources": [
+        {
+          "files": 5,
+          "unchanged": true
+        },
+        {
+          "files": 5,
+          "unchanged": true
+        }
+      ],
+      "events": [
+        {
+          "opened": 1,
+          "closed": 1,
+          "coldTimeout": 0,
+          "actions": [
+            "open",
+            "tree",
+            "tree",
+            "tree",
+            "openSCH",
+            "sch",
+            "openPCB",
+            "pcb",
+            "close"
+          ]
+        },
+        {
+          "opened": 1,
+          "closed": 1,
+          "coldTimeout": 0,
+          "actions": [
+            "open",
+            "tree",
+            "tree",
+            "tree",
+            "openSCH",
+            "sch",
+            "openPCB",
+            "pcb",
+            "close"
+          ]
+        }
+      ],
+      "widths": {
+        "320": 305,
+        "390": 375,
+        "600": 585,
+        "745": 730,
+        "815": 800,
+        "1000": 985,
+        "1380": 1365
+      }
+    }
+  }
+}

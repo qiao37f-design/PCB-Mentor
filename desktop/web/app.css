@@ -378,3 +378,21 @@ dd{white-space:normal;overflow-wrap:anywhere}
     .origin{min-height:19px}
     .work{gap:9px}
 }
+
+.rev .field{margin:0;min-width:0;padding:12px 0}
+.rev .field>div,.rev .row>*{min-width:0}
+.rev .field button,.rev-actions button{flex:none}
+.rev .row{flex-wrap:wrap;margin:9px 0}
+.rev .row>span,.rev details{font-size:13px;color:var(--muted)}
+.rev summary{cursor:pointer;color:var(--teal)}
+.rev select{max-width:100%}
+.rev-top .row{margin-top:0}
+.rev-top .row h2,.rev-explain{margin:0}
+.rev-explain{color:var(--muted);padding-top:9px}
+.rev-conditions{display:flex;gap:9px 28px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:11px}
+.rev-conditions>div{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;max-width:100%}
+.rev-note input{flex:1 1 225px}
+.rev-note input,.rev-conditions input{width:194px;max-width:100%;padding:8px 10px;border:1px solid #bacdd8;border-radius:7px;font:inherit}
+.rev-conditions input[aria-invalid=true]{border-color:#be460e;background:#fff1e9}
+#revIssue{color:#9f3b14;font-size:13px}
+@media(max-width:920px){.rev-pair{grid-template-columns:1fr;gap:0}}

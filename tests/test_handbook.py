@@ -42,12 +42,13 @@ class HandbookTests(unittest.TestCase):
 
     def test_all_public_pages_reachable(self):
         pages = [a["id"] for a in self.tags["article"]]
-        self.assertEqual(pages, ["p" + str(i) for i in range(1, 16)])
+        self.assertEqual(pages, ["p" + str(i) for i in range(1, 17)])
         links = {a["href"] for a in self.tags["a"]}
         self.assertEqual(links, {"#" + k for k in pages})
 
     def test_figures_from_captured_bytes(self):
         rows = json.loads((handbook.IMAGES / "window.json").read_text(encoding="utf8"))["figures"]
+        rows.update(json.loads((handbook.REVISION / "window.json").read_text(encoding="utf8"))["figures"])
         known = {r["sha256"] for r in rows.values()}
         captures = [a for a in self.tags["img"] if "src" in a]
         self.assertGreaterEqual(len(captures), 10)

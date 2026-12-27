@@ -10,7 +10,7 @@ using Map = System.Collections.Generic.Dictionary<string, object>;
 internal sealed class Session
 {
     internal readonly string Root;
-    internal string Eda = "", Project = "", Projects = "";
+    internal string Eda = "", Project = "", Candidate = "", Projects = "";
     private readonly Map records = new Map();
     private readonly Map designs = new Map();
 
@@ -65,7 +65,7 @@ internal sealed class Session
 
     internal Map State()
     {
-        return new Map { {"eda",Eda}, {"project",Project}, {"projects",Projects}, {"root",Root} };
+        return new Map { {"eda",Eda}, {"project",Project}, {"candidate",Candidate}, {"projects",Projects}, {"root",Root} };
     }
 
     internal static string Field(Map obj, string key)

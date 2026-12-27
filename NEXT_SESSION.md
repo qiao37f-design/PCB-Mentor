@@ -39,3 +39,7 @@
 2026-12-27 15:58。实测 218 项、核心 6/6、两家各 6/6、本轮 Gemini 一批六题和多层四组通过。命令 scripts/accept.py、scripts/paired.py、scripts/replay_guided.py、mentor.py stack-check、scripts/build_windows.py、scripts/pack_windows.py，实测见 TEST_REPORT。runs/portable35 和 film35c 对应本机交付。正式程序依次点击 220、165、锁定、对照和使用指南，关闭本次窗口，退出 0。没有新增 EDA 写入。下一步从本次 Git 提交导出净源码，在新的中文目录复验和记录，随后独立推进 V3 专项计算。禁止自动公开。
 
 2026-12-27 16:09。已复验冻结提交 ec5d58f。解压后脚本、手册和交付摘要通过。详见 TEST_REPORT 最新章及工作区第 13 期。下步独立开发 V3 无损线传输、反射和电源阻抗建模，只作理想条件数学验证，禁止将缺失的板厂叠层或实物测量填成经验数值。不要重新封装参赛数据。
+
+## 2026-12-27 21:43　v1.1.0-preview.1 工程版本对比
+
+本轮优先落实用户希望处理真实问题的要求。进入桌面「版本对比」，或运行 py -3 -X utf8 scripts/replay_revisions.py，资料在 reports/revision。四组实读、正式包重读、桌面解压试用、272 项工作区测试及核心 6/6 通过。第一次失败与修复见 TEST_REPORT。rc.3 不变。下一步独立验证本次源码归档并写第 14 期，再完成 src/lab、scripts/lab_crosscheck.py、tests/test_lab.py、examples/lab.json 这组本机独立开发工作，不与本次预览版一起提交。保留用户工程和既有窗口。

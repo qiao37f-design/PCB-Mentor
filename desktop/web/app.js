@@ -7,7 +7,7 @@ const examples=[
     ["led","bulb","指示灯设计","从需求设计 LED 指示板","输入直流供电和限流条件，核算电阻，按需新建可编辑工程。"],
     ["stack","layers","多层板补铜","六层与八层参考地","对照实际启用的铜层和补铜范围，单独核对主干与尾段。"]
 ];
-const tools=[["project","folder","我的工程"],["pairs","spark","双模型对照"],["library","book","知识与规则"],["log","clock","任务记录"]];
+const tools=[["project","folder","我的工程"],["versions","layers","版本对比"],["pairs","spark","双模型对照"],["library","book","知识与规则"],["log","clock","任务记录"]];
 const variants={
     adc:[["gap","存在缺口","主干跨过参考地缺口"],["continuous","连续铜面","比对同走线的完整铜面"],["unknown","缺少铜图","检查证据不足时如何判断"]],
     fault:[["repair","完整补线","恢复 BUS_B 的断点"],["rejected","仅修一半","检查剩余断口和回退"]],
@@ -65,6 +65,7 @@ function redraw(){
     common();
     if(actTitle())renderCase();
     else if(current==="project")projectPage();
+    else if(current==="versions")revisionPage();
     else if(current==="library")libraryPage();
     else if(current==="pairs")pairsPage();
     else logPage();
@@ -181,17 +182,20 @@ function links(row){
     return (d.design?button("editor","在 EDA 中编辑","primary",row.id)+action(I("folder","工程目录"),"design"):"")+
         (d.pins?action("引脚与焊盘","pinmap","primary"):"")+
         (d.details?action("查看核心报告","checks","primary")+action("多层对照","stack"):"")+
-        action(I("doc","打开报告"),"report")+action("记录目录","folder","link");
+        (d.revision?action(I("doc","查看差异图表"),"report","primary"):action(I("doc","打开报告"),"report"))+action("记录目录","folder","link");
 }
 function trace(d){
     const a=d.agent;
     return `<ol>${d.steps.map(t=>`<li>${esc(t)}</li>`).join("")}</ol>${d.lesson ? `<div class="tip"><strong>想一想</strong>${esc(d.lesson[0])} ${esc(d.lesson[1])}</div>`:""}
         ${a?`<h3>${esc(a.label)} · ${esc(a.sample)}</h3><pre>${esc(JSON.stringify(a.proposal,null,2))}</pre>`:""}`;
 }
+function resultStatus(d){
+    return d.revision&&d.verdict==="stop"?"先处理":statusLabel[d.verdict];
+}
 function summary(row){
     const d=row.result;
     if(!d)return `<div class="status stop">${row.kind==="NoSuitableResistor"?"无合适候选":"已停止"}</div><h3>${esc(row.error)}</h3>`;
-    return `<div class="label"><span class="status ${d.verdict}">${statusLabel[d.verdict]}</span>${esc(d.scope)}</div>
+    return `<div class="label"><span class="status ${d.verdict}">${resultStatus(d)}</span>${esc(d.scope)}</div>
       <h2>${esc(d.heading)}</h2><p>${esc(d.note)}</p>`;
 }
 function resultDialog(row){
@@ -227,8 +231,56 @@ function showResult(){
 function selection(key,title,fallback){
     return `<div class="field"><div><strong>${title}</strong><p>${esc(state[key]||fallback)}</p></div>${button("choose",state[key]?"更换":"选择","lite",key)}</div>`;
 }
+let revisionWidth="",revisionPlan="",revisionReason="",revisionSample="part";
+function revisionPage(){
+    const options=[["part","料号换了，走线变了吗"],["move","主控去耦移动了多远"],["open","新版本引入了断线"],["fault","断线修复后还剩什么"],["copper","八层板只补了一块地铜"]];
+    $("content").innerHTML=`<div class="page-title"><div><h1>工程版本对比</h1><p>找出换料、改网、移动、改线与新增违规。只读检查，不向模型发送工程。</p></div></div>
+    <section class="card block rev rev-top">
+        <div class="row"><h2>${I("book","先试一组样板")}</h2><select id="revSample" aria-label="选择对比样板">${options.map(([k,t])=>`<option value="${k}" ${revisionSample===k?"selected":""}>${t}</option>`).join("")}</select>
+        ${button("revision-example","对比样板","lite")}<span>离线复算，无需专业版。</span></div>
+        <div class="rev-conditions">
+        <div><label for="widthLimit">最小线宽（mm）</label><input id="widthLimit" type="text" maxlength="16" inputmode="decimal" placeholder="可选，填项目下限" value="${esc(revisionWidth)}"></div>
+        <div><label for="onlyParts">计划只换料</label><input id="onlyParts" type="text" maxlength="300" placeholder="可选，位号如 R1,C2" value="${esc(revisionPlan)}"></div>
+        </div>
+        <p class="rev-explain">两个条件对样板和实际副本都有效，留空即跳过。填入位号后，额外检查是否改了封装、线路或其他器件。</p>
+        <p id="revIssue" role="alert" hidden></p>
+    </section>
+    <section class="card block rev">
+        <h2>${I("layers","选择同一块板的两个版本")}</h2>
+        <div class="split rev-pair">
+        ${selection("project","改前版本","选已关闭的 .eprj3 副本")}
+        ${selection("candidate","改后版本","选择另一个目录中的 .eprj3 副本")}
+        </div>
+        <div class="row rev-note"><label for="revReason">修改原因</label><input id="revReason" type="text" maxlength="200" placeholder="可选，仅保存在本机报告中，例如调整指示灯亮度" value="${esc(revisionReason)}"></div>
+        <div class="row rev-actions">${button("revision",I("shield","只读比较两版"),"primary")}
+          <span>每份工程再复制后读取。改前版本也用于「我的工程」的单板检查。</span></div>
+        <details><summary>专业版程序和适用范围</summary>
+        ${selection("eda","全离线专业版","请先选择官方 lceda-pro.exe")}
+        <p>仅适用于本人有权处理、已关闭的独立单板目录工程及单张关联原理图。两份副本和结果均保存在本机。请保留工程目录直到读取结束。</p></details>
+    </section>`;
+    $("revSample").onchange=e=>{revisionSample=e.target.value};
+    $("widthLimit").oninput=revisionInput;
+    $("onlyParts").oninput=revisionInput;
+    $("revReason").oninput=e=>{revisionReason=e.target.value};
+    revisionInput();
+}
+function revisionInput(){
+    revisionWidth=$("widthLimit").value;
+    const v=revisionWidth.trim(), widthOK=!v||(/^(?:[0-9]{1,6}(?:\.[0-9]{1,8})?|\.[0-9]{1,8})$/.test(v)&&Number(v)>0);
+    revisionPlan=$("onlyParts").value;
+    const plan=revisionPlan.trim(),refs=plan.split(/[,，、\s]+/);
+    const planOK=!plan||(refs.every(r=>/^[A-Za-z][A-Za-z0-9_.+-]{0,31}$/.test(r))&&new Set(refs).size===refs.length);
+    const valid=widthOK&&planOK;
+    $("widthLimit").setAttribute("aria-invalid",String(!widthOK));
+    $("onlyParts").setAttribute("aria-invalid",String(!planOK));
+    $("revIssue").hidden=valid;
+    $("revIssue").textContent=!widthOK?"线宽只填毫米正数，最多八位小数。留空可跳过。":
+        !planOK?"请填写不重复的换料位号，用空格或逗号分隔，例如 R1,C2。普通对比请留空。":"";
+    for(const key of ["revision","revision-example"])document.querySelector('button[data-action="'+key+'"]').disabled=!valid;
+    return valid;
+}
 function projectPage(){
-    $("content").innerHTML=`<div class="page-title"><div><h1>我的工程</h1><p>仅使用本机专业版，保留原件。此页不调用在线模型。</p></div></div>
+    $("content").innerHTML=`<div class="page-title"><div><h1>我的工程</h1><p>仅使用本机专业版，保留原件。此页不调用在线模型。</p></div>${button("go","比较改前与改后","lite","versions")}</div>
         <div class="split">
         <section class="card block"><h2>${I("folder","已有工程 · 只读")}</h2><p>选已关闭、已授权的全离线目录工程副本。程序复制后核对引脚与焊盘网名、线段及规则检查项，再核实原件未变。</p>
         ${selection("project","工程索引","请选择独立目录中的 .eprj3 文件")}
@@ -267,7 +319,7 @@ function whenTask(id){
 function taskFields(rows,saved,query){
     const term=query.trim().toLowerCase();
     return rows.map((r,i)=>{
-        const d=saved?r:r.result,ctx=d?.title||r.context,when=whenTask(r.id),label=d?statusLabel[d.verdict]:"已停止";
+        const d=saved?r:r.result,ctx=d?.title||r.context,when=whenTask(r.id),label=d?resultStatus(d):"已停止";
         const headline=d?.heading||r.error;
         if(![ctx,headline,when,label,r.id,d?.scope].join(" ").toLowerCase().includes(term))return "";
         return `<div class="field"><div><small>${esc(when)}　${esc(ctx)}</small>
@@ -330,13 +382,13 @@ function sourceChanged(){
     $("agent").textContent=["recorded","paste"].includes(source)?"复核并分析":"继续并授权";
 }
 function help(){
-    dialog("使用指南",`<p>${button("handbook",I("help","打开图文使用手册"),"lite")}　15 页 · 离线阅读，可放大和打印</p><h3>第一次使用，点“跟着做”</h3><p>五个案例都有练习步骤，也可以直接改条件再分析。切换案例会保留本次输入。点“重置”可恢复示例。</p><ol>
+    dialog("使用指南",`<p>${button("handbook",I("help","打开图文使用手册"),"lite")}　16 页 · 离线阅读，可放大和打印</p><h3>第一次使用，点“跟着做”</h3><p>五个案例都有练习步骤，也可以直接改条件再分析。切换案例会保留本次输入。点“重置”可恢复示例。</p><ol>
         <li>用 220 mil 运行分析，记录 C1 两端走线的长度。mil 是千分之一英寸。</li>
         <li>把上限切换为 165 mil，再算一次。点“对照原板”，观察 C1 和两个末段。</li>
         <li>勾选锁定 C1，点“检查锁定保护”，验证软件拒绝移动。</li></ol>
         <h3>怎么看图和报告</h3><p>点焊盘或走线高亮同一网络，再点取消，也可在图下选择。滚轮或双击放大，拖动平移。图中右下角最右按钮打开大图，按 Esc 返回。交互图按工程读数绘制，标注和边框用于定位。EDA 原图来自编辑器导出。DRC 是设计规则检查。</p>
         <p>“运行分析”用你当前的参数。“一键验收”单独复算内置样板，包含六组核心检查和四组多层对照。教学模式无需密钥。</p>
-        <h3>为什么有些提案被拒绝</h3><p>到“双模型对照”点“本机复核”。早期提案曾给只读任务添加改线权限。点开 M03，看检查看的是哪个网络，允许改动的又有哪些。</p><h3>找回结果</h3><p>“练习对照”比较本次各预设的最近一条结论。“任务记录”可搜索旧摘要，点“记录目录”可找回报告。自定义主控位移仅 220、165 mil 有实机重开数据。</p><h3>使用实际工程</h3><p>在“我的工程”中检测专业版，选择已关闭的目录工程副本。新建指示灯板请使用全离线模式和本机元件库。完成后点“在 EDA 中编辑”，也可从“工程目录”中打开 .eprj3。记录和工程副本仅供本人保管。</p>
+        <h3>为什么有些提案被拒绝</h3><p>到“双模型对照”点“本机复核”。早期提案曾给只读任务添加改线权限。点开 M03，看检查看的是哪个网络，允许改动的又有哪些。</p><h3>找回结果</h3><p>“练习对照”比较本次各预设的最近一条结论。“任务记录”可搜索旧摘要，点“记录目录”可找回报告。自定义主控位移仅 220、165 mil 有实机重开数据。</p><h3>核对改版</h3><p>「版本对比」可以选同一块板的改前、改后副本，或直接选「对比样板」。点「查看差异图表」可切换两版，在图内点网络或搜索位号。</p><h3>使用实际工程</h3><p>在“我的工程”中检测专业版，选择已关闭的目录工程副本。新建指示灯板请使用全离线模式和本机元件库。完成后点“在 EDA 中编辑”，也可从“工程目录”中打开 .eprj3。记录和工程副本仅供本人保管。</p>
         <div class="tip">本工具用于工程教学。几何检查不能代替电气仿真和实物验证，请勿直接用于量产。</div>
         <small>智绘 PCB · Windows x64 · #嘉立创EDA AI生态热身赛</small>`);
 }
@@ -347,7 +399,7 @@ async function perform(op,data={},id=""){
     if(op==="case"&&!checkInput()){
         ($("cap")||$("request")).focus();return;
     }
-    const real=["doctor","inspect","build","edit"].includes(op), started=Date.now();
+    const real=["doctor","inspect","build","edit","revision"].includes(op), started=Date.now();
     $("stage").textContent=real?"准备本机 EDA 任务":"正在复核输入和工程记录";
     $("patience").textContent=real?"实机任务可能需要几分钟。请勿重复操作。":op==="verify"?"只复算内置样板，独立于当前参数及个人工程。完成后自动打开结果。":"请稍候，完成后自动显示结果。";
     $("elapsed").textContent="0 秒";
@@ -356,7 +408,7 @@ async function perform(op,data={},id=""){
     let row;
     try{row=await send(op,{data,id})}finally{clearInterval(clock);$("waiting").close()}
     if(row.cancelled){notify("已取消本次操作");return}
-    row.context=op==="case"?actTitle()[2]:({verify:"一键验收",pairs:"双模型对照",doctor:"检测环境","pin-example":"断线板试读",inspect:"只读检查",build:"生成指示板",edit:"打开编辑副本"})[op];
+    row.context=op==="case"?actTitle()[2]:({revision:"版本对比","revision-example":"版本对比样板",verify:"一键验收",pairs:"双模型对照",doctor:"检测环境","pin-example":"断线板试读",inspect:"只读检查",build:"生成指示板",edit:"打开编辑副本"})[op];
     historyRows.unshift(row);
     if(op==="case"){
         outcome=row;compare=false;layer="vector";focus="";
@@ -416,13 +468,22 @@ async function click(el){
     case "help":help();break;
     case "detail":resultDialog(outcome);break;
     case "history":resultDialog(historyRows[+v]);break;
+    case "revision":
+    case "revision-example":
+        if(revisionInput()){
+            const request={min_width:revisionWidth.trim(),only_parts:revisionPlan.trim()};
+            if(a==="revision-example")request.example=revisionSample;
+            else request.reason=revisionReason.trim();
+            await perform(a,request);
+        }
+        break;
     case "verify":case "doctor":case "inspect":case "pin-example":await perform(a);break;
     case "prepare":prepare();break;
     case "editor":$("modal").close();await perform("edit",{},v);break;
     case "build":$("modal").close();await perform(a,{text:draft.text});break;
     case "choose":{
         const response=await send("choose",{kind:v});
-        if(response.ok){state=response.state;if(current==="led")prepare();else projectPage()}
+        if(response.ok){state=response.state;if(current==="led")prepare();else if(current==="versions")revisionPage();else projectPage()}
         else dialog("选择文件",`<p>${esc(response.error)}</p>`);
         break;
     }

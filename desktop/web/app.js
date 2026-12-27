@@ -330,7 +330,7 @@ function sourceChanged(){
     $("agent").textContent=["recorded","paste"].includes(source)?"复核并分析":"继续并授权";
 }
 function help(){
-    dialog("使用指南",`<h3>第一次使用，点“跟着做”</h3><p>五个案例都有练习步骤，也可以直接改条件再分析。切换案例会保留本次输入。点“重置”可恢复示例。</p><ol>
+    dialog("使用指南",`<p>${button("handbook",I("help","打开图文使用手册"),"lite")}　15 页 · 离线阅读，可放大和打印</p><h3>第一次使用，点“跟着做”</h3><p>五个案例都有练习步骤，也可以直接改条件再分析。切换案例会保留本次输入。点“重置”可恢复示例。</p><ol>
         <li>用 220 mil 运行分析，记录 C1 两端走线的长度。mil 是千分之一英寸。</li>
         <li>把上限切换为 165 mil，再算一次。点“对照原板”，观察 C1 和两个末段。</li>
         <li>勾选锁定 C1，点“检查锁定保护”，验证软件拒绝移动。</li></ol>
@@ -424,6 +424,11 @@ async function click(el){
         const response=await send("choose",{kind:v});
         if(response.ok){state=response.state;if(current==="led")prepare();else projectPage()}
         else dialog("选择文件",`<p>${esc(response.error)}</p>`);
+        break;
+    }
+    case "handbook":{
+        const r=await send("handbook");
+        if(!r.ok)dialog("无法打开手册",`<p>${esc(r.error)}</p>`);
         break;
     }
     case "open":{

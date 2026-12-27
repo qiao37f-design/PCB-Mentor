@@ -2,7 +2,7 @@
 
 面向学过两层板的学生。让模型提出方案，再用工程读数检查能不能改、改了什么、是否值得保留。支持 Windows 独立桌面应用和 [Codex Skill](SKILL.md)，实机操作使用嘉立创 EDA 专业版的独立副本。
 
-**v1.0.0-rc.3 便携版**　解压 Windows x64 包，保留 `resources`，双击 **智绘PCB.exe**。教学案例免安装 Python，无需密钥或编辑器。桌面环境要求见 [Windows 说明](docs/Windows安装.md)。
+**v1.0.0-rc.3 便携版**　解压 Windows x64 包，保留 `resources` 和 `图文使用手册.html`，双击 **智绘PCB.exe**。点「使用指南 → 打开图文使用手册」即可查看 15 页离线说明。教学案例免安装 Python，无需密钥或编辑器。桌面环境要求见 [Windows 说明](docs/Windows安装.md)。
 
 1. 在「主控去耦」点 **运行分析**，查看 C1 两端走线合计缩短 11.176 mm。首次体验也可以点「跟着做」。
 2. 改选 **165 mil**，再算一次。缩短量变成 8.382 mm。点 **对照原板** 找到原位置。
@@ -10,9 +10,11 @@
 
 想检验 AI 的判断，可点「双模型对照 → 本机复核」，展开 M03 查看早期越权，再用合规的原回答复算。想检查自己的板，可先点「我的工程 → 试读断线样板」，核对 8 组网名匹配时为什么还有两项连接错误。[本版实测与范围](reports/guided/README.md)。
 
-[新手操作卡](docs/桌面使用.md) · [95 秒桌面演示](reports/desktop/PCB-Mentor-Desktop.mp4) · [实测证据](reports/desktop/README.md) · [比赛目标逐项核验](docs/比赛验收.md)
+[新手操作卡](docs/桌面使用.md) · [115 秒桌面演示](reports/guided/PCB-Mentor-rc3.mp4) · [本版实测证据](reports/guided/README.md) · [实机生成记录](reports/desktop/README.md) · [比赛目标逐项核验](docs/比赛验收.md)
 
 默认复核历史模型提案和保存重开的真实样板读数。右上角「模型提案」可切换为手动粘贴或单次在线服务。只有用户明确选择实机任务并确认后，才会打开选定副本或请求新建工程。真实改版与复验范围见[项目目标](PROJECT_BRIEF.md)、[路线图](ROADMAP.md)和[测试记录](TEST_REPORT.md)。
+
+只想看操作手册时，双击便携程序旁的 `图文使用手册.html`。也可在源码目录执行 `py -3 -X utf8 scripts/handbook.py runs/manual/index.html` 生成单文件手册。输出位置如已存在，请换一个新文件名。
 
 ## 从源码运行
 

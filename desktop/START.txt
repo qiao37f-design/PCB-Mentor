@@ -1,9 +1,10 @@
 智绘 PCB  ·  PCB-Mentor  ·  Windows x64 便携版  ·  v1.0.0-rc.3
 
-① 解压整个文件夹，保留 resources。双击「智绘PCB.exe」。
+① 完整解压，保留 resources 和图文使用手册.html。双击「智绘PCB.exe」。
 ② 点「跟着做」或「运行分析」。试 165 mil，再试锁定 C1，点「看本轮对照」。
 ③ 「运行分析」检查当前参数。「一键验收」单独复核内置案例，结果可打印。
 
+点「使用指南 → 打开图文使用手册」可查看大图、检索或打印。也可以直接双击同目录手册。
 无需安装 Python、Git 或配置密钥。默认使用已有提案及真实教学板的保存重开数据。
 桌面需要 Windows 10/11 x64、.NET Framework 4.8 和 Microsoft Edge WebView2 运行时。
 如缺少 WebView2，请从微软官网下载 x64 常青版运行时。

@@ -9,7 +9,9 @@ import subprocess
 import sys
 from zipfile import ZipFile
 
+from tempfile import TemporaryDirectory
 from desktop_icon import icon
+from handbook import build as build_guide
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -96,7 +98,15 @@ def compile_window(assets, qa):
     args += [str(sources / (f + ".cs")) for f in ["Program", "Studio", "Session", "Chooser", "RecentTasks"]]
     if qa:
         args.extend(["/define:QUALITY_TEST", str(sources / "qa/Capture.cs")])
-    subprocess.run(args, check=True)
+    # 摘要随程序编译，网页只能请求打开同一版手册，不能指定文件或网址。
+    guide = build_guide().encode("utf8")
+    output(assets.parent / "图文使用手册.html", guide)
+    with TemporaryDirectory(prefix="mentor-guide-") as temp:
+        binding = Path(temp) / "Book.cs"
+        binding.write_text('internal static class Book { internal const string Digest = "' +
+                           sha256(guide).hexdigest() + '"; internal const long Length = ' +
+                           str(len(guide)) + '; }', encoding="ascii")
+        subprocess.run(args + [str(binding)], check=True)
     return app
 
 

@@ -25,6 +25,7 @@ description: 中文 PCB 设计助手。用于嘉立创 EDA 专业版全离线样
 | 指示板离线复算 | `mentor indicator-check` | indicator-check.json 中的上界、钻孔与实际线长 |
 | 一次复算全部项目 | `mentor verify` | index.html 和 summary.json，新模型评测须另行标明 |
 | 受限中文低压灯板 | 先核对 [输入格式](examples/indicator.json) 和 [选型边界](reports/case04/README.md)，用 `indicator --request` 在授权全离线目录新建 | 原理图、PCB、钻孔、飞针和两次重开 |
+| 模型记录 | `py -3 -X utf8 scripts/replay_guided.py` | 复算已存公开题的授权与教学结果，不调用在线模型 |
 | 经验复核 | `mentor learn-demo` 或 `mentor memory --help` | 区分待核、稳定规则、禁用及回退 |
 
 ### 用模型提出动作

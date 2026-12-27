@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile, ZIP_DEFLATED
 import argparse
 
-from build_windows import ROOT, IMAGES, DEPS
+from build_windows import ROOT, IMAGES, DEPS, build_guide
 from smoke_windows import main as smoke
 
 
@@ -30,7 +30,7 @@ def require_plain(path):
 
 def audit_release(folder, deps):
     require_plain(folder)
-    entries = {"智绘PCB.exe", "resources", "先读我.txt"}
+    entries = {"智绘PCB.exe", "resources", "先读我.txt", "图文使用手册.html"}
     check(folder.is_dir() and {p.name for p in folder.iterdir()} == entries, "需要完整、独立的便携程序目录")
     seen, hashes = set(), {}
     for p in sorted(folder.rglob("*")):
@@ -47,7 +47,7 @@ def audit_release(folder, deps):
               "发现工程或私有数据")
         hashes[name] = digest(p)
     # 目录名称正确还不够。对照源码清单和发行依赖的真实原文，避免漏回执和夹带其他文件。
-    expected = {"智绘PCB.exe","先读我.txt","resources/mentor.ico","resources/web/catalog.json"}
+    expected = {"智绘PCB.exe","先读我.txt","图文使用手册.html","resources/mentor.ico","resources/web/catalog.json"}
     for item in (ROOT / "desktop/engine.txt").read_text(encoding="utf8").splitlines():
         name = "resources/engine/" + item
         expected.add(name)
@@ -75,6 +75,8 @@ def audit_release(folder, deps):
                 data = b"python314.zip\n.\n../engine\n" if source=="python314._pth" else z.read(source)
                 check(hashes.get(name) == sha256(data).hexdigest(), "运行库或许可缺失或不匹配 " + name)
     check(set(hashes) == expected, "交付内容与清单不符 " + str(sorted(expected ^ set(hashes))[:5]))
+    check(hashes["图文使用手册.html"] == sha256(build_guide().encode("utf8")).hexdigest(),
+          "手册与已发布的教学内容不匹配")
     check((folder / "先读我.txt").read_bytes() == b"\xef\xbb\xbf"+(ROOT / "desktop/START.txt").read_bytes(),
           "快速说明有变")
     from src.studio.boards import catalog

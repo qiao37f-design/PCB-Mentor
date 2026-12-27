@@ -1,0 +1,210 @@
+[
+  {
+    "source": "00-start",
+    "seconds": 5,
+    "start": 0,
+    "title": "从一块主控板开始",
+    "caption": "面对 3 组去耦电容，先判断哪一组的两端引线合计最长。",
+    "sha256": "65e6fa3aef8f4db2079133b83cbd9a45d1ac6a2c11114921857f7cb0ce9b7bf5"
+  },
+  {
+    "source": "01-220",
+    "seconds": 5,
+    "start": 5,
+    "title": "点「运行分析」",
+    "caption": "C1 最长。允许移动 220 mil 时，供电与地线合计缩短 11.176 mm。",
+    "sha256": "46de747c2980dd17f5f2ff727c76c4d10838dc48d10e7486e50800f81ec5b77d"
+  },
+  {
+    "source": "01-selected165",
+    "seconds": 3,
+    "start": 10,
+    "title": "修改条件",
+    "caption": "把上限收紧到 165 mil，再点一次「运行分析」。",
+    "sha256": "56a4c6578011aa8839df92e181fb480afa2077f90139c519e7a757711ea06365"
+  },
+  {
+    "source": "02-165",
+    "seconds": 5,
+    "start": 13,
+    "title": "按新条件重新计算",
+    "caption": "缩短量变为 8.382 mm。两档方案都能对照已保存并重开的实机记录。",
+    "sha256": "4f886099d634c196028490f9bf902aa785b37b22c8d7e894237843cb629cfa0f"
+  },
+  {
+    "source": "04-focus",
+    "seconds": 4,
+    "start": 18,
+    "title": "追踪供电网络",
+    "caption": "在板图右下角选 VDD33，高亮供电线。滚轮放大还可以检查焊盘位置。",
+    "sha256": "efbb18a009cd8221a118fe099d9d9fd18c42e54536252914e199499c498fe5fb"
+  },
+  {
+    "source": "05-lock",
+    "seconds": 4,
+    "start": 22,
+    "title": "锁定 C1 后再试",
+    "caption": "程序拦截移动，两段走线保持原样。",
+    "sha256": "a590e93cc8baa2db0c4e7ad6ddc244f2c126426152c03c55d2131eb3454a743b"
+  },
+  {
+    "source": "05-three",
+    "seconds": 5,
+    "start": 26,
+    "title": "把三次决定放在一起",
+    "caption": "两档上限和锁定条件各自保留最近一次结果。锁定时移动为零，也没有改线。",
+    "sha256": "71d0c61055d163ef1bc02633c495b8aac67b812f201aefbf1dabd212c5beb69e"
+  },
+  {
+    "source": "05-preview",
+    "seconds": 5,
+    "start": 31,
+    "title": "输入自定义上限 120 mil",
+    "caption": "走线合计缩短 6.096 mm。这一档只有几何推演，需要用真实编辑器另行复核。",
+    "sha256": "2ccef679aa0f051b332e4b7da6b2067d306cff3449c11affba53ba147650af7c"
+  },
+  {
+    "source": "25-access",
+    "seconds": 5,
+    "start": 36,
+    "title": "两家模型，同一批题",
+    "caption": "M03 只准检查，早期提案却要改 SCL。本页复核两家已有回答。",
+    "sha256": "f63983571c97c865a24e4e561ec2bd308124dcb0a2f04256909f0898257b20bd"
+  },
+  {
+    "source": "18-model",
+    "seconds": 5,
+    "start": 41,
+    "title": "复核模型提案",
+    "caption": "点「模型提案」复制公开题。此时的位移上限是 220 mil。",
+    "sha256": "9f142983680857488ea5f3d774019b8b529008dc8efb35906a47b9156f9fc1bb"
+  },
+  {
+    "source": "19-bad-proposal",
+    "seconds": 4,
+    "start": 46,
+    "title": "缺少授权字段",
+    "caption": "粘贴不完整的 JSON，工具拒绝执行。",
+    "sha256": "df16114454f4341b3eef8a10ac2f81921ca658509e7d7fd220e773d78928764b"
+  },
+  {
+    "source": "19-input",
+    "seconds": 4,
+    "start": 50,
+    "title": "粘贴完整提案",
+    "caption": "把本机上限收紧到 165 mil，再贴入完整回答。程序检查可改网络和保护对象。",
+    "sha256": "8b6cfdb010e984d6788d20f8aead78677440407161bf510b7c3efea6ab510560"
+  },
+  {
+    "source": "20-good-proposal",
+    "seconds": 5,
+    "start": 54,
+    "title": "保留本机限制",
+    "caption": "模型提议最多移动 220 mil，计算仍遵守学生设置的 165 mil。",
+    "sha256": "d4d36dd7b401efa7138e4e61232b876dc3e5b2540ca5c8e1d060612c3fb227d6"
+  },
+  {
+    "source": "06-gap",
+    "seconds": 5,
+    "start": 59,
+    "title": "四层板的参考地",
+    "caption": "两份样板的 DRC 明细均为零，SCL 主干在开槽板上仍跨过 2.032 mm 缺口。",
+    "sha256": "417988614b32d7fdadb1c7be8b00236081fb5f02e9e38ee1ef90ff9570c7e520"
+  },
+  {
+    "source": "07-unknown",
+    "seconds": 4,
+    "start": 64,
+    "title": "缺少铜图怎么办",
+    "caption": "缺少支持连续性判断的证据时，保留「待确认」。",
+    "sha256": "66f691577272a513a6a8ac4a122f204adcb405feb39f1139e2e827b6ba306b6a"
+  },
+  {
+    "source": "pinmap",
+    "seconds": 5,
+    "start": 68,
+    "title": "网名都对，铜线就通了吗",
+    "caption": "「我的工程」试读断线样板。8 组端子网名都一致，BUS_B 仍然断开。",
+    "sha256": "57c27a4edd02ef89f39db655d5f96a7d07959a6efd2c51767a3fad4ad51d8071"
+  },
+  {
+    "source": "08-rejected",
+    "seconds": 4,
+    "start": 73,
+    "title": "F3 断线只修一半",
+    "caption": "仍有 2 条 DRC 明细，保留故障原板，拒绝这一候选。",
+    "sha256": "02139ae5975b1d9bdf8b313d85dce3c2796053a1c443f26b9e828567438e1d28"
+  },
+  {
+    "source": "09-repair",
+    "seconds": 4,
+    "start": 77,
+    "title": "换成完整补线",
+    "caption": "DRC 明细从 2 降到 0，同时核对连通性和新增问题。",
+    "sha256": "a4dcbc39f46800981598b61ef9444bb192e40d418d1b00be897230f41dd79dc5"
+  },
+  {
+    "source": "10-led",
+    "seconds": 4,
+    "start": 81,
+    "title": "从文字需求核算电阻",
+    "caption": "3.3 V 指示灯要求不超过 2 mA。选 2 kΩ，保守电流上界为 1.75 mA。",
+    "sha256": "6de3e7181953506ea0fa6428a19eaf2caaa3784ba77ed519d9dd6105a450e7b3"
+  },
+  {
+    "source": "eda-board",
+    "seconds": 6,
+    "start": 85,
+    "title": "在专业版独立生成",
+    "caption": "2 mA 板的实际编辑器导出图。保存重开后 3 个网络全连通，短路和 DRC 明细均为零。",
+    "sha256": "a8ed43a389ea31d21caa6eb48540a3e3f3ff59d06d132fba2d93f9455b6ec378"
+  },
+  {
+    "source": "13-four",
+    "seconds": 4,
+    "start": 91,
+    "title": "把上限改为 4 mA",
+    "caption": "R1 改选 1 kΩ。确认后可新建另一份可编辑工程。",
+    "sha256": "ea2fba7eb87cd6344a91be854adfbfc731d717fdd428a32861564cc75ff450dc"
+  },
+  {
+    "source": "12-limited",
+    "seconds": 3,
+    "start": 95,
+    "title": "再试 1 mA",
+    "caption": "两只候选电阻都不满足上限，停止建板。",
+    "sha256": "cd83587ddedffdb7d072a3c1fcfc48f6b61c6070409d079b4938c1042bf7ffe2"
+  },
+  {
+    "source": "13-slot",
+    "seconds": 4,
+    "start": 98,
+    "title": "八层板开槽",
+    "caption": "分开检查 SCL 主干和接口尾段，避免遗漏局部风险。",
+    "sha256": "8652d0fc0786775b2ceff35543cb80957784c1d310c22aa38fca465036f0d0ed"
+  },
+  {
+    "source": "14-stack",
+    "seconds": 4,
+    "start": 102,
+    "title": "只补主干下方的铜",
+    "caption": "主干缺口消除。接口尾段仍有 2.032 mm 没有覆盖。",
+    "sha256": "bb95a15ab4fd18c0df5abeede68deb00442066e11ba2f7c3cb2576f41906d364"
+  },
+  {
+    "source": "23-progress",
+    "seconds": 3,
+    "start": 106,
+    "title": "一键验收",
+    "caption": "软件在本机重新计算已有工程读数，不启动编辑器或在线模型。",
+    "sha256": "143276151c74a46db68ce77a0e0d134af4a510e2f2a4997aa9bc0431519015ba"
+  },
+  {
+    "source": "24-verify",
+    "seconds": 6,
+    "start": 109,
+    "title": "查看复核依据",
+    "caption": "6 组核心检查通过，另有 4 组多层对照。仍需复核实际叠层和实物表现。",
+    "sha256": "13424dd13c18b3a9497c92c364e2221f2d1107321aaa5813d88630ff84ee2f01"
+  }
+]

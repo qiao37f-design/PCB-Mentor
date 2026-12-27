@@ -2,7 +2,7 @@
 
 ## Windows 桌面程序
 
-下载 `智绘PCB-v1.0.0-rc.3-Windows-x64.zip` 后先全部解压。双击「智绘PCB.exe」，不要单独移动可执行文件。解压后的目录应同时看到 `resources` 与 `先读我.txt`。无需管理员权限或系统 Python。需要 Windows 10/11 x64、.NET Framework 4.8 和 Microsoft Edge WebView2 运行时。若运行时缺失，可本人从[微软 WebView2 下载页](https://developer.microsoft.com/microsoft-edge/webview2/)选择 x64 常青版。没有自动安装、自动升级或发布步骤。程序尚未进行发行者签名，请核实来源和随附摘要。
+下载 `智绘PCB-v1.0.0-rc.3-Windows-x64.zip` 后先全部解压。双击「智绘PCB.exe」，不要单独移动可执行文件。解压后的目录应同时看到 `resources`、`先读我.txt`、`图文使用手册.html`。可用浏览器直接打开手册，或在程序的「使用指南」中打开。程序会核对同版手册摘要。无需管理员权限或系统 Python。需要 Windows 10/11 x64、.NET Framework 4.8 和 Microsoft Edge WebView2 运行时。若运行时缺失，可本人从[微软 WebView2 下载页](https://developer.microsoft.com/microsoft-edge/webview2/)选择 x64 常青版。没有自动安装、自动升级或发布步骤。程序尚未进行发行者签名，请核实来源和随附摘要。
 
 第一次点「跟着做」或「运行分析」。要查看全部实机记录复算结果，点右上角「一键验收」。见[桌面操作卡](桌面使用.md)。
 
@@ -55,6 +55,6 @@ py -3 -X utf8 scripts/smoke_windows.py runs/portable
 py -3 -X utf8 scripts/pack_windows.py runs/portable runs/portable.zip
 ```
 
-第二步直接运行包内解释器，检查六组核心、四项多层对照和六个桌面条件。第三步核对许可与资源、生成 ZIP、验证归档并在独立中文目录解压复验。只有全部通过才写出 .sha256。不同编译环境、构建时间和 ZIP 文件时间可造成不同的二进制摘要。验收时使用当前包对应的摘要。
+第二步直接运行包内解释器，检查六组核心、四项多层对照、引脚与焊盘样板、两家模型同题记录和八个桌面条件。第三步核对许可与资源、生成 ZIP、验证归档并在独立中文目录解压复验。只有全部通过才写出 .sha256。不同编译环境、构建时间和 ZIP 文件时间可造成不同的二进制摘要。验收时使用当前包对应的摘要。
 
 如安装了 .NET SDK，可用 `dotnet nuget verify .local/desktop-packages/microsoft.web.webview2.1.0.4443.33.nupkg --all` 另行核验签名。项目外部依赖见[清单](依赖与许可.md)。

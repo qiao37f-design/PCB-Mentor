@@ -35,3 +35,5 @@
 2026-12-27 01:34。v1.0.0-rc.2 候选。执行 scripts/accept.py 189 项通过、6/6，scripts/paired.py 各 6/6，scripts/pack_windows.py 复验通过。ui-test-04 的 32 个窗口状态通过，film29c 对应交付成片。desktop-1226-a 为本机 Python 测试，第二批为嵌入解释器 4 mA，两个独立批次共 15 个隐藏窗口全部收回，无未确认写入。以 TEST_REPORT、reports/desktop 和上级交付目录中的摘要为准。保留本版和旧版，下一步在本机存档复验后独立处理 V3 专项模型。公开前仍需本人决定许可与发布。
 
 2026-12-27 15:36。已复验 rc.2 解压源码 189 项。新版前述 210 项、6/6、4 项多层及两家各 6 题通过，详见 TEST_REPORT 与 reports/guided。验收命令 scripts/accept.py、scripts/paired.py、mentor.py stack-check。上次构建 ui-test-07，两次窗口测试完成。runs/pin-read34a 的三个本次隐藏会话均已关闭，未遗留写入。当前需制作图文报告、竞争力分析并独立打包。保留 v1.0.0-rc.2、v1.0.0-rc.1，未经授权不发布。
+
+2026-12-27 15:58。实测 218 项、核心 6/6、两家各 6/6、本轮 Gemini 一批六题和多层四组通过。命令 scripts/accept.py、scripts/paired.py、scripts/replay_guided.py、mentor.py stack-check、scripts/build_windows.py、scripts/pack_windows.py，实测见 TEST_REPORT。runs/portable35 和 film35c 对应本机交付。正式程序依次点击 220、165、锁定、对照和使用指南，关闭本次窗口，退出 0。没有新增 EDA 写入。下一步从本次 Git 提交导出净源码，在新的中文目录复验和记录，随后独立推进 V3 专项计算。禁止自动公开。

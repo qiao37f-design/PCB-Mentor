@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.Security.Cryptography;
 using System.IO;
 using System.Text;
 using System.Threading.Tasks;
@@ -38,6 +39,28 @@ internal sealed class Session
         try {
             return new DriveInfo(Path.GetPathRoot(path)).DriveType == DriveType.Fixed;
         } catch { return false; }
+    }
+
+    // 不接受网页提供的路径。手册可脱离应用阅读，程序内只打开出厂时同一份文件。
+    internal static string Guide()
+    {
+        string dir = AppDomain.CurrentDomain.BaseDirectory;
+        string path = Path.Combine(dir, "图文使用手册.html");
+        if (!RecentTasks.Plain(dir) || !File.Exists(path) ||
+            (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
+            throw new FileNotFoundException();
+        using (var stream = File.OpenRead(path))
+        using (var algorithm = SHA256.Create()) {
+            if (stream.Length != Book.Length ||
+                BitConverter.ToString(algorithm.ComputeHash(stream)).Replace("-","").ToLowerInvariant() != Book.Digest)
+                throw new InvalidDataException();
+        }
+        return path;
+    }
+
+    internal static void OpenGuide()
+    {
+        Process.Start(new ProcessStartInfo(Guide()) { UseShellExecute=true });
     }
 
     internal Map State()

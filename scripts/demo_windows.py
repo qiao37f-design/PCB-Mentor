@@ -12,12 +12,16 @@ SCENES = [["00-start",5,"从一块主控板开始","面对 3 组去耦电容，�
           ["02-165",5,"按新条件重新计算","缩短量变为 8.382 mm。两档方案都能对照已保存并重开的实机记录。"],
           ["04-focus",4,"追踪供电网络","在板图右下角选 VDD33，高亮供电线。滚轮放大还可以检查焊盘位置。"],
           ["05-lock",4,"锁定 C1 后再试","程序拦截移动，两段走线保持原样。"],
-          ["18-model",5,"复核模型提案","默认使用历史提案。也可以复制内置公开题，交给自己的模型回答。"],
+          ["05-three",5,"把三次决定放在一起","两档上限和锁定条件各自保留最近一次结果。锁定时移动为零，也没有改线。"],
+          ["05-preview",5,"输入自定义上限 120 mil","走线合计缩短 6.096 mm。这一档只有几何推演，需要用真实编辑器另行复核。"],
+          ["25-access",5,"两家模型，同一批题","M03 只准检查，早期提案却要改 SCL。本页复核两家已有回答。"],
+          ["18-model",5,"复核模型提案","点「模型提案」复制公开题。此时的位移上限是 220 mil。"],
           ["19-bad-proposal",4,"缺少授权字段","粘贴不完整的 JSON，工具拒绝执行。"],
-          ["19-input",4,"粘贴完整提案","本次演示手动粘贴。程序检查目标、可改网络、保护对象和位移上限。"],
+          ["19-input",4,"粘贴完整提案","把本机上限收紧到 165 mil，再贴入完整回答。程序检查可改网络和保护对象。"],
           ["20-good-proposal",5,"保留本机限制","模型提议最多移动 220 mil，计算仍遵守学生设置的 165 mil。"],
           ["06-gap",5,"四层板的参考地","两份样板的 DRC 明细均为零，SCL 主干在开槽板上仍跨过 2.032 mm 缺口。"],
           ["07-unknown",4,"缺少铜图怎么办","缺少支持连续性判断的证据时，保留「待确认」。"],
+          ["pinmap",5,"网名都对，铜线就通了吗","「我的工程」试读断线样板。8 组端子网名都一致，BUS_B 仍然断开。"],
           ["08-rejected",4,"F3 断线只修一半","仍有 2 条 DRC 明细，保留故障原板，拒绝这一候选。"],
           ["09-repair",4,"换成完整补线","DRC 明细从 2 降到 0，同时核对连通性和新增问题。"],
           ["10-led",4,"从文字需求核算电阻","3.3 V 指示灯要求不超过 2 mA。选 2 kΩ，保守电流上界为 1.75 mA。"],
@@ -53,11 +57,14 @@ def encode(captures, board, out, exe):
     out.mkdir(parents=True, exist_ok=False)
     frames, events, story = ["ffconcat version 1.0"], [], []
     current = 0
-    subprocess.run([exe, "-v", "error", "-nostdin", "-n", "-i", str(board.resolve()),
-                    "-vf", "scale=1920:930:force_original_aspect_ratio=decrease,pad=1920:930:(ow-iw)/2:(oh-ih)/2:color=0x0a1825,format=rgb24",
-                    "-frames:v", "1", "editor.png"], cwd=out, check=True)
+    # 保留报告与编辑器导出图的完整边界，统一加留白，避免把测量值裁掉。
+    original = {"eda-board":board, "pinmap":Path(__file__).resolve().parents[1] / "reports/guided/figures/pinmap.png"}
+    for label, source in original.items():
+        subprocess.run([exe, "-v", "error", "-nostdin", "-n", "-i", str(source.resolve()),
+                        "-vf", "scale=1920:930:force_original_aspect_ratio=decrease,pad=1920:930:(ow-iw)/2:(oh-ih)/2:color=0x0a1825,format=rgb24",
+                        "-frames:v", "1", label+".png"], cwd=out, check=True)
     for i, (shot, duration, heading, caption) in enumerate(SCENES, 1):
-        frame = out / "editor.png" if shot == "eda-board" else captures / (shot+".png")
+        frame = (out if shot in original else captures) / (shot+".png")
         raw = frame.read_bytes()
         if raw[:4] != b"\x89PNG" or struct.unpack(">II",raw[16:24]) != (1920,930):
             raise ValueError("需要未经裁切的 1920 × 930 窗口截图 " + shot)

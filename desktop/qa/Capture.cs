@@ -98,6 +98,10 @@ internal sealed partial class Studio
             await WaitFor("document.documentElement.dataset.ready==='true'",20);
             CheckArchive();
             await Save("00-start");
+            if (Path.GetFileName(Session.Guide()) != "图文使用手册.html") throw new InvalidDataException();
+            await Act("help");
+            await Expect("$('modal').open&&document.querySelector('[data-action=handbook]')?.innerText.includes('图文使用手册')","00-book");
+            await Act("close");
             await Act("practice");
             await Expect("progressForCase().finished===0&&$('modal').innerText.includes('还没运行')","00-guide");
             await Act("close");

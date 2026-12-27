@@ -1,0 +1,84 @@
+{
+  "version": "1.0.0-rc.3",
+  "date": "2026-12-27",
+  "environment": "本机 Windows x64，正式包与独立测试窗口分开",
+  "commands": [
+    "py -3 -X utf8 scripts/accept.py",
+    "py -3 -X utf8 scripts/paired.py",
+    "py -3 -X utf8 scripts/replay_guided.py",
+    "py -3 -X utf8 mentor.py stack-check",
+    "py -3 -X utf8 scripts/build_windows.py --out runs/portable35",
+    "py -3 -X utf8 scripts/pack_windows.py runs/portable35 runs/智绘PCB-v1.0.0-rc.3-Windows-x64.zip"
+  ],
+  "development": {
+    "tests": 218,
+    "elapsed_s": 89.139,
+    "core": {
+      "matched": 6,
+      "of": 6,
+      "seconds": 16.141,
+      "external_calls": 0
+    },
+    "stack": 4,
+    "matched_same_prompt": {
+      "OpenAI": 6,
+      "Google": 6
+    },
+    "additional_gemini_replay": 6
+  },
+  "separate_test_window": {
+    "states": 57,
+    "explicit_checks": 47,
+    "help": "入口、路径、同版摘要通过",
+    "prefix": "内部测试版，未分发"
+  },
+  "manual": {
+    "pages": 15,
+    "figures": 12,
+    "widths_px": [
+      320,
+      360,
+      390,
+      600,
+      768,
+      880,
+      940,
+      1130,
+      1360
+    ],
+    "overflow": [],
+    "sha256": "f99ee56553bbf5022bb29e4e5265c43daa503f40f7ab25f00833f39d41fa481c"
+  },
+  "video": {
+    "seconds": 115,
+    "width": 1920,
+    "height": 1080,
+    "fps": 24,
+    "frames": 2760,
+    "scenes": 26,
+    "audio": false,
+    "sha256": "9bf77228efe182cc49e9fcb830762f8b28f3fc0562ce1a7e1670557f5d938ce8"
+  },
+  "release": {
+    "name": "智绘PCB-v1.0.0-rc.3-Windows-x64.zip",
+    "sha256": "b78172067389ac0787b322295a09eb7c49082d669e8102745a518294b23bb5cb",
+    "files": 195,
+    "bytes": 17237845,
+    "exe_sha256": "6cf551a52d7b2a3817968f7d0cb42d3d23c0c425bfe92a4e8b3c0efa295fa120",
+    "actual_window": [
+      "运行分析 → C1 两端合计缩短 11.176 mm",
+      "试 165 mil → C1 两端合计缩短 8.382 mm",
+      "试 锁定 C1 → 已拦截对 C1 的移动",
+      "看本轮对照 → 本次已试 3 / 3",
+      "使用指南 → 打开图文使用手册入口可见"
+    ],
+    "window_exit": 0
+  },
+  "limits": [
+    "本次离线解压复验没有再次写入板卡",
+    "未在第二台电脑验证",
+    "未连接 DeepSeek 付费服务",
+    "未在可见窗口自动授权交接",
+    "未验证实物"
+  ]
+}

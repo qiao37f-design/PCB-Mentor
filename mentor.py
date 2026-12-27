@@ -241,6 +241,9 @@ def main():
             result=try_one(cli,args.source,short_trial=args.negative_control)
         if args.command == "read":
             result = inspect_copy(cli,args.index,sch_bounds=args.sch_view)
+            from src.inspection.pinmap import inspect as inspect_pins
+            from src.eda.client import load as read_data
+            result["pinmap"] = inspect_pins(read_data(root/"sch.json"), read_data(root/"pcb.json"), root)
         if args.command == "layout":
             from src.pcb.actions import run_layout
             result = run_layout(cli,args.source)

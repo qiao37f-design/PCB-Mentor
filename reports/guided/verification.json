@@ -1,0 +1,38 @@
+{
+  "tests": 210,
+  "seconds": 72.308,
+  "external_calls": 0,
+  "platform": "Windows",
+  "python": "3.14.3",
+  "started": "2026-12-27T11:04:28+08:00",
+  "finished": "2026-12-27T11:04:43+08:00",
+  "passed": 6,
+  "total": 6,
+  "replay_seconds": 14.516,
+  "groups": [
+    {
+      "title": "STM32 去耦与锁定",
+      "passed": true
+    },
+    {
+      "title": "四层参考铜",
+      "passed": true
+    },
+    {
+      "title": "植入缺陷与修复",
+      "passed": true
+    },
+    {
+      "title": "两版指示板",
+      "passed": true
+    },
+    {
+      "title": "宿主记录及收紧范围",
+      "passed": true
+    },
+    {
+      "title": "工程经验回退",
+      "passed": true
+    }
+  ]
+}

@@ -74,6 +74,30 @@ def show_editor(cli, file):
                   title="打开编辑副本", scope="本次 EDA 实机运行", agent=None)
 
 
+
+def pin_report(sch, board, directory, source_files=None):
+    from src.inspection.pinmap import inspect
+    m = inspect(sch, board, directory)
+    demo = source_files is None
+    groups = len(board["drc"]["groups"])
+    attention = bool(groups or m["drc_items"] or sch["drc"] or m["pending"] or m["different"] or m["notes"])
+    info = ("使用 F3 故障板的实机重开记录，本次没有启动编辑器。" if demo else
+            f"检查前后原件 {source_files} 份文件的摘要一致。")
+    return result("有需要回图核对的项目" if attention else "已对照原理图引脚和 PCB 焊盘",
+                  info + "网名相同的端子仍可能断线。打开“引脚与焊盘”搜索位号、编号和网络。",
+                  [["网名一致", str(m["matched"])], ["不同 / 待确认", f'{m["different"]} / {m["pending"]}'],
+                   ["PCB 违规明细", str(m["drc_items"])]],
+                  ["读到 %d 个器件、%d 个网络、%d 层铜。" %
+                   (len(board["components"]), len(board["nets"]), board["count"]),
+                   "原理图检查项 %d 条，PCB 规则检查 %d 组。两侧未分网 %d 组，单列且不计入一致。" %
+                   (len(sch["drc"]), groups, m["empty"]),
+                   "明细包含线段长度小计和过孔数。分支、圆弧、过孔纵深和铜面需要另查，不能推断传播延时。",
+                   "本地数据在 inspect 目录，未验证任意工程的完整铜连接、电气功能或可制造性。"],
+                  title="断线样板 · 引脚对照" if demo else "我的工程 · 只读检查",
+                  scope="教学板记录复算" if demo else "本次实机检测 · 原件未改动",
+                  agent=None, pins=True, verdict="warn" if attention else "info")
+
+
 def run(req, out, progress):
     op = req["op"]
     check(req.get("approved") is True, "需要本机确认实机操作")
@@ -99,15 +123,8 @@ def run(req, out, progress):
     if op == "inspect":
         progress("复制工程并核对源文件摘要")
         d = inspect_copy(cli, file)
-        attention = bool(d["drc"] or d["sch_issues"])
-        return result("已检查副本并核对原件" if not attention else "已读取副本，存在待复核项",
-                      "原始目录的 %d 份文件读前、读后摘要一致。仅对副本打开图纸。" % d["source_files"],
-                      [["器件", str(d["parts"])], ["网络", str(len(d["nets"]))], ["铜层", str(d["layers"])]],
-                      ["原理图检查项 %d，PCB 规则检查分组 %d。" % (d["sch_issues"], len(d["drc"])),
-                       "详细信息在记录目录的 inspect 文件夹内。工程数据只保存在本机。",
-                       "只统计可识别对象与编辑器检查项，未验证所有电气连接、走线或可制造性。"],
-                      title="我的工程 · 只读检查", scope="本次实机检测 · 原件未改动", agent=None,
-                      verdict="warn" if attention else "info")
+        progress("按位号和编号核对引脚、焊盘及网名")
+        return pin_report(load(cli.output / "sch.json"), load(cli.output / "pcb.json"), cli.output, d["source_files"])
     progress("检查物料、极性和机械约束")
     generate(cli, root, data)
     progress("生成布局和布线候选，准备保存与重开")

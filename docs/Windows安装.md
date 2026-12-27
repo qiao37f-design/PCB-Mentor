@@ -2,9 +2,9 @@
 
 ## Windows 桌面程序
 
-下载 `智绘PCB-v1.0.0-rc.2-Windows-x64.zip` 后先全部解压。双击「智绘PCB.exe」，不要单独移动可执行文件。解压后的目录应同时看到 `resources` 与 `先读我.txt`。无需管理员权限或系统 Python。需要 Windows 10/11 x64、.NET Framework 4.8 和 Microsoft Edge WebView2 运行时。若运行时缺失，可本人从[微软 WebView2 下载页](https://developer.microsoft.com/microsoft-edge/webview2/)选择 x64 常青版。没有自动安装、自动升级或发布步骤。程序尚未进行发行者签名，请核实来源和随附摘要。
+下载 `智绘PCB-v1.0.0-rc.3-Windows-x64.zip` 后先全部解压。双击「智绘PCB.exe」，不要单独移动可执行文件。解压后的目录应同时看到 `resources` 与 `先读我.txt`。无需管理员权限或系统 Python。需要 Windows 10/11 x64、.NET Framework 4.8 和 Microsoft Edge WebView2 运行时。若运行时缺失，可本人从[微软 WebView2 下载页](https://developer.microsoft.com/microsoft-edge/webview2/)选择 x64 常青版。没有自动安装、自动升级或发布步骤。程序尚未进行发行者签名，请核实来源和随附摘要。
 
-第一次点「运行分析」。要查看全部实机记录复算结果，点右上角「一键验收」。见[桌面操作卡](桌面使用.md)。
+第一次点「跟着做」或「运行分析」。要查看全部实机记录复算结果，点右上角「一键验收」。见[桌面操作卡](桌面使用.md)。
 
 ## 从源码先离线看案例
 

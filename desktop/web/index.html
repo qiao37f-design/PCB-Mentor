@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="app.css">
 <script defer src="icons.js"></script>
 <script defer src="board.js"></script>
+<script defer src="practice.js"></script>
 <script defer src="app.js"></script>
 </head>
 <body>
@@ -20,17 +21,17 @@
     <div><strong>智绘 PCB</strong><small>PCB-MENTOR</small></div>
   </div>
   <nav id="nav" aria-label="工作台"></nav>
-  <div class="side-end"><button data-action="help" id="guide">使用指南</button><span>v1.0.0-rc.2</span></div>
+  <div class="side-end"><button data-action="help" id="guide">使用指南</button><span>v1.0.0-rc.3</span></div>
 </aside>
 <main>
   <header><span class="crumb">工作台 <i>/</i> <b id="section">教学案例</b></span>
-    <button id="model" data-action="model"></button><button id="verify" data-action="verify">一键验收</button>
+    <button id="model" data-action="model"></button><button id="verify" title="复算内置样板，独立于当前参数" data-action="verify">一键验收</button>
   </header>
   <div id="body"><div id="content"><p class="loading">正在载入本机教学样板…</p></div></div>
 </main>
 </div>
 <dialog id="modal" aria-labelledby="diaTitle"></dialog>
-<dialog id="waiting"><div class="spinner"></div><strong id="stage">正在检查…</strong><span id="elapsed"></span><p id="patience"></p></dialog>
+<dialog id="waiting" aria-labelledby="stage" aria-describedby="patience"><div class="spinner"></div><strong id="stage" aria-live="polite">正在检查…</strong><span id="elapsed"></span><p id="patience"></p></dialog>
 <div id="toast" role="status"></div>
 </body>
 </html>

@@ -73,7 +73,7 @@ def engine(assets):
 
 def web(assets):
     target = assets / "web"
-    for name in ["index.html", "app.css", "icons.js", "board.js", "app.js"]:
+    for name in ["index.html", "app.css", "icons.js", "board.js", "practice.js", "app.js"]:
         output(target / name, (ROOT / "desktop/web" / name).read_bytes())
     for key, source in IMAGES.items():
         output(target / "images" / (key + ".png"), (ROOT / "reports" / (source + ".png")).read_bytes())
@@ -93,7 +93,7 @@ def compile_window(assets, qa):
             "/out:" + str(app)]
     args += ["/r:" + str(assets / "view" / ("Microsoft.Web.WebView2." + key + ".dll"))
              for key in ("Core", "WinForms")]
-    args += [str(sources / (f + ".cs")) for f in ["Program", "Studio", "Session", "Chooser"]]
+    args += [str(sources / (f + ".cs")) for f in ["Program", "Studio", "Session", "Chooser", "RecentTasks"]]
     if qa:
         args.extend(["/define:QUALITY_TEST", str(sources / "qa/Capture.cs")])
     subprocess.run(args, check=True)

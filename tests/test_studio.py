@@ -42,6 +42,19 @@ class DesktopWorkflow(Isolated):
         original = boards.sample("base")["board"]
         self.assertEqual(next(c["y"] for c in original["components"] if c["ref"] == "C1"), -1250)
 
+    def test_first_screen_differentiates_record_and_estimate(self):
+        self.assertIn("仅几何推演", self.execute("mcu", cap=120)["scope"])
+        self.assertIn("实机记录", self.execute("mcu", cap=165)["scope"])
+        self.assertIn("缺少铜图", self.execute("adc", variant="unknown")["scope"])
+
+    def test_custom_led_limit_not_rounded_or_marked_as_built(self):
+        for n, ohm in [("3.499999", 2000), ("3.5", 1000)]:
+            data = self.execute("led", text=QUESTIONS["M05"].replace("2mA", n+"mA"))
+            self.assertEqual(data["ohms"], ohm)
+            self.assertEqual(data["metrics"][0][1], n+" mA")
+            self.assertIsNone(data["agent"])
+            self.assertIn("尚未新建工程", data["scope"])
+
     def test_lock_rechecks_geometry(self):
         d = self.execute("mcu", locked=True)
         self.assertEqual((d["verdict"], d["board"], d["agent"]["sample"]), ("stop", "locked", "M02"))

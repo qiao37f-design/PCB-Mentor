@@ -21,7 +21,7 @@ function drawBoard(b, focus, task, check, unknown) {
     }
     function group(net,title,draw){
         const dim=focus && net!==focus;
-        parts.push(`<g opacity="${dim ? 0.23 : 1}"><title>${esc(title)}</title>${draw}</g>`);
+        parts.push(`<g data-net="${esc(net)}" opacity="${dim ? 0.23 : 1}"><title>${esc(title)}</title>${draw}</g>`);
     }
     function wire(n,l){
         if(focus===n) return "#ffd26b";
@@ -105,22 +105,42 @@ function drawBoard(b, focus, task, check, unknown) {
 
 // 指针缩放时保持所选焊盘在鼠标下，切换测量条件和原板时保留同一视野。
 class Inspector {
-    constructor(host,image,meter){
+    constructor(host,image,meter,chooseNet){
         this.host=host;this.image=image;this.meter=meter;
         this.reset();
-        let grab=null;
-        host.onwheel=e=>{e.preventDefault();this.zoom(e.deltaY<0?1.25:0.8,e)};
-        host.ondblclick=e=>this.scale>1 ? this.reset() : this.zoom(2.3,e);
+        let grab=null,pick=null,timer;
+        host.onwheel=e=>{
+            // 窄窗先让滚轮滚动页面，否则图下方的结论难以到达。
+            if(innerWidth<=750&&!host.closest(".large-view")&&!e.ctrlKey)return;
+            e.preventDefault();this.zoom(e.deltaY<0?1.25:0.8,e);
+        };
+        host.ondblclick=e=>{
+            clearTimeout(timer);
+            this.scale>1 ? this.reset() : this.zoom(2.3,e);
+        };
         host.onpointerdown=e=>{
             if(e.button!==0)return;
-            host.setPointerCapture(e.pointerId);
+            clearTimeout(timer);
+            const target=e.target.closest("[data-net]");
+            pick=target?.dataset.net?{target,x:e.clientX,y:e.clientY}:null;
+            if(e.isTrusted)host.setPointerCapture(e.pointerId);
             grab=[e.clientX-this.x,e.clientY-this.y];
         };
         host.onpointermove=e=>{
             if(!grab)return;
+            if(pick&&Math.hypot(e.clientX-pick.x,e.clientY-pick.y)>4)pick=null;
             this.x=e.clientX-grab[0];this.y=e.clientY-grab[1];this.paint();
         };
-        host.onlostpointercapture=host.onpointerup=host.onpointercancel=()=>{grab=null};
+        host.onpointerup=e=>{
+            const item=pick;
+            grab=pick=null;
+            if(!item||Math.hypot(e.clientX-item.x,e.clientY-item.y)>4)return;
+            // 双击应只缩放。若期间切换条件或图层，旧焊盘不再影响新图。
+            timer=setTimeout(()=>{
+                if(item.target.isConnected&&host.contains(item.target))chooseNet(item.target.dataset.net);
+            },270);
+        };
+        host.onlostpointercapture=host.onpointercancel=()=>{grab=pick=null};
         host.ondragstart=e=>e.preventDefault();
     }
     paint(){

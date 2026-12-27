@@ -1,4 +1,5 @@
 """桌面案例调用与命令行相同的检查。明确分开内存推演、保存重开实测及本次 EDA 操作。"""
+from decimal import Decimal
 from math import dist
 from src.agent.tasks import QUESTIONS
 from src.eda.client import Refusal, check, load, save
@@ -128,7 +129,7 @@ def led(a, out):
     save(out / "request.json", data)
     return result("R1 选用 %g kΩ" % (chosen["ohm"] / 1000),
                   "按电源上偏差和电阻下偏差计算，取 LED 压降下界为零。上界不代表实际亮度或工作电流。",
-                  [["设定上限", "%g mA" % current], ["保守上界", "%g mA" % chosen["i_upper_ma"]],
+                  [["设定上限", f"{Decimal(str(current)).normalize():f} mA"], ["保守上界", "%g mA" % chosen["i_upper_ma"]],
                    ["R1 功耗上界", "%.2f mW" % chosen["p_upper_mw"]]],
                   ["J1.1 经 R1 至 LED 阳极，阴极接 J1.2。R1 的物料编号为 " + chosen["supplier"] + "。",
                    "相同选型的 %d mA 样板实测连接 %d/3 网，DRC 明细 %d。此步未创建新工程。" %
@@ -164,5 +165,13 @@ def run(a, out):
     check(isinstance(name, str) and name in HANDLERS, "未知教学案例")
     data = HANDLERS[name](a, out)
     data["title"] = TITLES[name]
-    data["scope"] = "教学样板复算 · 本次未写入 EDA"
+    # 在第一屏就说明证据范围，特别是没有重开记录的自定义位移。
+    if name == "mcu" and data.get("measured") is False:
+        data["scope"] = "仅几何推演 · 无实机重开记录"
+    elif name == "led":
+        data["scope"] = "电阻核算 · 尚未新建工程"
+    elif name == "adc" and data["board"] == "unknown":
+        data["scope"] = "缺少铜图 · 暂无覆盖结论"
+    else:
+        data["scope"] = "实机记录复算 · 本次未改板"
     return data

@@ -123,6 +123,7 @@ internal sealed partial class Studio : Form
     {
         string op = Session.Field(req, "op");
         if (op == "state") return new { ok=true, state=session.State() };
+        if (op == "recent") return new { ok=true, rows=await Task.Run(() => session.Recent()) };
         if (op == "open") {
             session.Open(Session.Field(req,"id"), Session.Field(req,"which"));
             return new { ok=true };
@@ -162,7 +163,7 @@ internal sealed partial class Studio : Form
                 data["key"] = key;
                 data["consent"] = true;
             }
-        } else if (op != "verify") {
+        } else if (op != "verify" && op != "pairs" && op != "pin-example") {
             if (op != "doctor" && op != "inspect" && op != "build") throw new InvalidDataException();
             if (!File.Exists(session.Eda)) return new {ok=false,error="请先在「我的工程」里选择专业版程序。"};
             if (op == "inspect" && !File.Exists(session.Project))

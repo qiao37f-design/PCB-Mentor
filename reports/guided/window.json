@@ -1,0 +1,171 @@
+{
+  "version": "1.0.0-rc.3",
+  "time": "2026-12-27",
+  "scope": "独立构建，内置案例与本地历史回执，未登录或联网",
+  "traces": 56,
+  "restart_traces": 57,
+  "history_summary_after_reopen": true,
+  "checks": [
+    "旧档案上限、排序、字段筛选、非法日期及目录越界检查",
+    "00-guide",
+    "00-range",
+    "01-220",
+    "02-165",
+    "03-before",
+    "04-editor",
+    "04-focus",
+    "05-lock",
+    "05-three",
+    "05-preview",
+    "06-gap",
+    "06-continuous",
+    "07-unknown",
+    "08-rejected",
+    "09-repair",
+    "10-led",
+    "12-limited",
+    "13-four",
+    "13-led-summary",
+    "13-custom",
+    "13-slot",
+    "14-stack",
+    "14-eight",
+    "14-six",
+    "15-pin-example",
+    "16-search",
+    "17-history",
+    "17-filter",
+    "17-restore",
+    "18-contract",
+    "19-bad-proposal",
+    "20-good-proposal",
+    "22-first",
+    "22-result",
+    "22-practice",
+    "24-verify",
+    "25-pairs",
+    "26-carry-google",
+    "27-carry-openai",
+    "28-protect-draft",
+    "28-preserved",
+    "29-lesson",
+    "30-expand",
+    "31-picked",
+    "32-escape"
+  ],
+  "viewports": [
+    [
+      683,
+      460
+    ],
+    [
+      907,
+      567
+    ],
+    [
+      1280,
+      620
+    ]
+  ],
+  "horizontal_overflow": [],
+  "figures": {
+    "00-start": {
+      "sha256": "65e6fa3aef8f4db2079133b83cbd9a45d1ac6a2c11114921857f7cb0ce9b7bf5",
+      "size": [
+        1920,
+        930
+      ]
+    },
+    "01-220": {
+      "sha256": "46de747c2980dd17f5f2ff727c76c4d10838dc48d10e7486e50800f81ec5b77d",
+      "size": [
+        1920,
+        930
+      ]
+    },
+    "05-three": {
+      "sha256": "71d0c61055d163ef1bc02633c495b8aac67b812f201aefbf1dabd212c5beb69e",
+      "size": [
+        1920,
+        930
+      ]
+    },
+    "06-gap": {
+      "sha256": "417988614b32d7fdadb1c7be8b00236081fb5f02e9e38ee1ef90ff9570c7e520",
+      "size": [
+        1920,
+        930
+      ]
+    },
+    "08-rejected": {
+      "sha256": "02139ae5975b1d9bdf8b313d85dce3c2796053a1c443f26b9e828567438e1d28",
+      "size": [
+        1920,
+        930
+      ]
+    },
+    "10-led": {
+      "sha256": "6de3e7181953506ea0fa6428a19eaf2caaa3784ba77ed519d9dd6105a450e7b3",
+      "size": [
+        1920,
+        930
+      ]
+    },
+    "14-stack": {
+      "sha256": "bb95a15ab4fd18c0df5abeede68deb00442066e11ba2f7c3cb2576f41906d364",
+      "size": [
+        1920,
+        930
+      ]
+    },
+    "16-search": {
+      "sha256": "fb2442acc56323d97cf3bb3ceedaecc97e4a6bdfd4ec1f7eb3c5f636598176df",
+      "size": [
+        1920,
+        930
+      ]
+    },
+    "24-verify": {
+      "sha256": "13424dd13c18b3a9497c92c364e2221f2d1107321aaa5813d88630ff84ee2f01",
+      "size": [
+        1920,
+        930
+      ]
+    },
+    "25-pairs": {
+      "sha256": "d7a822e6682b65a5e88e101e4cedcc3869edd212fc876e1856e7b15593fa42fd",
+      "size": [
+        1920,
+        930
+      ]
+    },
+    "22-first": {
+      "sha256": "81033482d1c6a11d874dd588e1677a6dc3131d5986b571165337d25f24864cc8",
+      "size": [
+        1025,
+        690
+      ]
+    },
+    "30-expand": {
+      "sha256": "63b6fa9699fc574f914ae06bebc1e316698a99910d97e38136f963fb4ce864af",
+      "size": [
+        1920,
+        930
+      ]
+    },
+    "eda-led": {
+      "sha256": "639b38bd2fcddfe7a7966b73a8bffa49387d2d49d69d0c56cbe931dea2532a36",
+      "size": [
+        1109,
+        653
+      ]
+    },
+    "pinmap": {
+      "sha256": "763419db490c701f05bc75d6187f7fa4af4f02f4c6ea9bfd2d79a99f6542dec0",
+      "size": [
+        1440,
+        855
+      ]
+    }
+  }
+}

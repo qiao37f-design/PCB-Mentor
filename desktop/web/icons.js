@@ -1,5 +1,6 @@
 "use strict";
 const paths = {
+  "expand": "M3 9V3h6M15 3h6v6M3 15v6h6M21 15v6h-6",
   "cpu": "M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3",
   "wave": "M2 12h4l3-8 5 16 4-8h4",
   "breakwire": "M2 12h5m10 0h5M10 5L7 1m7 18 3 4M13 5l-3 8h4l-3 6M7 9v6m10-6v6",

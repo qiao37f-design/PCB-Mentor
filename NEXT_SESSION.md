@@ -33,3 +33,5 @@
 2026-12-27 01:13。首轮桌面验收已完成，详见 TEST_REPORT 最新小节和 reports/desktop。原始独立测试批次 desktop-1226-a 只供个人回读。已确认 build、inspect 的 8 个本次会话全部关闭，未遗留未知写入。GUI 回归脚本在 desktop/qa，ui-test-02 通过。下一步做实际进度反馈、解压版验证、可编辑样板与演示视频，保留旧候选和多层开发记录。未经许可不对外发布。
 
 2026-12-27 01:34。v1.0.0-rc.2 候选。执行 scripts/accept.py 189 项通过、6/6，scripts/paired.py 各 6/6，scripts/pack_windows.py 复验通过。ui-test-04 的 32 个窗口状态通过，film29c 对应交付成片。desktop-1226-a 为本机 Python 测试，第二批为嵌入解释器 4 mA，两个独立批次共 15 个隐藏窗口全部收回，无未确认写入。以 TEST_REPORT、reports/desktop 和上级交付目录中的摘要为准。保留本版和旧版，下一步在本机存档复验后独立处理 V3 专项模型。公开前仍需本人决定许可与发布。
+
+2026-12-27 15:36。已复验 rc.2 解压源码 189 项。新版前述 210 项、6/6、4 项多层及两家各 6 题通过，详见 TEST_REPORT 与 reports/guided。验收命令 scripts/accept.py、scripts/paired.py、mentor.py stack-check。上次构建 ui-test-07，两次窗口测试完成。runs/pin-read34a 的三个本次隐藏会话均已关闭，未遗留写入。当前需制作图文报告、竞争力分析并独立打包。保留 v1.0.0-rc.2、v1.0.0-rc.1，未经授权不发布。

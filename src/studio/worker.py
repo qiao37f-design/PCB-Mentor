@@ -7,7 +7,9 @@ import sys
 from src.agent.workflow import LESSONS
 from src.eda.client import Refusal, check, fresh_dir, now, save
 from src.inspection import case05, suite
-from . import cases, eda
+from src.eda.flow import HOME
+from src.eda.client import load
+from . import cases, eda, paired
 from .receipt import receipt
 
 
@@ -25,7 +27,7 @@ def verify(out, progress):
     count, total = summary["passed"], summary["total"]
     steps = [("通过 · " if x["passed"] else "失败 · ") + x["title"] for x in summary["tests"].values()]
     return cases.result("核心复核 %d / %d，多层对照 %d 项" % (count, total, stack["checks"]),
-                        "本次读取已有重开记录重新计算，不启动编辑器或模型。展开报告查看各项证据。",
+                        "只核对内置样板，与当前参数和个人工程无关。未启动编辑器或模型。",
                         [["核心检查", "%d / %d" % (count, total)], ["多层对照", str(stack["checks"])],
                          ["外部调用", "0 次"]], steps + ["六层、八层、开槽、修复四组实机数据的离线对照。"],
                         title="一键验收", scope="本机复算 · 保留失败项", agent=None,
@@ -43,6 +45,13 @@ def execute(req, out, progress):
         result = cases.run(data, out)
         if result.get("agent"):
             result["lesson"] = LESSONS[result["agent"]["sample"]]
+    elif op == "pin-example":
+        progress("复算 F3 样板的原理图与焊盘归属")
+        sample = load(HOME / "examples/case03/F3.json")
+        result = eda.pin_report(sample["sch"], sample["board"], fresh_dir(out / "inspect"))
+    elif op == "pairs":
+        progress("核对同一题面和两家模型的历史提案")
+        result = paired.comparison()
     elif op == "verify":
         result = verify(out, progress)
     else:

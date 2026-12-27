@@ -1,0 +1,32 @@
+[
+  {
+    "sample": "led4",
+    "version": "4.1.78",
+    "layers": 2,
+    "parts": 3,
+    "matched": 6,
+    "unresolved": 0,
+    "empty": 0,
+    "different": 0,
+    "drc": 0,
+    "networks": 3,
+    "mm": 14.8438,
+    "unchanged_files": 5,
+    "closed": 2
+  },
+  {
+    "sample": "stack8",
+    "version": "4.1.78",
+    "layers": 8,
+    "parts": 10,
+    "matched": 28,
+    "unresolved": 0,
+    "empty": 0,
+    "different": 0,
+    "drc": 0,
+    "networks": 9,
+    "mm": 203.842,
+    "unchanged_files": 5,
+    "closed": 1
+  }
+]

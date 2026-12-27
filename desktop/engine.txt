@@ -53,6 +53,7 @@ reports/gemini/a.json
 reports/gemini/b.json
 reports/model/board165.png
 reports/model/capture165.json
+reports/model/paired.json
 reports/model/replies/M01.json
 reports/model/replies/M02.json
 reports/model/replies/M03.json
@@ -81,6 +82,7 @@ src/inspection/case04.py
 src/inspection/case05.py
 src/inspection/controller.py
 src/inspection/controller_view.py
+src/inspection/pinmap.py
 src/inspection/plane_view.py
 src/inspection/probe.py
 src/inspection/reference.py
@@ -108,6 +110,7 @@ src/reporting/dashboard.html
 src/reporting/dashboard.py
 src/reporting/evidence.py
 src/reporting/indicator.py
+src/reporting/pinmap.py
 src/reporting/stack.py
 src/routing/acquisition.py
 src/routing/clearance.py
@@ -120,5 +123,6 @@ src/studio/boards.py
 src/studio/cases.py
 src/studio/eda.py
 src/studio/models.py
+src/studio/paired.py
 src/studio/receipt.py
 src/studio/worker.py

@@ -32,7 +32,16 @@ def main(folder):
         if data["verdict"] != "ok":
             tests = json.loads((root / "复核/checks/summary.json").read_text(encoding="utf8"))["tests"]
             raise ValueError([v["error"] for v in tests.values() if not v["passed"]])
+        pins = run(folder, root / "试读", {"op": "pin-example"})
+        if (not (root / "试读/inspect/pinmap.html").is_file() or pins["verdict"] != "warn" or
+                [m[1] for m in pins["metrics"]] != ["8", "0 / 0", "2"]):
+            raise ValueError("未识别端子同网但仍有断点的反例")
+        pair = run(folder, root / "同题", {"op": "pairs"})
+        if pair.get("experiment", {}).get("external_calls") != 0 or pair["metrics"][-1][1] != "2 题":
+            raise ValueError("同题复核的调用边界或早期拦截项有变")
         for index, (case, args, key, target) in enumerate([
+                ("mcu", {"cap": 165, "mode": "pair-google"}, "reduction", 8.382),
+                ("mcu", {"cap": 120}, "measured", False),
                 ("mcu", {"cap": 165}, "reduction", 8.382), ("mcu", {"locked": True}, "verdict", "stop"),
                 ("adc", {"variant": "unknown"}, "verdict", "info"),
                 ("fault", {"variant": "rejected"}, "verdict", "stop"),

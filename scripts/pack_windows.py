@@ -52,7 +52,7 @@ def audit_release(folder, deps):
         name = "resources/engine/" + item
         expected.add(name)
         check(hashes.get(name) == digest(ROOT / item), "计算资源缺失或不匹配 " + item)
-    for item in ("index.html","board.js","icons.js","app.css","app.js"):
+    for item in ("index.html","board.js","icons.js","app.css","practice.js","app.js"):
         name = "resources/web/" + item
         expected.add(name)
         check(hashes.get(name) == digest(ROOT / "desktop/web" / item), "界面资源缺失或不匹配 " + item)

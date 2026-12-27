@@ -2,6 +2,7 @@
 from http.client import HTTPSConnection
 from src.agent.gemini import google, packet, request
 from src.agent.tasks import authorize
+from . import paired
 from src.eda.client import check, load
 from src.eda.flow import HOME
 
@@ -42,6 +43,9 @@ def propose(sample, args):
     if source == "recorded":
         raw, name = recorded(sample, text)
         label = "历史提案复核 · " + name
+    elif source in paired.MODES:
+        raw, name = paired.selected(sample, source)
+        label = "历史同题 · " + name
     elif source == "paste":
         raw, label = args.get("reply"), "手动粘贴 · 未验证来源"
     else:

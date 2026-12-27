@@ -7,8 +7,8 @@ using System.Resources;
 
 [assembly: AssemblyTitle("智绘 PCB")]
 [assembly: AssemblyProduct("PCB-Mentor")]
-[assembly: AssemblyVersion("1.0.0.2")]
-[assembly: AssemblyInformationalVersion("1.0.0-rc.2")]
+[assembly: AssemblyVersion("1.0.0.3")]
+[assembly: AssemblyInformationalVersion("1.0.0-rc.3")]
 [assembly: NeutralResourcesLanguage("zh-CN")]
 
 internal static class Program

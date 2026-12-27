@@ -64,12 +64,46 @@ internal sealed partial class Studio
         await Save(label);
     }
 
+    // 这些格式负例只写入单独测试目录，永远不会进入可见的任务历史。
+    void CheckArchive()
+    {
+        string path = Path.Combine(traceRoot, "only-format-tests");
+        Directory.CreateDirectory(path);
+        var js = Session.Serializer();
+        for (int i=0;i<38;i++) {
+            string id = "20000101-0000"+i.ToString("D2")+"-0000000000";
+            string folder = Directory.CreateDirectory(Path.Combine(path,id)).FullName;
+            var fixture = new {
+                title = "中文标题", scope = "格式测试", note = "仅用于边界检查",
+                heading = i==34 ? new string('x',512) : "文字"+i, verdict = i==35 ? "bad" : "ok",
+                metrics = new[]{new[]{"测试","1"}}, privateField = "不得穿过投影" };
+            var text = i==36 ? "[]" : i==37 ? new string('x',131073) : js.Serialize(fixture);
+            File.WriteAllText(Path.Combine(folder,"result.json"),text);
+        }
+        var rows = RecentTasks.Read(path,new [] {"20000101-000033-0000000000"});
+        if (rows.Length!=30 || js.Serialize(rows).Contains("不得穿过投影") ||
+            !js.Serialize(rows[0]).Contains("文字32") || !js.Serialize(rows[29]).Contains("文字3"))
+            throw new InvalidDataException("记录范围或排序错误");
+        foreach (string bad in new [] {"..", @"..\runs", "20000101-000000-0000000000.", "20000231-123456-ffffffffff"}) {
+            if (bad.Contains("20000231")) Directory.CreateDirectory(Path.Combine(path,bad));
+            if (RecentTasks.Allowed(path,bad)) throw new InvalidDataException("历史路径检查失败");
+        }
+        Trace("通过 旧档案上限、排序、字段筛选、非法日期及目录越界检查");
+    }
+
     async void TestPage(object source, CoreWebView2NavigationCompletedEventArgs ev)
     {
         if (!ev.IsSuccess) return;
         try {
             await WaitFor("document.documentElement.dataset.ready==='true'",20);
+            CheckArchive();
             await Save("00-start");
+            await Act("practice");
+            await Expect("progressForCase().finished===0&&$('modal').innerText.includes('还没运行')","00-guide");
+            await Act("close");
+            await Eval("$('cap').value=221;$('cap').dispatchEvent(new Event('input',{bubbles:true}))");
+            await Expect("$('run').disabled&&!$('feedback').hidden&&!historyRows.length","00-range");
+            await Act("cap","220");
             await Act("run");
             await Expect("outcome?.result?.reduction===11.176","01-220");
             await Act("cap","165");
@@ -89,21 +123,25 @@ internal sealed partial class Studio
             await Eval("$('lock').click()");
             await Act("run");
             await Expect("outcome?.result?.verdict==='stop'","05-lock");
+            await Act("practice");
+            await Expect("progressForCase().finished===3&&$('modal').innerText.includes('8.893 mm')&&$('modal').innerText.includes('0 mil')","05-three");
+            await Act("close");
+            await Act("reset");
+            await Act("cap","120");
+            await Act("run");
+            await Expect("outcome?.result?.measured===false&&$('result').innerText.includes('仅几何推演')&&boardKey()==='preview'","05-preview");
             await Act("go","adc");
             await Act("run");
             await Expect("outcome?.result?.verdict==='warn'","06-gap");
-            await Act("variant","continuous");
-            await Act("run");
+            await Act("try","continuous");
             await Expect("outcome?.result?.verdict==='ok'","06-continuous");
-            await Act("variant","unknown");
-            await Act("run");
+            await Act("try","unknown");
             await Expect("outcome?.result?.verdict==='info'","07-unknown");
             await Act("go","fault");
             await Act("variant","rejected");
             await Act("run");
             await Expect("outcome?.result?.verdict==='stop'","08-rejected");
-            await Act("variant","repair");
-            await Act("run");
+            await Act("try","repair");
             await Expect("outcome?.result?.verdict==='ok'","09-repair");
             await Act("go","led");
             await Act("run");
@@ -114,24 +152,42 @@ internal sealed partial class Studio
             await Act("close");
             await Act("current","1");
             await Act("run");
-            await Expect("outcome?.ok===false","12-limited");
-            await Act("current","4");
-            await Act("run");
+            await Expect("outcome?.kind==='NoSuitableResistor'&&progressForCase().finished===2&&!document.querySelector('[data-action=prepare]')","12-limited");
+            await Act("try","4");
             await Expect("outcome?.result?.ohms===1000","13-four");
+            await Act("practice");
+            await Expect("progressForCase().finished===3&&$('modal').innerText.includes('1.75 mA')","13-led-summary");
+            await Act("close");
+            await Eval("$('request').value=textLED(3.5);$('request').dispatchEvent(new Event('input',{bubbles:true}))");
+            await Act("run");
+            await Expect("outcome?.result?.ohms===1000&&!document.querySelector('[data-action=compare]')&&!question()","13-custom");
             await Act("go","stack");
             await Act("run");
             await Expect("outcome?.result?.verdict==='warn'","13-slot");
-            await Act("variant","patch");
-            await Act("run");
+            await Act("try","patch");
             await Expect("outcome?.result?.verdict==='ok'","14-stack");
+            await Act("try","eight");
+            await Expect("outcome?.result?.board==='eight'","14-eight");
+            await Act("try","six");
+            await Expect("outcome?.result?.board==='six'&&progressForCase().finished===4","14-six");
             await Act("go","project");
             await Save("15-project");
+            await Act("pin-example");
+            await Expect("$('modal').open&&historyRows[0]?.result?.pins&&historyRows[0].result.verdict==='warn'&&$('modal').querySelector('[data-value=pinmap]')","15-pin-example");
+            await Act("close");
             await Act("go","library");
             await Eval("$('search').value='去耦'; $('search').dispatchEvent(new Event('input',{bubbles:true}));");
             await Expect("$('matches').querySelectorAll('details').length>0","16-search");
             await Act("go","log");
-            await Save("17-history");
+            await Expect("$('recentNow').querySelectorAll('h3').length===historyRows.length","17-history");
+            await Eval("$('filter').value='主控';$('filter').dispatchEvent(new Event('input',{bubbles:true}))");
+            await Expect("$('recentNow').querySelectorAll('h3').length===4","17-filter");
+            object[] saved = new Session(home).Recent();
+            Trace("新会话可见的真实本机摘要 "+saved.Length);
+            if (saved.Length < 16) throw new InvalidDataException("旧任务摘要不足");
             await Act("go","mcu");
+            await Expect("draft.cap===120&&outcome?.result?.measured===false","17-restore");
+            await Act("reset");
             await Act("model");
             await Save("18-model");
             await Eval("$('source').scrollIntoView({block:'center'})");
@@ -152,13 +208,56 @@ internal sealed partial class Studio
             await Save("21-small");
             ClientSize=new Size(1024,690);
             await Save("22-narrow");
+            await Act("reset");
+            await Expect("$('run').getBoundingClientRect().bottom<=innerHeight+1","22-first");
+            await Act("run");
+            await Expect("outcome?.result?.measured&&$('result').getBoundingClientRect().bottom<=innerHeight+1","22-result");
+            await Act("practice");
+            await Expect("$('modal').open&&$('modal').scrollWidth<=$('modal').clientWidth","22-practice");
+            await Act("close");
             ClientSize=new Size(1920,930);
+            await Eval("$('body').scrollTop=0");
             await Act("verify");
             await WaitFor("$('waiting').open",4);
             await Save("23-wait");
             await WaitFor("$('stage').textContent.includes('5 / 7')",80);
             await Save("23-progress");
-            await Expect("$('modal').open && historyRows[0]?.result?.verdict==='ok'","24-verify");
+            await Expect("$('modal').open && historyRows[0]?.result?.verdict==='ok' && $('modal').innerText.includes('内置样板')","24-verify");
+            await Act("close");
+            await Act("go","pairs");
+            await Act("pairs");
+            await Expect("pairRow?.result?.experiment?.rows?.length===6&&document.querySelectorAll('.pair .warn').length===2","25-pairs");
+            await Eval("document.querySelectorAll('.pair')[0].open=false;document.querySelectorAll('.pair')[2].open=true");
+            await Save("25-access");
+            await Act("carry","M03-1");
+            await Expect("current==='adc'&&outcome?.result?.agent?.source==='pair-google'&&outcome?.result?.verdict==='warn'","26-carry-google");
+            await Act("go","pairs");
+            await Act("carry","M02-0");
+            await Expect("current==='mcu'&&outcome?.result?.agent?.source==='pair-openai'&&outcome?.result?.verdict==='stop'","27-carry-openai");
+            await Act("go","pairs");
+            await Act("carry","M05-1");
+            await Expect("$('modal').open&&$('modal').innerText.includes('自定义输入')","28-protect-draft");
+            await Act("close");
+            await Act("go","led");
+            await Expect("draft.text===textLED(3.5)&&outcome.result.ohms===1000","28-preserved");
+            await Act("go","mcu");
+            await Act("reset");
+            await Act("practice");
+            await Act("try","220");
+            await Expect("outcome?.result?.reduction===11.176","29-lesson");
+            await Act("expand");
+            await Expect("$('viewer').classList.contains('large-view')&&document.querySelector('aside').inert","30-expand");
+            await Eval("(()=>{const x=$('art').querySelector('[data-net=VDD33]');for(const t of ['pointerdown','pointerup'])x.dispatchEvent(new PointerEvent(t,{bubbles:true,button:0}))})()");
+            await Expect("focus==='VDD33'&&$('net').value==='VDD33'","31-picked");
+            await Eval("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))");
+            await Expect("!$('viewer').classList.contains('large-view')&&!document.querySelector('aside').inert","32-escape");
+            await Act("go","log");
+            await WaitFor("!pending&&current==='log'",10);
+            if (await Eval("previous.length>0") == "true") {
+                await Act("previous","0");
+                await Expect("$('modal').open&&!$('modal').querySelector('[data-action=editor]')&&$('modal').querySelector('[data-value=archived]')","33-previous");
+                await Act("close");
+            }
             Trace("全部通过");
         } catch (Exception ex) {
             Trace("失败 "+ex.ToString());

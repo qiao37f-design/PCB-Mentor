@@ -314,3 +314,67 @@ dialog#waiting p#patience {
  #shell{grid-template-columns:100px minmax(0,1fr)}
  #content{padding-inline:11px}
 }
+
+.practice-entry,.lesson-action{border:1px solid #b5dfd6;background:#e6f6f1;color:#00695c;font-weight:600;font-size:13px}
+.practice-entry:hover,.lesson-action:hover{background:#d1f1e8;border-color:#74bfb2}
+.practice-progress{display:flex;align-items:center;gap:16px;margin:16px 0;color:var(--teal);font-size:13px}
+.practice-progress progress{height:8px;flex:1;accent-color:var(--teal)}
+.practice-list{padding:0!important;list-style:none;margin:0}
+.practice-list li{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-top:1px solid var(--line);gap:12px}
+.practice-list .status{margin-left:12px}
+.practice-list p{font-weight:600;color:var(--ink);margin-block:6px 2px}
+.practice-list .waiting{color:var(--muted);background:var(--faint)}
+.step-buttons{display:flex;gap:5px;align-items:center}
+#feedback{font-size:13px;color:#992f33;line-height:1.5}
+[aria-invalid=true]{border-color:#b94338!important;background:#fff9f7}
+.records .field{padding-block:11px;margin:0}
+.records h3{font-size:14px;overflow-wrap:anywhere;margin-top:5px}
+.records{margin-top:12px}
+dd{white-space:normal;overflow-wrap:anywhere}
+.modal-content{overflow-wrap:anywhere}
+@media(max-width:850px){
+    .practice-entry{padding:6px 9px;font-size:12px}
+    .page-title{gap:8px}
+    .page-title>div{flex:1;min-width:215px}
+    .step-buttons{flex-direction:column-reverse}
+    .practice-list .status{margin-left:5px}
+}
+
+.pair{margin-top:10px}
+.pair .field{margin-block:0;padding-block:10px}
+.pair summary .status{margin-left:12px}
+.pair summary b{min-width:54px}
+.pair p{margin-block:3px}
+.pair .field strong{font-size:13px}
+@media(max-height:660px) and (min-width:1001px){
+    nav h4:not(:first-child){padding-top:10px}
+    nav h4{margin:8px 0}
+    nav button{margin-block:1px}
+}
+
+.canvas-card.large-view{position:fixed;inset:0;z-index:10;grid-template-rows:auto minmax(0,1fr) auto;border:none;border-radius:0;min-height:0}
+#expand{margin-left:4px;border-left:1px solid #456171;border-radius:0 6px 6px 0}
+#art [data-net]:not([data-net=""]){cursor:pointer}
+#art [data-net]:hover{filter:brightness(1.2)}
+#toast{z-index:12}
+@media(max-width:510px){
+    .canvas-top{flex-wrap:wrap;padding-block:4px;gap:4px}
+    .canvas-top #tabs button,.canvas-top .flip{font-size:12px;padding:4px 6px}
+    .canvas-bottom{font-size:11px}
+}
+
+@media(max-width:750px){
+    .conditions{order:-1}
+    .columns{grid-template-columns:1fr}
+    .work{min-height:0}
+    .page-title p{font-size:12px}
+    .practice-entry{align-self:flex-start}
+}
+@media(max-width:750px) and (max-height:545px){
+    .conditions{padding:11px 14px}
+    .conditions .card-title h2{font-size:15px}
+    .page-title{margin-bottom:6px}
+    #inputs{gap:5px}
+    .origin{min-height:19px}
+    .work{gap:9px}
+}

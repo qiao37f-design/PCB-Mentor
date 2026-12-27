@@ -39,6 +39,19 @@ class Indicator(unittest.TestCase):
         with self.assertRaisesRegex(Refusal,"电阻"):
             select(parse(self.text.replace("4 mA","1 mA")))
 
+    def test_current_limits_must_survive_numeric_roundtrip(self):
+        # 不能把略低于 1.75 mA 的严格限制放宽为 1.75 mA。
+        for n in ("1.749999999999999999", "3.4999999999999999999", "0."+"0"*400+"1"):
+            with self.subTest(n=n), self.assertRaisesRegex(Refusal, "精度"):
+                parse(self.text.replace("4 mA", n+" mA"))
+
+    def test_exact_current_boundaries(self):
+        for n, ohm in [("1.750", 2000), ("3.499999", 2000), ("3.50", 1000)]:
+            req = parse(self.text.replace("4 mA", n+" mA"))
+            self.assertEqual(select(req)[1]["ohm"], ohm)
+        with self.assertRaisesRegex(Refusal, "1.75 mA"):
+            select(parse(self.text.replace("4 mA", "1.74999 mA")))
+
     def test_pin_polarity(self):
         parts=self.read["sch"]["parts"]
         c=next(c for c in parts if c["ref"]=="D1")

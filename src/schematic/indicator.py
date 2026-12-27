@@ -2,13 +2,17 @@
 import re
 import unicodedata
 from decimal import Decimal as D
-from src.eda.client import check,load,save
+from src.eda.client import Refusal,check,load,save
 from src.eda.flow import create,HOME
 
 RESISTORS = (
     ("C21190","0603WAF1001T5E",1000),
     ("C22975","0603WAF2001T5E",2000),
 )
+
+
+class NoSuitableResistor(Refusal):
+    """单独标记确实无合适物料的情况，不能把任意解析失败算作拦截成功。"""
 
 
 def parse(text):
@@ -36,7 +40,9 @@ def parse(text):
     check(set(fields)==set(grammar),"请先补充"+"、".join(prompts[k] for k in grammar if k not in fields))
     check("直流" in text or "DC" in text,"必须给出直流电源")
     limit=D(fields["limit"][0])
-    check(0<limit<=4,"本例电流上限仅支持 0 至 4 mA 范围内的正数")
+    check(0<limit<=4,"电流上限应大于 0 且不超过 4 mA")
+    # 工程数据使用十进制文本与 JSON 数字往返。不得向上舍入后放行更严的上限。
+    check(D(str(float(limit))) == limit, "电流上限精度过高，请明确可表示的 mA 数值再试")
     return dict(v=float(fields["power"][0]),tolerance_percent=float(fields["power"][1]),
                 limit_ma=float(limit),layers=2,led="KT-0603R",connector_pitch_mm=2.54,plus="J1.1",ground="J1.2")
 
@@ -55,7 +61,9 @@ def select(req):
                             p_upper_mw=float(power),eligible=ok,footprint="R0603",
                             source="https://www.lcsc.com/product-detail/"+code+".html"))
     eligible=[row for row in options if row["eligible"]]
-    check(eligible,"两种电阻都不能保证要求的电流上界，停止绘制")
+    if not eligible:
+        raise NoSuitableResistor("两种电阻都不能保证要求的电流上界。可选电阻能保证的最低上界为 %g mA，已停止绘制。" %
+                                 min(row["i_upper_ma"] for row in options))
     return options,eligible[0]
 
 

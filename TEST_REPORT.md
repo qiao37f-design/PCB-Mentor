@@ -94,3 +94,11 @@
 - 随包运行时从中文路径执行本机 doctor、build、inspect。4 mA 设计使用 C21190，1 kΩ，3/3 网，0 短路和 0 DRC 明细。5 份文件的独立编辑副本与验收版本一致。7 个隐藏会话全部收回，0 次未确认写入。见[独立读回数据](reports/desktop/portable-led-readback.json)。可见编辑交接只做模拟回执测试，用户本人窗口未自动打开。
 - `scripts/demo_windows.py` 合成影片，首版因 PNG 像素格式切换在 57.041667 到 71 s 出现帧间断，弃用。改用统一 RGB 格式，最后用 ui-test-04 重录的 22 组画面在 film29c 输出。FFprobe 确认 95 s、24 fps、1920×1080、2,280 帧，最大相邻间隔 0.041667 s。无音轨。影片 SHA-256 为 `9006d14c1f9041261a617fedfb46b8126b319d0b7e445b29efe2f23650fa5639`。
 - 工程状态、API 限制和安装环境见[桌面记录](reports/desktop/README.md)。未在第二台电脑测试，未使用真实 DeepSeek 密钥，未上传、打样、采购或验证实物。
+
+## 2026-12-27　v1.0.0-rc.3 桌面易用性与工程复核
+
+命令 `py -3 -X utf8 scripts/accept.py` 在 runs/verify-20261227-110314-gmgimws4 运行 210 项，72.308 秒通过。核心 6/6 用时 14.516 秒。scripts/paired.py 对两家各 6/6。单独的 mentor.py --out runs/stack-review34 stack-check 四项通过。脚本假设全部依赖已按文档准备。详见[新版测试记录](reports/guided/README.md)。
+
+ui-test-07 运行同一内部测试程序两次。首次 56 个画面，46 道显式检查，三种窗口尺寸均无页面横向滚动。第二次 57 个画面，额外复核旧摘要未恢复编辑权限。用隔离浏览器检查离线 F3 网名表，按 BUS_B、R1、无匹配项、清空、390 像素宽及打印逐项通过。网名仍齐全的断线板需检查铜连接。合成边界与真实读数另见 tests/test_pinmap.py。
+
+使用 runs/pin-beta-1 的自带工作进程，只读打开两份自建工程的独立副本，输出 runs/pin-read34a。专业版 4.1.78 实测两层指示灯板 6 个、八层采集板 28 个端子网名一致，分别 3、9 网。两份原件各 5 个文件摘要不变，临时会话 2+1 均关闭。无未确认写入。早期错误摘要提取器假设 summary.json 有 offline 字段，已通过回读改用 external_calls，逐份对照现有 14 张素材，未覆盖。

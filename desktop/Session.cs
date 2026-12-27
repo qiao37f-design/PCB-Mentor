@@ -17,6 +17,7 @@ internal sealed class Session
     {
         Root = Path.Combine(home, "Runs");
         Directory.CreateDirectory(Root);
+        if (!RecentTasks.Plain(Root)) throw new InvalidDataException();
         foreach (string candidate in new [] {
             Environment.GetEnvironmentVariable("LCEDA_PRO"),
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "lceda-pro", "lceda-pro.exe"),
@@ -57,7 +58,8 @@ internal sealed class Session
 
     internal async Task<Map> Run(Map packet, Action<string> stage)
     {
-        string id = DateTime.Now.ToString("yyyyMMdd-HHmmss") + "-" + Guid.NewGuid().ToString("N").Substring(0,10);
+        if (!RecentTasks.Plain(Root)) throw new InvalidDataException();
+        string id = DateTime.Now.ToString("yyyyMMdd-HHmmss", System.Globalization.CultureInfo.InvariantCulture) + "-" + Guid.NewGuid().ToString("N").Substring(0,10);
         string output = Path.Combine(Root, id);
         var start = new ProcessStartInfo {
             FileName=Path.Combine(Program.Assets, "runtime", "python.exe"),
@@ -102,8 +104,14 @@ internal sealed class Session
         return last;
     }
 
+    internal object[] Recent()
+    {
+        return RecentTasks.Read(Root, records.Keys);
+    }
+
     internal string EditFile(string id)
     {
+        if (!RecentTasks.Allowed(Root, id)) throw new InvalidDataException();
         if (!designs.ContainsKey(id) || !records.ContainsKey(id)) throw new InvalidDataException();
         var root = new DirectoryInfo(Path.Combine((string)records[id], "editable"));
         DirectoryInfo[] children = root.GetDirectories();
@@ -123,15 +131,20 @@ internal sealed class Session
         return new Map { {"op","edit"}, {"approved",true}, {"eda",designs[id]}, {"project",file} };
     }
 
-    // 网页只能打开本次运行中已登记的固定报告和目录。不能拼接文件名或执行命令。
+    // 旧记录只允许打开固定任务目录。本次产生的报告仍需登记后才能直接打开。
     internal void Open(string id, string which)
     {
+        if (!RecentTasks.Plain(Root)) throw new InvalidDataException();
         string destination = Root;
-        if (which != "root") {
+        if (which != "root" && !RecentTasks.Allowed(Root, id)) throw new InvalidDataException();
+        if (which == "archived") {
+            destination = Path.Combine(Root,id);
+        } else if (which != "root") {
             if (!records.ContainsKey(id)) throw new InvalidDataException();
             string folder = (string)records[id];
             switch (which) {
                 case "report": destination = Path.Combine(folder, "report.html"); break;
+                case "pinmap": destination = Path.Combine(folder, "inspect", "pinmap.html"); break;
                 case "checks": destination = Path.Combine(folder, "checks", "index.html"); break;
                 case "stack": destination = Path.Combine(folder, "stack", "index.html"); break;
                 case "folder": destination = folder; break;
@@ -141,7 +154,10 @@ internal sealed class Session
                 default: throw new InvalidDataException();
             }
         }
-        if (!Directory.Exists(destination) && !File.Exists(destination)) throw new FileNotFoundException();
+        if (which == "report" || which == "checks" || which == "stack" || which == "pinmap") {
+            if (!RecentTasks.Plain(Path.GetDirectoryName(destination)) || !File.Exists(destination) ||
+                (File.GetAttributes(destination) & FileAttributes.ReparsePoint) != 0) throw new FileNotFoundException();
+        } else if (!RecentTasks.Plain(destination)) throw new DirectoryNotFoundException();
         Process.Start(new ProcessStartInfo(destination) { UseShellExecute=true });
     }
 }

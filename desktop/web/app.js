@@ -7,7 +7,7 @@ const examples=[
     ["led","bulb","指示灯设计","从需求设计 LED 指示板","输入直流供电和限流条件，核算电阻，按需新建可编辑工程。"],
     ["stack","layers","多层板补铜","六层与八层参考地","对照实际启用的铜层和补铜范围，单独核对主干与尾段。"]
 ];
-const tools=[["project","folder","我的工程"],["library","book","知识与规则"],["log","clock","任务记录"]];
+const tools=[["project","folder","我的工程"],["pairs","spark","双模型对照"],["library","book","知识与规则"],["log","clock","任务记录"]];
 const variants={
     adc:[["gap","存在缺口","主干跨过参考地缺口"],["continuous","连续铜面","比对同走线的完整铜面"],["unknown","缺少铜图","检查证据不足时如何判断"]],
     fault:[["repair","完整补线","恢复 BUS_B 的断点"],["rejected","仅修一半","检查剩余断口和回退"]],
@@ -15,7 +15,8 @@ const variants={
 };
 const evidence={base:"base",modified:"modified",short:"short",locked:"locked",continuous:"continuous",gap:"gap",F3:"F3",repair:"repair",rejected:"rejected","2mA":"led2","4mA":"led4"};
 const schematics={mcu:"stmSch",adc:"adcSch"};
-let catalog, state={}, current="mcu", outcome=null, inspector, focus="", layer="vector", compare=false, draft, historyRows=[], pending, toastId;
+const pages=new Map();
+let previous=[],catalog, state={}, current="mcu", outcome=null, inspector, focus="", layer="vector", compare=false, draft, historyRows=[], pending, toastId;
 const button=(act,body,cls="",data="",attr="")=>`<button data-action="${act}" class="${cls}" data-value="${esc(data)}" ${attr}>${body}</button>`;
 const I=(key,title)=>icon(key)+`<span>${esc(title)}</span>`;
 const navLink=([key,i,t])=>button("go",I(i,t),current===key ? "on":"",key,'title="'+t+'" '+(current===key?'aria-current="page"':""));
@@ -51,33 +52,37 @@ function common(){
     $("verify").innerHTML=I("shield","一键验收");
     $("guide").innerHTML=I("help","使用指南");
 }
-function go(name){
+function go(name,reset=false){
+    if(draft&&actTitle()&&!reset)pages.set(current,{draft,outcome,compare,layer,focus});
     current=name;
     draft={cap:220,locked:false,variant:{adc:"gap",fault:"repair",stack:"slot"}[name],text:textLED(2)};
     outcome=null;compare=false;layer="vector";focus="";
+    if(!reset&&pages.has(name))({draft,outcome,compare,layer,focus}=pages.get(name));
     redraw();$("body").scrollTop=0;
+    if(name==="log")loadPrevious().catch(()=>archiveUnavailable());
 }
 function redraw(){
     common();
     if(actTitle())renderCase();
     else if(current==="project")projectPage();
     else if(current==="library")libraryPage();
+    else if(current==="pairs")pairsPage();
     else logPage();
 }
 function inputs(){
     if(current==="mcu"){
         const lock=draft.locked;
-        return `<label class="sub" for="cap">C1 移动上限 <span>1 mil = 0.0254 mm</span></label>
+        return `<label class="sub" for="cap">C1 位移上限 <span>1 mil = 0.0254 mm</span></label>
             <div class="segment caps">${[220,165,120].map(n=>button("cap",n+" mil",draft.cap===n?"picked":"",n,lock?"disabled":"")).join("")}</div>
-            <label class="custom">自定义上限<div><input id="cap" type="number" min="1" max="220" step="1" value="${draft.cap}" ${lock?"disabled":""}> mil</div></label>
+            <label class="custom">自定义上限<div><input id="cap" type="number" aria-describedby="feedback" required min="1" max="220" step="1" value="${draft.cap}" ${lock?"disabled":""}> mil</div></label>
             <label class="lock">${icon("lock",17)} 锁定 C1<input id="lock" type="checkbox" role="switch" ${lock?"checked":""}></label>
             <p class="hint">${lock?"切换到已锁定样板，检查软件能否拒绝移动。":"保持 J1、J2、U1 不动，只允许缩短两端的末段走线。"}</p>`;
     }
     if(current==="led"){
         return `<label class="sub" for="request">设计需求<span>仅在本机解析</span></label>
-            <textarea id="request" maxlength="320" rows="4" spellcheck="false">${esc(draft.text)}</textarea>
+            <textarea id="request" aria-describedby="feedback" required maxlength="320" rows="4" spellcheck="false">${esc(draft.text)}</textarea>
             <div class="segment">${[2,4,1].map(n=>button("current",n+" mA",draft.text===textLED(n)?"picked":"",n)).join("")}</div>
-            <p class="hint">提供 1 kΩ、2 kΩ 两种候选。先核算，合格后再选择是否新建工程。</p>`;
+            <p class="hint">建议只改电流上限。保留 3.3 V 直流、±5% 和元件规格。候选为 1 kΩ、2 kΩ。</p>`;
     }
     const list=variants[current];
     return `<div class="sub">${{adc:"参考面条件",fault:"候选方案",stack:"叠层与铜面"}[current]}</div>
@@ -93,29 +98,44 @@ function boardKey(){
     return outcome?.result?.board || initial();
 }
 function renderCase(){
-    const item=actTitle(),no=examples.indexOf(item)+1;
+    const item=actTitle();
     $("content").innerHTML=`<div class="page-title"><div><h1>${item[3]}</h1><p>${item[4]}</p></div>
-        <span class="case-tag">CASE 0${no}</span></div>
+        ${button("practice","","practice-entry","","id='practiceEntry'")}</div>
         <div class="work">
-        <section class="canvas-card">
+        <section class="canvas-card" aria-label="板图查看器" id="viewer">
             <div class="canvas-top"><div id="tabs"></div><div id="boardState"></div></div>
             <div class="screen"><div id="stageBox"><div id="art"></div></div>
-              <div class="toolbar">${button("minus",icon("zoomOut"),"","","title='缩小' aria-label='缩小'")}<span id="zoom">100%</span>${button("plus",icon("zoomIn"),"","","title='放大' aria-label='放大'")}${button("fit",icon("fit"),"","","title='适合窗口' aria-label='还原缩放'")}</div>
+              <div class="toolbar">${button("minus",icon("zoomOut"),"","","title='缩小' aria-label='缩小'")}<span id="zoom">100%</span>${button("plus",icon("zoomIn"),"","","title='放大' aria-label='放大'")}${button("fit",icon("fit"),"","","title='适合窗口' aria-label='还原缩放'")}${button("expand",icon("expand"),"","","id='expand' title='放大查看板图' aria-label='放大查看板图' aria-pressed='false'")}</div>
             </div>
             <div class="canvas-bottom"><div id="stats"></div><div id="nets"></div></div>
         </section>
         <section class="card conditions">
             <div class="card-title"><h2>分析条件</h2>${button("reset",I("reset","重置"),"link")}</div>
-            <div id="inputs">${inputs()}</div>
+            <div id="inputs">${inputs()}<p id="feedback" role="status" hidden></p></div>
             <div class="action-area">
              ${button("run",I("play",current==="led"?"核算选型":current==="mcu" && draft.locked?"检查锁定保护":"运行分析"),"primary full","","id='run'")}
              <div class="origin" id="origin"></div>
             </div>
         </section>
         </div><div id="result" aria-live="polite"></div>`;
-    inspector=new Inspector($("stageBox"),$("art"),$("zoom"));
+    inspector=new Inspector($("stageBox"),$("art"),$("zoom"),net=>{
+        if(pending||$("modal").open||layer!=="vector")return;
+        focus=focus===net?"":net;paint();
+        notify(focus?"已高亮 "+focus+"，再点一次取消":"已显示全部网络");
+    });
     paint();showResult();
 }
+function toggleViewer(){
+    const card=$("viewer"),on=card.classList.toggle("large-view");
+    document.querySelectorAll("aside,header,.page-title,.conditions,#result").forEach(n=>n.inert=on);
+    $("expand").innerHTML=icon(on?"exit":"expand");
+    $("expand").setAttribute("aria-pressed",String(on));
+    $("expand").title=on?"退出大图 (Esc)":"放大查看板图";
+    $("expand").setAttribute("aria-label",$("expand").title);
+    inspector.reset();
+    $("expand").focus({preventScroll:true});
+}
+
 function paint(){
     const key=boardKey(),unknown=key==="unknown",b=key==="preview"?outcome.result.drawing:catalog.boards[unknown?"continuous":key];
     let sch=schematics[current];
@@ -125,17 +145,33 @@ function paint(){
     if(sch)available.push(["schematic","原理图"]);
     if(!available.some(a=>a[0]===layer))layer="vector";
     $("tabs").innerHTML=available.map(([k,v])=>button("layer",v,layer===k?"active":"",k)).join("");
-    const comparable=outcome?.result && (initial()!==outcome.result.board || outcome.result.board==="patch");
+    const comparable=outcome?.result && current!=="led" &&
+        (initial()!==outcome.result.board || outcome.result.board==="patch");
     const alt=current==="stack"?"开槽板":"原板";
     $("boardState").innerHTML=comparable ? button("compare",compare?"返回候选":"对照"+alt,"flip"):
-        `<span class="local">${unknown?"无铜图":(current==="led"?"选型示例":b.layers+" 层 · 教学样板")}</span>`;
+        `<span class="local">${unknown?"无铜图":(current==="led"?(outcome?.result?"同选型样板":"示例板图"):(key==="preview"?"几何推演":b.layers+" 层 · 教学样板"))}</span>`;
     if(!b.nets.includes(focus))focus="";
     const image=layer==="schematic"?sch:evidence[key];
     $("art").innerHTML=layer==="vector"?drawBoard(b,focus,current,compare?null:outcome?.result,unknown):
         `<img draggable="false" alt="原始编辑器导出图" src="images/${image}.png">`;
     $("stats").textContent=layer==="vector"?`${b.parts.length} 器件  ·  ${b.pads.length} 焊盘  ·  ${b.nets.length} 网络`:"嘉立创 EDA 专业版 "+b.editor+" · 实机导出";
     $("nets").innerHTML=layer!=="vector"?"":`<select id="net" title="高亮指定网络" aria-label="网络高亮"><option value="">全部网络</option>${b.nets.map(n=>`<option ${n===focus?"selected":""}>${esc(n)}</option>`).join("")}</select>`;
-    $("origin").innerHTML=question()?button("model",I("spark","默认复核历史提案 · 切换"),"link"):"本机几何与规则复核";
+    $("origin").innerHTML=question()?button("model",I("spark","默认用历史提案 · 切换"),"link"):"只在本机复核 · 不联网";
+    const {finished,total}=progressForCase();
+    $("practiceEntry").innerHTML=I("book",finished?`练习对照  ${finished} / ${total}`:"跟着做");
+    $("practiceEntry").title="点击查看本次启动后的练习结果";
+    checkInput();
+}
+
+function checkInput(){
+    const cap=$("cap"),request=$("request"),field=cap||request;
+    const message=cap&&!draft.locked&&(!cap.validity.valid||!Number.isInteger(draft.cap)||draft.cap<1||draft.cap>220)
+        ?"请输入 1 到 220 的整数，或直接点上方的位移。"
+        :request&&!draft.text.trim()?"请填写指示板需求，或点下方的电流示例。":"";
+    if(field)field.setAttribute("aria-invalid",String(!!message));
+    $("feedback").textContent=message;$("feedback").hidden=!message;
+    $("run").disabled=!!message;
+    return !message;
 }
 
 function links(row){
@@ -143,6 +179,7 @@ function links(row){
     if(!row.result)return row.id?action("查看记录","folder"):"";
     const d=row.result;
     return (d.design?button("editor","在 EDA 中编辑","primary",row.id)+action(I("folder","工程目录"),"design"):"")+
+        (d.pins?action("引脚与焊盘","pinmap","primary"):"")+
         (d.details?action("查看核心报告","checks","primary")+action("多层对照","stack"):"")+
         action(I("doc","打开报告"),"report")+action("记录目录","folder","link");
 }
@@ -153,8 +190,8 @@ function trace(d){
 }
 function summary(row){
     const d=row.result;
-    if(!d)return `<div class="status stop">已停止</div><h3>${esc(row.error)}</h3>`;
-    return `<div class="label"><span class="status ${d.verdict}">${{ok:"已复核",stop:"已拦截",warn:"需检查",info:"待复核"}[d.verdict]}</span>${esc(d.scope)}</div>
+    if(!d)return `<div class="status stop">${row.kind==="NoSuitableResistor"?"无合适候选":"已停止"}</div><h3>${esc(row.error)}</h3>`;
+    return `<div class="label"><span class="status ${d.verdict}">${statusLabel[d.verdict]}</span>${esc(d.scope)}</div>
       <h2>${esc(d.heading)}</h2><p>${esc(d.note)}</p>`;
 }
 function resultDialog(row){
@@ -167,20 +204,24 @@ function metrics(d){
 function showResult(){
     const row=outcome;
     const tip={
-        mcu:["从 220 mil 开始","先运行分析，再切换至 165 mil 对比缩短量。锁定 C1 可以验证移动保护。"],
+        mcu:draft.locked?["C1 已锁定","点“检查锁定保护”，查看工具是否保留了原来的位置和走线。"]:
+            draft.cap===220?["从 220 mil 开始","先运行分析，再切换至 165 mil 对比缩短量。锁定 C1 可以验证移动保护。"]:
+            draft.cap===165?["上限已改为 165 mil","点“运行分析”重新计算。已有保存重开记录可供核对。"]:
+            ["自定义位移只做推演","点“运行分析”或按回车，在本机检验可行的移动范围。"],
         adc:["留意 SCL 的参考面","依次选取三种铜面条件，运行分析。主干与接口尾段分开判断。"],
-        fault:["先定位 BUS_B 的断口","运行完整补线，再试仅修一半。图中圈出 F3 缺陷位置。"],
+        fault:["先定位 BUS_B 的断口","图中圈出 F3 缺陷位置。切换候选并运行，比较剩余的违规明细。"],
         led:["先算电阻，再建板","预览为内置样板。切换 2 mA、4 mA 比较电阻，试 1 mA 观察保护。"],
         stack:["先看开槽，再看补铜","分别选择八层开槽和八层补铜。关注主干、尾段两处分别发生了什么。"]
     }[current];
     if(!row){
-        $("result").innerHTML=`<section class="starter card">${icon("play",22)}<div><h3>${tip[0]}</h3><p>${tip[1]}</p></div>${button("help","操作提示 "+icon("arrow"),"link")}</section>`;
+        if(!$("feedback").hidden){tip[0]="还需要调整输入";tip[1]=$("feedback").textContent}
+        $("result").innerHTML=`<section class="starter card">${icon("play",22)}<div><h3>${esc(tip[0])}</h3><p>${esc(tip[1])}</p></div>${button("practice","查看步骤 "+icon("arrow"),"link")}</section>`;
         return;
     }
     const d=row.result;
     $("result").innerHTML=`<section class="card report"><div class="columns"><div class="verdict">${summary(row)}</div>
-        ${d?metrics(d):""}</div><div class="foot"><small>${esc(d?.agent?.label||"本机规则检查")}</small>
-        ${d?button("detail","复核依据","link"):""}${links(row)}
+        ${d?metrics(d):""}</div><div class="foot"><small>${esc(d?.agent?.label||(d?"本机规则检查":"本次未采用方案"))}</small>
+        ${d?button("detail","复核依据","link"):""}${links(row)}${practiceAction(row)}
         ${current==="led" && d?.verdict==="ok"?button("prepare",I("bulb","新建 EDA 工程"),"primary"):""}</div></section>`;
 }
 function selection(key,title,fallback){
@@ -189,9 +230,10 @@ function selection(key,title,fallback){
 function projectPage(){
     $("content").innerHTML=`<div class="page-title"><div><h1>我的工程</h1><p>仅使用本机专业版，保留原件。此页不调用在线模型。</p></div></div>
         <div class="split">
-        <section class="card block"><h2>${I("folder","已有工程 · 只读")}</h2><p>选择已关闭、已授权的全离线目录工程副本。程序复制后读取原理图、PCB 和规则检查项，并核对原件摘要。</p>
+        <section class="card block"><h2>${I("folder","已有工程 · 只读")}</h2><p>选已关闭、已授权的全离线目录工程副本。程序复制后核对引脚与焊盘网名、线段及规则检查项，再核实原件未变。</p>
         ${selection("project","工程索引","请选择独立目录中的 .eprj3 文件")}
-        ${button("inspect",I("shield","只读检查副本"),"primary")}
+        <div class="row">${button("inspect",I("shield","只读检查副本"),"primary")}${button("pin-example","试读断线样板","lite")}</div>
+        <small>没有安装 EDA 时，可先试读随附的 F3 样板记录。</small>
         </section>
         <section class="card block"><h2>${I("bulb","新建两层指示板")}</h2>
         <p>从低压红色 LED 需求出发。核算限流电阻后，独立生成可编辑原理图和板图，保存重开并复核连接。</p>
@@ -218,10 +260,48 @@ function search(value){
     const topic=t=>`<details><summary>${esc(t.topic)}</summary><p>${esc(t.focus)}</p><p>${esc(t.guide)}</p>${t.sources.map(s=>`<p class="source">${esc(s.title)} · ${esc(s.url)}</p>`).join("")}</details>`;
     $("matches").innerHTML=`<div class="split"><section class="card block"><h2>工程规则 · ${rr.length}</h2>${rr.map(rule).join("")||"<p>无匹配规则</p>"}</section><section class="card block"><h2>知识主题 · ${tt.length}</h2>${tt.map(topic).join("")||"<p>无匹配主题</p>"}</section></div>`;
 }
+function whenTask(id){
+    const k=/^(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d)-[0-9a-f]{10}$/.exec(id||"");
+    return k?`${k[1]}-${k[2]}-${k[3]}  ${k[4]}:${k[5]}:${k[6]}`:"本次";
+}
+function taskFields(rows,saved,query){
+    const term=query.trim().toLowerCase();
+    return rows.map((r,i)=>{
+        const d=saved?r:r.result,ctx=d?.title||r.context,when=whenTask(r.id),label=d?statusLabel[d.verdict]:"已停止";
+        const headline=d?.heading||r.error;
+        if(![ctx,headline,when,label,r.id,d?.scope].join(" ").toLowerCase().includes(term))return "";
+        return `<div class="field"><div><small>${esc(when)}　${esc(ctx)}</small>
+          <h3><span class="status ${d?.verdict||"stop"}">${label}</span> ${esc(headline)}</h3></div>
+          ${button(saved?"previous":"history",saved?"摘要":"查看","lite",i)}</div>`;
+    }).join("")||`<p>${term?"没有匹配的任务，试试案例名称或日期。":saved?"还没有可读取的历史摘要。":"本次还没有任务。可以先运行任意教学案例。"}</p>`;
+}
+function refreshLog(value){
+    $("recentNow").innerHTML=taskFields(historyRows,false,value);
+    $("recentPast").innerHTML=taskFields(previous,true,value);
+}
 function logPage(){
-    $("content").innerHTML=`<div class="page-title"><div><h1>任务记录</h1><p>本次打开软件后的任务。历史报告和工程副本保存在本机。</p></div>${button("open",I("folder","所有记录"),"lite","root")}</div>
-    <section class="card block">${historyRows.map((r,i)=>`<div class="field"><div><small>${esc(r.id)} · ${esc(r.result?.scope||"未完成")}</small><h3>${esc(r.result?.heading||r.error)}</h3></div>${button("history","查看","lite",i)}</div>`).join("")||"<p>本次还没有任务。进入任意教学案例或运行右上角的一键验收。</p>"}
-    <p class="source">${esc(state.root)}<br>记录中可能包含工程文件，分享报告前请核对内容。</p></section>`;
+    $("content").innerHTML=`<div class="page-title"><div><h1>任务记录</h1><p>按案例或日期找回结果。记录与工程副本只在这台电脑上。</p></div>${button("open",I("folder","所有记录"),"lite","root")}</div>
+    <label class="search">${icon("search")}<input type="search" id="filter" aria-label="筛选任务" placeholder="搜索主控、指示灯、日期或结果"></label>
+    <section class="card block"><h2>本次运行</h2><div class="records" id="recentNow"></div></section>
+    <section class="card block"><h2>以前的任务</h2>
+    <p>最多显示最近 30 份完整摘要。缺少回执的任务请到“所有记录”核查，避免重复新建工程。</p>
+    <div class="records" id="recentPast"></div></section>
+    <p class="source">${esc(state.root)}<br>记录可能包含个人工程，分享前请核对内容。</p>`;
+    refreshLog("");
+}
+function archiveUnavailable(){
+    if(current==="log")$("recentPast").textContent="无法读取历史摘要，可从“所有记录”核对原始文件。";
+}
+async function loadPrevious(){
+    const r=await send("recent");
+    if(!r.ok||!Array.isArray(r.rows)){archiveUnavailable();return}
+    previous=r.rows;
+    if(current==="log")refreshLog($("filter").value);
+}
+function previousDialog(row){
+    dialog("历史摘要　"+row.title,`<p>${esc(whenTask(row.id))}　来自本机旧记录，本次未复算。</p>`+
+        summary({result:row})+metrics(row)+`<p>完整报告位于记录目录的 report.html。新建工程的可编辑副本位于 editable 文件夹。</p>
+        <div class="row">${button("open",I("folder","记录目录"),"lite","archived",`data-id="${esc(row.id)}"`)}</div>`);
 }
 
 function modelDialog(){
@@ -231,6 +311,7 @@ function modelDialog(){
         return;
     }
     dialog("模型提案 · "+q,`<p>常规分析会重新核验保存的历史提案。你也可以只为本轮选择其他来源，提案通过权限和几何复核后才显示结果。</p>
+        <p>想先看两家已存的真实回答，可到左侧“双模型对照”复核。</p>
         <h3>本次公开题</h3>
         <pre id="prompt">${esc(catalog.prompts[q])}</pre>
         ${q==="M01"?`<p>公开题固定为 220 mil，本轮工具按本机上限 ${esc(draft.cap)} mil 收紧范围。</p>`:""}
@@ -249,13 +330,13 @@ function sourceChanged(){
     $("agent").textContent=["recorded","paste"].includes(source)?"复核并分析":"继续并授权";
 }
 function help(){
-    dialog("使用指南",`<h3>第一次使用，先跑主控去耦</h3><ol>
+    dialog("使用指南",`<h3>第一次使用，点“跟着做”</h3><p>五个案例都有练习步骤，也可以直接改条件再分析。切换案例会保留本次输入。点“重置”可恢复示例。</p><ol>
         <li>用 220 mil 运行分析，记录 C1 两端走线的长度。mil 是千分之一英寸。</li>
         <li>把上限切换为 165 mil，再算一次。点“对照原板”，观察 C1 和两个末段。</li>
         <li>勾选锁定 C1，点“检查锁定保护”，验证软件拒绝移动。</li></ol>
-        <h3>怎么看图和报告</h3><p>滚轮或双击放大，拖动平移，底部选择网络高亮。交互图按工程读数绘制，标注和边框用于定位。EDA 原图来自编辑器导出。DRC 是设计规则检查。</p>
-        <p>右上角“一键验收”在本机重算真实重开记录。报告可以打印。无需联网、安装 Python 或配置模型。</p>
-        <h3>使用实际工程</h3><p>在“我的工程”中检测专业版，选择已关闭的目录工程副本。新建指示灯板请使用全离线模式和本机元件库。完成后点“在 EDA 中编辑”，也可从“工程目录”中打开 .eprj3。记录和工程副本仅供本人保管。</p>
+        <h3>怎么看图和报告</h3><p>点焊盘或走线高亮同一网络，再点取消，也可在图下选择。滚轮或双击放大，拖动平移。图中右下角最右按钮打开大图，按 Esc 返回。交互图按工程读数绘制，标注和边框用于定位。EDA 原图来自编辑器导出。DRC 是设计规则检查。</p>
+        <p>“运行分析”用你当前的参数。“一键验收”单独复算内置样板，包含六组核心检查和四组多层对照。教学模式无需密钥。</p>
+        <h3>为什么有些提案被拒绝</h3><p>到“双模型对照”点“本机复核”。早期提案曾给只读任务添加改线权限。点开 M03，看检查看的是哪个网络，允许改动的又有哪些。</p><h3>找回结果</h3><p>“练习对照”比较本次各预设的最近一条结论。“任务记录”可搜索旧摘要，点“记录目录”可找回报告。自定义主控位移仅 220、165 mil 有实机重开数据。</p><h3>使用实际工程</h3><p>在“我的工程”中检测专业版，选择已关闭的目录工程副本。新建指示灯板请使用全离线模式和本机元件库。完成后点“在 EDA 中编辑”，也可从“工程目录”中打开 .eprj3。记录和工程副本仅供本人保管。</p>
         <div class="tip">本工具用于工程教学。几何检查不能代替电气仿真和实物验证，请勿直接用于量产。</div>
         <small>智绘 PCB · Windows x64 · #嘉立创EDA AI生态热身赛</small>`);
 }
@@ -263,27 +344,30 @@ function changed(){
     outcome=null;compare=false;layer="vector";focus="";
 }
 async function perform(op,data={},id=""){
-    if(op==="case"&&current==="mcu"&&!draft.locked&&(!$("cap").checkValidity()||!Number.isInteger(draft.cap)||draft.cap<1)){
-        notify("请输入 1 至 220 之间的整数");$("cap").focus();return;
+    if(op==="case"&&!checkInput()){
+        ($("cap")||$("request")).focus();return;
     }
     const real=["doctor","inspect","build","edit"].includes(op), started=Date.now();
     $("stage").textContent=real?"准备本机 EDA 任务":"正在复核输入和工程记录";
-    $("patience").textContent=real?"实机任务可能需要几分钟。请勿重复操作。":op==="verify"?"只核对内置记录。不同组用时不同，完成后自动打开结果。":"请稍候，完成后自动显示结果。";
+    $("patience").textContent=real?"实机任务可能需要几分钟。请勿重复操作。":op==="verify"?"只复算内置样板，独立于当前参数及个人工程。完成后自动打开结果。":"请稍候，完成后自动显示结果。";
     $("elapsed").textContent="0 秒";
     const clock=setInterval(()=>$("elapsed").textContent=Math.floor((Date.now()-started)/1000)+" 秒",1000);
     $("waiting").showModal();
     let row;
     try{row=await send(op,{data,id})}finally{clearInterval(clock);$("waiting").close()}
     if(row.cancelled){notify("已取消本次操作");return}
+    row.context=op==="case"?actTitle()[2]:({verify:"一键验收",pairs:"双模型对照",doctor:"检测环境","pin-example":"断线板试读",inspect:"只读检查",build:"生成指示板",edit:"打开编辑副本"})[op];
     historyRows.unshift(row);
     if(op==="case"){
         outcome=row;compare=false;layer="vector";focus="";
+        recordPractice(data,row);
         paint();showResult();
         const body=$("body"),work=document.querySelector(".work");
         const top=work.getBoundingClientRect().top-body.getBoundingClientRect().top+body.scrollTop;
         const bottom=$("result").getBoundingClientRect().bottom-body.getBoundingClientRect().bottom+body.scrollTop;
         body.scrollTop=innerWidth<=750 ? bottom+8 : Math.max(0,Math.min(top-5,bottom+7));
     }else{
+        if(op==="pairs"){pairRow=row;pairsPage();return}
         if(current==="log")logPage();
         resultDialog(row);
     }
@@ -300,7 +384,12 @@ async function click(el){
     const {action:a,value:v,id}=el.dataset;
     switch(a){
     case "go":go(v);break;
-    case "reset":go(current);break;
+    case "reset":go(current,true);break;
+    case "practice":practiceDialog();break;
+    case "pairs":await perform("pairs");break;
+    case "carry":case "replace-case":await carryPair(v,a==="replace-case");break;
+    case "try":await tryPreset(v);break;
+    case "previous":previousDialog(previous[+v]);break;
     case "cap":changed();draft.cap=+v;renderCase();break;
     case "current":changed();draft.text=textLED(+v);redraw();break;
     case "variant":changed();draft.variant=v;renderCase();break;
@@ -309,8 +398,11 @@ async function click(el){
     case "plus":inspector.zoom(1.3);break;
     case "minus":inspector.zoom(1/1.3);break;
     case "fit":inspector.reset();break;
+    case "expand":toggleViewer();break;
     case "run":await perform("case",caseArgs());break;
-    case "model":modelDialog();break;
+    case "model":
+        if(actTitle()&&!checkInput()){($("cap")||$("request")).focus();return}
+        modelDialog();break;
     case "copy":{
         const r=await send("copy",{text:catalog.prompts[question()]});
         $("copyState").textContent=r.copied?"已复制，粘贴到模型对话框即可":"请选中上方文字并复制";break;
@@ -324,7 +416,7 @@ async function click(el){
     case "help":help();break;
     case "detail":resultDialog(outcome);break;
     case "history":resultDialog(historyRows[+v]);break;
-    case "verify":case "doctor":case "inspect":await perform(a);break;
+    case "verify":case "doctor":case "inspect":case "pin-example":await perform(a);break;
     case "prepare":prepare();break;
     case "editor":$("modal").close();await perform("edit",{},v);break;
     case "build":$("modal").close();await perform(a,{text:draft.text});break;
@@ -366,6 +458,7 @@ async function start(){
     document.addEventListener("input",e=>{
         const {id,value}=e.target;
         if(id==="search"){search(value);return}
+        if(id==="filter"){refreshLog(value);return}
         if(id!=="request"&&id!=="cap")return;
         changed();
         if(id==="request")draft.text=value;
@@ -373,6 +466,13 @@ async function start(){
         document.querySelectorAll("#inputs .segment button").forEach(b=>b.classList.toggle("picked",
             id==="request"?value===textLED(+b.dataset.value):draft.cap===+b.dataset.value));
         common();paint();showResult();
+    });
+    document.addEventListener("keydown",e=>{
+        if(e.key==="Escape"&&$("viewer")?.classList.contains("large-view")){toggleViewer();return}
+        if(e.key==="Enter"&&!e.isComposing&&!pending&&!$("modal").open&&!$("waiting").open
+            &&(e.target.id==="cap"||e.target.id==="request"&&e.ctrlKey)){
+            e.preventDefault();$("run").click();
+        }
     });
     go("mcu");document.documentElement.dataset.ready="true";
 }

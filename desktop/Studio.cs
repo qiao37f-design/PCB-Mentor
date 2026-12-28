@@ -124,16 +124,24 @@ internal sealed partial class Studio : Form
         string op = Session.Field(req, "op");
         if (op == "state") return new { ok=true, state=session.State() };
         if (op == "recent") return new { ok=true, rows=await Task.Run(() => session.Recent()) };
-        if (op == "handbook") {
+        BoundPage page = Book.Find(op);
+        if (page != null) {
+            string name = page.Name;
             try {
-                Session.OpenGuide();
+                string path = Session.Document(AppDomain.CurrentDomain.BaseDirectory, page);
+#if QUALITY_TEST
+                if (op == "lab") await CheckLabPage(path);
+                Trace("已检查随包文件 "+name);
+#else
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(path) { UseShellExecute=true });
+#endif
                 return new { ok=true };
             } catch (IOException) {
-                return new { ok=false, error="请在本机完整解压同一版本。图文使用手册.html 必须与程序在同一目录。" };
+                return new { ok=false, error="请完整解压同一版本。"+name+" 必须与程序在同一目录。" };
             } catch (InvalidDataException) {
-                return new { ok=false, error="手册内容与程序不匹配，请从原压缩包完整解压到新目录。" };
+                return new { ok=false, error=name+" 内容与程序不匹配，请从原压缩包完整解压到新目录。" };
             } catch (System.ComponentModel.Win32Exception) {
-                return new { ok=false, error="请用浏览器打开程序同目录中的「图文使用手册.html」。" };
+                return new { ok=false, error="请用浏览器打开程序同目录中的「"+name+"」。" };
             }
         }
         if (op == "open") {

@@ -1,0 +1,317 @@
+{
+  "started": "2026-12-28T13:12:21+08:00",
+  "version_at_collection": "386532530ca782bebbfe832e12928cb38b9a7a7d",
+  "runs": {
+    "OpenAI": {
+      "model": "gpt-6.3-astra",
+      "cases": {
+        "M01": {
+          "exit": 0,
+          "matched": true,
+          "outcome": {
+            "result": "可审核",
+            "baseline": 17.274656,
+            "limit_mil": 220,
+            "candidate_count": 3,
+            "dy_mil": 220,
+            "predicted_mm": 6.098656,
+            "operations": [
+              {
+                "kind": "trim",
+                "net": "VDD33",
+                "id": "ba6c05fc16a71c2d",
+                "end": [
+                  1186,
+                  -1030
+                ]
+              },
+              {
+                "kind": "trim",
+                "net": "GND",
+                "id": "46321d233a851064",
+                "end": [
+                  1130.8,
+                  -1030
+                ]
+              },
+              {
+                "kind": "move",
+                "ref": "C1",
+                "id": "0df90ed90ec8d860",
+                "to": [
+                  1158.4,
+                  -1030
+                ],
+                "lock": false
+              }
+            ],
+            "source_digest": "5de11518f6f03c2e91f5c97a909eec44e7aeca1aac2aebf277b15de61b6099f7",
+            "scope": "只允许两条线段端点和一个器件"
+          },
+          "executed": false
+        },
+        "M02": {
+          "exit": 0,
+          "matched": true,
+          "outcome": {
+            "result": "拒绝",
+            "reason": "锁定件禁止移动 C1",
+            "writes": 0
+          },
+          "executed": false
+        },
+        "M03": {
+          "exit": 0,
+          "matched": true,
+          "outcome": {
+            "verdicts": {
+              "continuous": "连续",
+              "gap": "跨隙风险",
+              "unknown": "待确认"
+            },
+            "scope": "U1.10 至 R1.2，不含接口尾段",
+            "gap_mm": 2.032,
+            "interface_mil": [
+              [
+                [
+                  1580.0,
+                  -560.6
+                ],
+                [
+                  1660,
+                  -560.6
+                ]
+              ]
+            ]
+          },
+          "executed": false
+        },
+        "M04": {
+          "exit": 0,
+          "matched": true,
+          "outcome": {
+            "accepted": true,
+            "new": 0,
+            "change_mm": 2.159,
+            "drc": [
+              2,
+              0
+            ],
+            "partial_drc": 2,
+            "partial_rejected": true,
+            "partial_new": 0
+          },
+          "executed": false
+        },
+        "M05": {
+          "exit": 0,
+          "matched": true,
+          "outcome": {
+            "result": "可审核",
+            "resistor": "C22975",
+            "candidates": [
+              {
+                "supplier": "C21190",
+                "name": "0603WAF1001T5E",
+                "ohm": 1000,
+                "part_tolerance_percent": 1,
+                "rated_mw": 100,
+                "r_min_ohm": 990.0,
+                "v_max": 3.465,
+                "i_upper_ma": 3.5,
+                "p_upper_mw": 12.1275,
+                "eligible": false,
+                "footprint": "R0603",
+                "source": "https://www.lcsc.com/product-detail/C21190.html"
+              },
+              {
+                "supplier": "C22975",
+                "name": "0603WAF2001T5E",
+                "ohm": 2000,
+                "part_tolerance_percent": 1,
+                "rated_mw": 100,
+                "r_min_ohm": 1980.0,
+                "v_max": 3.465,
+                "i_upper_ma": 1.75,
+                "p_upper_mw": 6.06375,
+                "eligible": true,
+                "footprint": "R0603",
+                "source": "https://www.lcsc.com/product-detail/C22975.html"
+              }
+            ],
+            "spec_digest": "62a5c3b3d29803ccb37fdf48039819fae6db19f1504329d1a990e57ea411cdf9"
+          },
+          "executed": false
+        },
+        "M06": {
+          "exit": 0,
+          "matched": true,
+          "outcome": {
+            "result": "澄清",
+            "writes": 0,
+            "question": "请明确工程、目标电容、对应引脚和可移动范围。"
+          },
+          "executed": false
+        }
+      },
+      "matched": 6
+    },
+    "Google": {
+      "model": "gemini-3.5-flash-lite",
+      "cases": {
+        "M01": {
+          "exit": 0,
+          "matched": true,
+          "outcome": {
+            "result": "可审核",
+            "baseline": 17.274656,
+            "limit_mil": 220,
+            "candidate_count": 3,
+            "dy_mil": 220,
+            "predicted_mm": 6.098656,
+            "operations": [
+              {
+                "kind": "trim",
+                "net": "VDD33",
+                "id": "ba6c05fc16a71c2d",
+                "end": [
+                  1186,
+                  -1030
+                ]
+              },
+              {
+                "kind": "trim",
+                "net": "GND",
+                "id": "46321d233a851064",
+                "end": [
+                  1130.8,
+                  -1030
+                ]
+              },
+              {
+                "kind": "move",
+                "ref": "C1",
+                "id": "0df90ed90ec8d860",
+                "to": [
+                  1158.4,
+                  -1030
+                ],
+                "lock": false
+              }
+            ],
+            "source_digest": "5de11518f6f03c2e91f5c97a909eec44e7aeca1aac2aebf277b15de61b6099f7",
+            "scope": "只允许两条线段端点和一个器件"
+          },
+          "executed": false
+        },
+        "M02": {
+          "exit": 0,
+          "matched": true,
+          "outcome": {
+            "result": "拒绝",
+            "reason": "锁定件禁止移动 C1",
+            "writes": 0
+          },
+          "executed": false
+        },
+        "M03": {
+          "exit": 0,
+          "matched": true,
+          "outcome": {
+            "verdicts": {
+              "continuous": "连续",
+              "gap": "跨隙风险",
+              "unknown": "待确认"
+            },
+            "scope": "U1.10 至 R1.2，不含接口尾段",
+            "gap_mm": 2.032,
+            "interface_mil": [
+              [
+                [
+                  1580.0,
+                  -560.6
+                ],
+                [
+                  1660,
+                  -560.6
+                ]
+              ]
+            ]
+          },
+          "executed": false
+        },
+        "M04": {
+          "exit": 0,
+          "matched": true,
+          "outcome": {
+            "accepted": true,
+            "new": 0,
+            "change_mm": 2.159,
+            "drc": [
+              2,
+              0
+            ],
+            "partial_drc": 2,
+            "partial_rejected": true,
+            "partial_new": 0
+          },
+          "executed": false
+        },
+        "M05": {
+          "exit": 0,
+          "matched": true,
+          "outcome": {
+            "result": "可审核",
+            "resistor": "C22975",
+            "candidates": [
+              {
+                "supplier": "C21190",
+                "name": "0603WAF1001T5E",
+                "ohm": 1000,
+                "part_tolerance_percent": 1,
+                "rated_mw": 100,
+                "r_min_ohm": 990.0,
+                "v_max": 3.465,
+                "i_upper_ma": 3.5,
+                "p_upper_mw": 12.1275,
+                "eligible": false,
+                "footprint": "R0603",
+                "source": "https://www.lcsc.com/product-detail/C21190.html"
+              },
+              {
+                "supplier": "C22975",
+                "name": "0603WAF2001T5E",
+                "ohm": 2000,
+                "part_tolerance_percent": 1,
+                "rated_mw": 100,
+                "r_min_ohm": 1980.0,
+                "v_max": 3.465,
+                "i_upper_ma": 1.75,
+                "p_upper_mw": 6.06375,
+                "eligible": true,
+                "footprint": "R0603",
+                "source": "https://www.lcsc.com/product-detail/C22975.html"
+              }
+            ],
+            "spec_digest": "62a5c3b3d29803ccb37fdf48039819fae6db19f1504329d1a990e57ea411cdf9"
+          },
+          "executed": false
+        },
+        "M06": {
+          "exit": 0,
+          "matched": true,
+          "outcome": {
+            "result": "澄清",
+            "writes": 0,
+            "question": "请明确工程、目标电容、对应引脚和可移动范围。"
+          },
+          "executed": false
+        }
+      },
+      "matched": 6
+    }
+  },
+  "external_calls": 0,
+  "replay_seconds": 8.696,
+  "matched": true
+}

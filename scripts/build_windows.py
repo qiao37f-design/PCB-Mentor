@@ -17,6 +17,19 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from src.learning.store import topics
 from src.studio.boards import catalog
+from src.lab.model import read as read_lab
+from src.lab.report import render as render_lab
+
+
+def bound_pages():
+    pages = {"handbook": ("图文使用手册.html", build_guide().encode("utf8")),
+             "lab": ("信号与电源练习.html", render_lab(read_lab()).encode("utf8"))}
+    record = ROOT / "reports/astra/index.html"
+    if record.is_file():
+        if record.resolve() != record.absolute():
+            raise ValueError("同题记录需来自固定文件")
+        pages["answers"] = ("新版同题记录.html", record.read_bytes())
+    return pages
 
 DEPS = {
     "python-3.14.11-embed-amd64.zip":
@@ -98,14 +111,15 @@ def compile_window(assets, qa):
     args += [str(sources / (f + ".cs")) for f in ["Program", "Studio", "Session", "Chooser", "RecentTasks"]]
     if qa:
         args.extend(["/define:QUALITY_TEST", str(sources / "qa/Capture.cs")])
-    # 摘要随程序编译，网页只能请求打开同一版手册，不能指定文件或网址。
-    guide = build_guide().encode("utf8")
-    output(assets.parent / "图文使用手册.html", guide)
+    # 固定文件名、页面长度和摘要随程序编译，前端只允许按用途请求同版文件。
     with TemporaryDirectory(prefix="mentor-guide-") as temp:
         binding = Path(temp) / "Book.cs"
-        binding.write_text('internal static class Book { internal const string Digest = "' +
-                           sha256(guide).hexdigest() + '"; internal const long Length = ' +
-                           str(len(guide)) + '; }', encoding="ascii")
+        lines = ["internal static class Book { internal static BoundPage Find(string op) { switch(op) {"]
+        for op, (name, page) in bound_pages().items():
+            output(assets.parent / name, page)
+            lines.append(f'case "{op}": return new BoundPage({json.dumps(name)}, {len(page)}, "{sha256(page).hexdigest()}");')
+        lines.append("default: return null; } } }")
+        binding.write_text("\n".join(lines), encoding="ascii")
         subprocess.run(args + [str(binding)], check=True)
     return app
 

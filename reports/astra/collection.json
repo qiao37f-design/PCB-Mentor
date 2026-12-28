@@ -1,0 +1,24 @@
+{
+  "version": "v1.1.0-preview.2",
+  "commit": "386532530ca782bebbfe832e12928cb38b9a7a7d",
+  "openai": {
+    "host": "Codex",
+    "model": "gpt-6.3-astra",
+    "reasoning_effort": "high",
+    "fork_turns": "none",
+    "before": "2026-12-28 05:08:48 UTC",
+    "dispatched_seen": "2026-12-28 05:09:08 UTC",
+    "received": "2026-12-28 05:09:17 UTC",
+    "after": "2026-12-28 05:09:24 UTC",
+    "source": "主持人转交的首次完整消息与宿主路由记录，未见工具调用，无厂商签名。"
+  },
+  "google": {
+    "tool": "mcp__gemini_bridge__gemini_task",
+    "started": "2026-12-28 05:10:32 UTC",
+    "finished": "2026-12-28 05:10:34 UTC",
+    "arguments": [
+      "instruction"
+    ],
+    "source": "一次调用，模型标识取自完整工具返回。未指定模型、上下文或额外指引。"
+  }
+}

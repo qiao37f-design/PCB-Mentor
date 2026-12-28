@@ -40,6 +40,10 @@ description: 中文 PCB 设计助手。用于嘉立创 EDA 专业版全离线样
 
 用 `mentor stack-check` 复算六、八层逻辑铜层、主干和接口尾段，报告物理叠层的证据缺口。[Case 05](reports/case05/README.md) 中 `stack-patch` 仅可按已授权范围在自建八层对照副本使用，需同源正常版。不得套用到用户板或自动补接口尾段。
 
+## 信号与电源练习
+
+用 `mentor lab` 或 `mentor --out 新目录 lab --input 已保存的教学参数.json`。返回网页和复算数据的位置。只用明确提供的理想参数。不得从网名、线长或层数臆测阻抗、传播速度、等效串联电阻和电感，不把曲线当作当前板的仿真或实测。条件与公式见[专项练习](docs/专项练习.md)。模型同题记录只代表采集时那六题的离线回放，不证明模型验证过这些练习。
+
 ## 单板端点量测
 
 先用 `mentor paths --example break` 与 `mentor paths --example fixed` 观察断点和补线。实机用 `mentor paths --project 目录副本.eprj3 --net 网名 --start 位号 编号 --end 位号 编号`。仅接收本人明确授权、已关闭、与输出分离的全离线单板单页工程副本。不要把不同网络或同号焊盘拼成连续路径。仅在用户提供约束后附加 `--max-mm`、`--min-width-mm`、`--max-vias`。先看原生违规与证据缺项，再核对唯一平面中心线。禁止由缺失路径单独断言实际开路，禁止将顶点距离用作铜间隙或自动补线指令。查看 [读数和限制](reports/paths/README.md)。

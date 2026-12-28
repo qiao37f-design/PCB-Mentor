@@ -107,8 +107,9 @@ function modelPage(data){
 function pairsPage(){
     const d=pairRow?.result;
     $("content").innerHTML=`<div class="page-title"><div><h1>双模型对照</h1>
-        <p>同一版本、同一组公开题，复核 OpenAI 和 Google 保存的真实回答。</p></div>
+        <p>「本机复核」和「带入案例」沿用早期存档，保留首次被拒绝的提案。</p></div>
         ${button("pairs",I("shield",d?"重新复核":"本机复核"),"primary")}</div>
+        ${state.answers?`<div class="row">${button("answers","查看新版同题记录","lite")}<p>GPT-6.3 Astra 与 Gemini 在 3865325 的首答，仅供离线查看。</p></div>`:""}
         <section class="card block">${d?`<div class="columns"><div class="verdict">
         ${summary(pairRow)}</div>${metrics(d)}</div>${modelPage(d.experiment)}
         <div class="row">${links(pairRow)}</div>`:`${pairRow?summary(pairRow):""}

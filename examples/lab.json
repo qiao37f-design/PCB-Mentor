@@ -1,0 +1,24 @@
+{
+  "case": "ideal-training-v1",
+  "line": {
+    "step_v": 1,
+    "z0_ohm": 50,
+    "source_ohm": 25,
+    "load_ohm": 150,
+    "delay_ns": 1
+  },
+  "supply": {
+    "feed_mohm": 30,
+    "feed_nh": 5,
+    "first": {
+      "cap_nf": 100,
+      "esr_mohm": 10,
+      "esl_nh": 0.8
+    },
+    "second": {
+      "cap_nf": 1,
+      "esr_mohm": 10,
+      "esl_nh": 0.5
+    }
+  }
+}

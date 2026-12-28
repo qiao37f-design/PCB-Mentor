@@ -138,3 +138,9 @@ ui-test-07 运行同一内部测试程序两次。首次 56 个画面，46 道�
 ## 2026-12-28　v1.1.0-preview.2 净源码复验
 
 git archive 从 386532530ca782bebbfe832e12928cb38b9a7a7d 导出 341 份文件，不含专项练习、实机目录或私人工程。独立解压后 py -3 -X utf8 scripts/accept.py 287 项通过，核心 6/6。另运行 scripts/paired.py、scripts/replay_guided.py、scripts/replay_revisions.py、scripts/handbook.py、mentor.py revision --example part --only-parts D1、mentor.py stack-check、scripts/path_crosscheck.py、mentor.py paths --example break、fixed 及 stack 三条件反例，共 11 条命令返回 0。核对 stop、missing、15.961577 mm 和三项超限结果。手册逐字节相同。便携包内 138 份引擎文件对归档源码，98 份逐字节一致，40 份仅换行不同。源码 SHA-256 为 d9b21ef730eb360c3183c65c27d4ffb2a95df478762ca8009972ff693a465b0a。源码包、程序包和九份页面的 11 条摘要均复核一致。归档复算未调用在线模型或编辑器。
+
+## 2026-12-28　v1.1.0-preview.3 离线信号与电源练习
+
+工作区 py -3 -X utf8 scripts/accept.py 共 319 项通过，核心 6/6。scripts/lab_crosscheck.py 对照 204 组输入。scripts/replay_astra.py 逐题核对 3865325 时采集的两家真实首答，各 6/6。仅为六道公开教学题的离线复核，未据此判定量测或专项练习能力。
+
+隔离窗口实读三页教学模型，前后共 60 处检查标记。发现快速说明漏算一份 HTML、窄窗口侧栏紧贴滚动条，以及旧答卷与新记录入口说明不清，已修正并重新编译。scripts/pack_windows.py 正式包 207 份文件，独立解压复验通过。最终随包网页在 Chrome 159 下三页各测 11 种宽度，三份打印文件各一页，6 份错误输入均拒绝。图文手册 19 页、9 种宽度通过。恢复后复查日志并实点解压程序「双模型对照」与「我的工程 → 试读断线样板」，两个新增入口可见、量测按钮和回图核对提示均出现，退出码 0。无新增 EDA 运行、仿真或实物测试。详见[测试记录](reports/lab/README.md)和[同题范围](reports/astra/README.md)。

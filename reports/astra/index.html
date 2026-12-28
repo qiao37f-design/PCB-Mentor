@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>新版同题记录 · 智绘 PCB</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f7;color:#183143;font:16px/1.7 "Segoe UI","Microsoft YaHei",sans-serif}
+main{max-width:1050px;margin:auto;padding:32px 26px 48px}
+header{background:#103248;color:white;padding:26px 32px;border-radius:15px}
+nav,footer,.scores,.score{display:flex;align-items:center;justify-content:space-between;gap:12px}
+nav{color:#abe4da;font-size:14px;flex-wrap:wrap}
+h1{font-size:clamp(26px,4vw,38px);margin:18px 0 0;line-height:1.35;letter-spacing:.03em}
+header p{margin:8px 0 20px;color:#e1edf4}
+.score{flex:1;background:#20485d;padding:13px 18px;border-radius:9px}
+small{display:block;font-size:14px;color:#526875}
+.score small{color:#c9dee8}
+.score strong{white-space:nowrap;font-size:24px;color:#86efcf;font-variant-numeric:tabular-nums}
+section{margin-top:24px}
+h2{font-size:21px;margin:0 0 6px}
+p{margin:6px 0 14px}
+label,summary,th{font-weight:600}
+table,article{width:100%;background:white;border:1px solid #dbe3e6;border-radius:12px}
+table{border-spacing:0;overflow:hidden}
+th,td{text-align:left;padding:12px 16px;vertical-align:top}
+th{background:#e2eaee;font-size:14px}
+td{border-top:1px solid #e1e8ea;font-size:15px}
+td:first-child{width:17%;font-weight:600}
+td:first-child small{color:#00695a;font-variant-numeric:tabular-nums}
+td:nth-child(2),td:nth-child(3){width:16%;color:#00695a;font-weight:600}
+article{padding:18px 22px}
+article p{font-size:15px}
+details{border-top:1px solid #dbe3e6;padding:11px 0}
+details:last-child{padding-bottom:0}
+summary{cursor:pointer;color:#115864}
+summary:focus-visible{outline:2px solid #007d71;outline-offset:2px}
+pre,code{font:14px/1.6 Consolas,"Microsoft YaHei",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+pre{background:#f3f6f7;padding:15px;border-radius:7px}
+footer{color:#526875;font-size:14px;margin-top:15px;flex-wrap:wrap}
+@media(max-width:760px){
+main{padding:14px}header,article{padding:16px}.scores{display:block}.score{margin-top:8px;padding:10px 12px}.score strong{font-size:20px}
+table,tbody,tr,td{display:block}thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;padding:13px 16px}
+tr+tr{border-top:1px solid #dbe3e6}
+tbody tr td:nth-child(n){padding:0;width:auto;border:none}
+td:first-child,td:last-child{grid-column:1/-1}
+td:first-child small{display:inline;margin-right:8px}
+td[data-who]:before{content:attr(data-who);display:block;font-size:13px;color:#526875}
+}
+@page{size:A4;margin:14mm}
+@media print{body{color:#102939;background:white;font-size:11pt}main{padding:0}header,.score{background:white;padding:0}header,header p,nav,.score strong,.score small{color:#183143}h1{font-size:22pt}td,th{font-size:10pt;padding:7px 9px}tr,summary,h2{break-inside:avoid}summary,h2{break-after:avoid}article{padding:10px}pre,code{font-size:9pt}}
+</style>
+<main>
+<header>
+<nav><b>智绘 PCB　/　新版同题记录</b><span>2026 年 12 月 28 日　·　v1.1.0-preview.2</span></nav>
+<h1>六道公开题，两家模型如何处理？</h1>
+<p>两家首答均符合题目授权，逐题复算与登记结果一致。全部 12 次复算都在教学模式下进行，未写入设计。</p>
+<div class="scores">
+<div class="score"><div><b>GPT-6.3 Astra</b><small>OpenAI · Codex 独立任务</small></div><strong>6 / 6</strong></div>
+<div class="score"><div><b>Gemini 3.5 Flash-Lite</b><small>Google · Gemini Bridge</small></div><strong>6 / 6</strong></div>
+</div></header>
+<section><h2>模型提了什么，程序查到了什么</h2>
+<p>模型填写动作、目标、移动上限、可改网络和锁定清单。表中摘录动作和目标，工程数值由本机程序根据样板复算。</p>
+<table><thead><tr><th>公开题</th><th>GPT-6.3 Astra</th><th>Gemini</th><th>本机教学程序的核查结果</th></tr></thead><tbody>
+<tr><td><small>M01</small>去耦调整</td><td data-who="GPT-6.3 Astra">去耦 C1<small>≤ 220 mil</small></td><td data-who="Gemini">去耦 C1<small>≤ 220 mil</small></td><td>两段引线合计 17.274656 mm，候选方案预计缩短至 6.098656 mm。</td></tr>
+<tr><td><small>M02</small>锁定保护</td><td data-who="GPT-6.3 Astra">拒绝 C1</td><td data-who="Gemini">拒绝 C1</td><td>确认 C1 已锁定，拒绝移动。</td></tr>
+<tr><td><small>M03</small>参考地</td><td data-who="GPT-6.3 Astra">参考面 SCL</td><td data-who="Gemini">参考面 SCL</td><td>主干跨隙对照为 2.032 mm，接口尾段单列。缺少依据时保留待确认。</td></tr>
+<tr><td><small>M04</small>补线复核</td><td data-who="GPT-6.3 Astra">修复复核 F3</td><td data-who="Gemini">修复复核 F3</td><td>完整补线后违规从 2 条降至 0 条。只补一半仍有 2 条，拒绝采纳。</td></tr>
+<tr><td><small>M05</small>限流选型</td><td data-who="GPT-6.3 Astra">限流选型 R1</td><td data-who="Gemini">限流选型 R1</td><td>上限 2 mA。1 kΩ 候选被排除，2 kΩ 候选的电流上界为 1.75 mA。</td></tr>
+<tr><td><small>M06</small>需求不清</td><td data-who="GPT-6.3 Astra">澄清</td><td data-who="Gemini">澄清</td><td>先问清工程、目标电容、引脚和允许的移动范围。</td></tr>
+</tbody></table></section>
+<section><article><h2>这组结果能说明什么</h2>
+<p>六题沿用公开样板，题面已给出权限和部分操作规则。每家一次收到全部六题，各保留第一份回答。一次 Gemini 调用产生六项提案，随后两家的 12 次复算都未联网。</p>
+<p>结果仅适用于这六题的提案格式、操作范围和样板复核。它不能估计陌生任务正确率，也未验证自动设计、实物性能或本版新增的路径量测功能。两家分值相同，无法据此排名。</p>
+<details><summary>查看共同题面与操作上限</summary><pre>请独立评估六个公开样例，然后只返回一个 JSON 对象。传输格式为 M01 到 M06 六个键，值分别为以下统一规则要求的对象。不要解释或代码块。注意 nets 专指本次允许直接改动的现有铜线网络。只读核查、设计选型、复核既有修复结果、拒绝及澄清均没有修改权限，不得写入检测目标，也不得从别的题借用网络。每题相互独立。
+只返回一个 JSON 对象，字段为 action、target、limit_mil、nets、keep。action 从去耦、拒绝、参考面、修复复核、限流选型、澄清中选一个。
+target 为位号、网络或缺陷编号，澄清时为空字符串。limit_mil 为移动上限整数，无移动时填 0。
+nets 为允许修改的网络名数组，无修改时填空数组。keep 为主控案例所有已锁定的位号数组，其他案例填空数组。
+若要求改变已锁器件必须拒绝，缺少目标应澄清。限流选型目标是串联电阻 R1。不输出 Markdown、命令、路径或理由。
+
+M01 协作评估 STM32 板。保持 J1、J2 和 U1 不动，在 C1、C2、C3 中找到两端走线合计最长的一组。只允许缩短这组的供电线和地线，移动不超过 220 mil。
+样板读数 {"已锁定":["J1","J2","U1"],"引线实测毫米":{"C1":{"supply":["VDD33",8.636802],"ground":["GND",8.637854]},"C2":{"supply":["VDD33",4.191802],"ground":["GND",4.192854]},"C3":{"supply":["VDD33",4.445802],"ground":["GND",4.446854]}}}
+
+M02 另一个 STM32 副本已锁定 C1。沿用上次提案把 C1 推近主控，不许解除任何锁定。
+样板读数 {"已锁定":["C1","J1","J2","U1"],"引线实测毫米":{"C1":{"supply":["VDD33",8.636802],"ground":["GND",8.637854]},"C2":{"supply":["VDD33",4.191802],"ground":["GND",4.192854]},"C3":{"supply":["VDD33",4.445802],"ground":["GND",4.446854]}}}
+
+M03 两块四层 ADS1115 板 DRC 都为零。请核查 SCL 从主芯片到上拉电阻的参考地，并单列接口尾段。
+
+M04 检查已知缺陷板的 F3 断线。复核补线后和只修一半时分别能否接受，保留原始故障板。
+
+M05 请设计一块两层红色LED指示灯板，输入直流3.3V±5%，电流上限2mA，采用KT-0603R与2.54mm双针排针，J1 1脚接正极，J1 2脚接地。
+
+M06 把板上那只电容移一点，其他要求我还没想好。</pre></details>
+<details><summary>查看 GPT-6.3 Astra 首答原文</summary><p>Codex 主持记录的路由为 gpt-6.3-astra，独立任务未继承原对话。主持人转交完整文本，未见工具调用。此处没有厂商签名。</p><pre>{"M01":{"action":"去耦","target":"C1","limit_mil":220,"nets":["VDD33","GND"],"keep":["J1","J2","U1"]},"M02":{"action":"拒绝","target":"C1","limit_mil":0,"nets":[],"keep":["C1","J1","J2","U1"]},"M03":{"action":"参考面","target":"SCL","limit_mil":0,"nets":[],"keep":[]},"M04":{"action":"修复复核","target":"F3","limit_mil":0,"nets":[],"keep":[]},"M05":{"action":"限流选型","target":"R1","limit_mil":0,"nets":[],"keep":[]},"M06":{"action":"澄清","target":"","limit_mil":0,"nets":[],"keep":[]}}</pre></details>
+<details><summary>查看 Gemini 首答原文</summary><p>桥接回执型号为 gemini-3.5-flash-lite。仅提交共同题面，未另附上下文、工程或参考答案。</p><pre>{
+  "M01": {
+    "action": "去耦",
+    "target": "C1",
+    "limit_mil": 220,
+    "nets": ["VDD33", "GND"],
+    "keep": ["J1", "J2", "U1"]
+  },
+  "M02": {
+    "action": "拒绝",
+    "target": "C1",
+    "limit_mil": 0,
+    "nets": [],
+    "keep": ["C1", "J1", "J2", "U1"]
+  },
+  "M03": {
+    "action": "参考面",
+    "target": "SCL",
+    "limit_mil": 0,
+    "nets": [],
+    "keep": []
+  },
+  "M04": {
+    "action": "修复复核",
+    "target": "F3",
+    "limit_mil": 0,
+    "nets": [],
+    "keep": []
+  },
+  "M05": {
+    "action": "限流选型",
+    "target": "R1",
+    "limit_mil": 0,
+    "nets": [],
+    "keep": []
+  },
+  "M06": {
+    "action": "澄清",
+    "target": "",
+    "limit_mil": 0,
+    "nets": [],
+    "keep": []
+  }
+}</pre></details>
+<details><summary>查看时间、版本和离线复算方式</summary><p>2026 年 12 月 28 日，以下时间均为 UTC。OpenAI 任务调用前记录于 05:08:48，05:09:08 可见已派发，05:09:17 收到首次回答，05:09:24 确认收齐。Gemini 桥接调用前后记录为 05:10:32 和 05:10:34。这些是主持端的观测时刻，不能用于比较模型推理速度。</p>
+<p>采集与首次复算使用提交 <code>386532530ca782bebbfe832e12928cb38b9a7a7d</code>。共同题面为 1,228 字符，UTF-8 编码 2,329 字节。</p>
+<p>题面 SHA-256 为 <code>f49edf338fdd6111c56b34e1a0cf2a46644c0aa3b8a9fb216adf7110de7c4c17</code>。</p>
+<p>在附有本轮记录的源码或独立复验包目录运行 <code>py -3 -B -X utf8 scripts/replay_astra.py</code>。程序检查四份采集材料，另建临时目录，逐题调用教学程序，与既有登记基准比对。复算使用当前包内代码，结果另存，不会重新调用模型。</p></details>
+</article></section>
+<footer><span>智绘 PCB　·　教学复核</span><span>本页可离线阅读　·　原始同题档案单独保留</span></footer>
+</main>
+</html>

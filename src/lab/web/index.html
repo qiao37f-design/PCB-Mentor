@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'sha256-__SIGNATURE__';base-uri 'none';form-action 'none'">
+<title>智绘 PCB · 信号与电源实验室</title>
+<style>__STYLE__</style>
+</head>
+<body>
+<header><div class="top">
+<div class="wordmark">__MARK__<span>智绘 PCB <small>专项练习　V3 · dev.1</small></span></div>
+<nav aria-label="选择实验"><button data-view="line">传输线</button><button data-view="rf">射频反射</button><button data-view="pdn">电源去耦</button></nav>
+<button id="guide">模型说明</button>
+</div></header>
+<main>
+<div class="title">
+<div><span class="class" id="type"></span><h1 id="question">信号与电源实验室</h1></div>
+<div class="tools"><button id="restore">恢复初始值</button><input hidden id="file" type="file" accept=".json,application/json"><button id="load">载入参数</button><button id="save">保存参数</button><button id="print">打印本页</button></div>
+</div>
+<p id="loadStatus" role="status" hidden></p>
+<p id="saveHint" role="status" hidden></p>
+<div class="scope">理想模型　·　输入为教学假设，未读取工程或测量实物。数值范围只限本练习使用。</div>
+<noscript>需要在本地浏览器中启用 JavaScript 才能运行练习。</noscript>
+<div class="work">
+<aside>
+<h2>实验条件</h2>
+<div id="choices" aria-label="预设实验"></div>
+<div id="inputs"></div>
+<p id="message" role="alert" hidden></p>
+<p id="hint"></p>
+</aside>
+<section id="result" aria-label="计算结果">
+<div id="metrics" class="metrics" aria-live="polite"></div>
+<div class="plot">
+<div class="plotTitle"><h2 id="plotName"></h2><div id="legend"></div></div>
+<svg id="chart" role="img" aria-label="计算曲线"></svg>
+<label for="probe" id="readout"></label>
+<input id="probe" type="range" step="1" min="0" aria-label="在曲线上读数">
+</div>
+<div class="lesson"><h2 id="take"></h2><p id="answer"></p><p id="try"></p></div>
+</section>
+<div class="empty" id="invalid" hidden>先修正左侧或上方标出的参数，再查看曲线。</div>
+</div>
+<footer>智绘 PCB　·　离线教学练习<span>更改即时生效，关闭页面不会自动保存</span></footer>
+</main>
+<dialog id="info" aria-labelledby="guideTitle"><div class="dialogTitle"><h2 id="guideTitle">如何使用与核对模型</h2><button id="close">关闭</button></div>
+<p>点上方的一个练习，再点「实验条件」里的预设，或直接修改数字。点曲线或拖动下方滑块读数。滑块支持方向键。打印时保留当前参数和结果。</p>
+<h3>传输线与射频</h3>
+<p>按均匀无损线、零初值、纯电阻源与末端推算。两页共用特性阻抗与负载。开路表示断开，0 Ω 表示理想短路。传播延时由输入给定。</p>
+<p>反射系数 Γ = (R − Z₀) / (R + Z₀)。首发波为 Vₛ Z₀ / (Rₛ + Z₀)。末端在奇数个单程延时处收到波，源端在偶数个单程延时处收到返回波。图中仅展示前六次末端到达。</p>
+<p>射频页取正弦稳态，入射电压幅度归一为 1。只看末端的反射，横坐标是距负载的电长度，以波长 λ 为单位。驻波比是电压最大值与最小值之比。回波损耗为 −20 log₁₀ |Γ|，返回功率比例为 |Γ|²。</p>
+<h3>供电支路与电容</h3>
+<p>把电源视为交流地。供电电阻与电感串联构成一条支路。每只电容用串联的 C、等效电阻 ESR 和等效电感 ESL 表示。各支路并联。阻抗单位 Ω，频率 f 以 Hz 计，ω = 2πf。</p>
+<p>Z = ESR + j(ω ESL − 1/(ωC))。10 kHz 至 1 GHz 以对数取点，在自谐振和预测峰附近加密，对局部峰细化。只报告两只电容自谐振之间找到的最高局部峰。未找到时仍可能有窄峰或其他频带的峰。</p>
+<p>采用固定元件参数，不含驱动器非线性、实际介质、走线损耗、互感和器件偏置。没有实际电路的带宽、噪声、工艺或量产结论。</p>
+<h3>保存与复核</h3>
+<p>「恢复初始值」只重置当前页字段，传输线与射频的共用项也会一起变化。「保存参数」将当前三页的输入存为一个本地 JSON 文件。「载入参数」会用文件中的数值替换三个练习页的输入，请先保存要保留的设置。在开发版源码根目录运行下方命令，可用独立 Python 算法生成新的练习页、计算结果和 CSV 表格。文件名按实际下载位置替换。</p>
+<pre>py -3 -X utf8 -m src.lab --input pcb-lab.json</pre>
+<p>资料依据与公式定位见开发版 docs/专项练习.md。练习不访问网络，不请求密钥，不调用 EDA。</p>
+</dialog>
+<script>__CODE__</script>
+</body></html>

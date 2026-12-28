@@ -27,6 +27,8 @@ def main():
     register_revision(sub)
     from src.studio.pathways import register as register_paths
     register_paths(sub)
+    lab = sub.add_parser("lab", allow_abbrev=False, help="生成离线信号与电源练习，理想模型，不读取工程")
+    lab.add_argument("--input", type=Path, help="教学参数 JSON，默认使用 examples/lab.json")
     sub.add_parser("verify",help="一键复算四个案例、模型记录和经验回退，输出本地交互报告")
     sub.add_parser("indicator-check",help="离线复算两种指示板的选型、网络与实际钻孔")
     sub.add_parser("model-check",help="复算本次 Codex 回答及 165 mil 实机证据，不连接模型")
@@ -114,6 +116,11 @@ def main():
         result = audit(args.exe)
         if args.out:
             save(fresh_dir(args.out)/"environment.json", result)
+    elif args.command=="lab":
+        from src.lab.report import build
+        folder = build(input_path=args.input, out=args.out)
+        result = {"page": str(folder / "index.html"), "results": str(folder / "results.json"),
+                  "scope": "理想模型教学练习，未读取工程或测量实物"}
     elif args.command=="paths":
         from src.studio.pathways import command
         result=command(args)

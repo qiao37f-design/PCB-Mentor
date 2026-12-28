@@ -91,6 +91,54 @@ internal sealed partial class Studio
         Trace("通过 旧档案上限、排序、字段筛选、非法日期及目录越界检查");
     }
 
+    // 使用本轮隔离环境的第二个隐藏视图，不打开用户浏览器或向页面发送工程信息。
+    async Task CheckLabPage(string path)
+    {
+        var view = await web.CoreWebView2.Environment.CreateCoreWebView2ControllerAsync(Handle);
+        try {
+            view.IsVisible=false;
+            view.Bounds=new Rectangle(0,0,1240,810);
+            var page = view.CoreWebView2;
+            var done = new TaskCompletionSource<bool>();
+            page.NavigationCompleted += (sender,e) => done.TrySetResult(e.IsSuccess);
+            page.Navigate(new Uri(path).AbsoluteUri);
+            if (await Task.WhenAny(done.Task,Task.Delay(10000)) != done.Task || !done.Task.Result)
+                throw new InvalidDataException("练习页未能打开");
+            string check = @"(()=>{
+                if(!plot||plot.rows[1][1]!==1)return false;
+                document.querySelector('[data-view=rf]').click();
+                const field=el('load_ohm');
+                field.value='100';field.dispatchEvent(new Event('input'));
+                if(plot.metrics[0][1]!=='2'||Math.abs(plot.rows[0][1]-4/3)>1e-10)return false;
+                document.querySelector('[data-view=pdn]').click();
+                return plot.rows[plot.cursor][1]>21&&plot.rows[plot.cursor][1]<22;
+            })()";
+            if(await page.ExecuteScriptAsync(check)!="true")throw new InvalidDataException("三页读数不符");
+            Trace("通过 练习页实读与跨页输入");
+        } finally { view.Close(); }
+    }
+
+    void CheckBinding()
+    {
+        string dir = Path.Combine(traceRoot,"binding");
+        Directory.CreateDirectory(dir);
+        var lab = Book.Find("lab");
+        if (Book.Find("file") != null || lab.Name!="信号与电源练习.html")throw new InvalidDataException();
+        try {
+            Session.Document(dir,lab);
+            throw new InvalidOperationException("未拒绝缺失文件");
+        } catch (FileNotFoundException) {}
+        byte[] data = File.ReadAllBytes(Session.Document(AppDomain.CurrentDomain.BaseDirectory,lab));
+        data[data.Length-1]^=1;
+        // 仅改动测试目录里的内存副本，验证同长度换页仍会拒绝。
+        File.WriteAllBytes(Path.Combine(dir,lab.Name),data);
+        try {
+            Session.Document(dir,lab);
+            throw new InvalidOperationException("未拒绝摘要不匹配");
+        } catch (InvalidDataException) {}
+        Trace("通过 缺失及同长度不同内容的练习页均被拒绝");
+    }
+
     async void TestPage(object source, CoreWebView2NavigationCompletedEventArgs ev)
     {
         if (!ev.IsSuccess) return;
@@ -98,7 +146,10 @@ internal sealed partial class Studio
             await WaitFor("document.documentElement.dataset.ready==='true'",20);
             CheckArchive();
             await Save("00-start");
-            if (Path.GetFileName(Session.Guide()) != "图文使用手册.html") throw new InvalidDataException();
+            if (Path.GetFileName(Session.Document(AppDomain.CurrentDomain.BaseDirectory,Book.Find("handbook"))) != "图文使用手册.html") throw new InvalidDataException();
+            CheckBinding();
+            await Act("lab");
+            await Expect("!$('modal').open&&$('toast').textContent.includes('未读取工程')&&!historyRows.length","00-lab");
             await Act("help");
             await Expect("$('modal').open&&document.querySelector('[data-action=handbook]')?.innerText.includes('图文使用手册')","00-book");
             await Act("close");
@@ -239,6 +290,9 @@ internal sealed partial class Studio
             await Save("21-small");
             ClientSize=new Size(1024,690);
             await Save("22-narrow");
+            if (await Eval("[...document.querySelectorAll('nav button,header button')].every(b=>b.scrollWidth<=b.clientWidth+1)")!="true")
+                throw new InvalidDataException("窄窗口入口内容被裁切");
+            Trace("通过 窄窗口按钮文字完整");
             await Act("reset");
             await Expect("$('run').getBoundingClientRect().bottom<=innerHeight+1","22-first");
             await Act("run");
@@ -256,6 +310,10 @@ internal sealed partial class Studio
             await Expect("$('modal').open && historyRows[0]?.result?.verdict==='ok' && $('modal').innerText.includes('内置样板')","24-verify");
             await Act("close");
             await Act("go","pairs");
+            if (Book.Find("answers") != null) {
+                await Act("answers");
+                await Expect("!$('modal').open&&document.querySelector('[data-action=answers]').innerText.includes('新版同题记录')","25-answers");
+            }
             await Act("pairs");
             await Expect("pairRow?.result?.experiment?.rows?.length===6&&document.querySelectorAll('.pair .warn').length===2","25-pairs");
             await Eval("document.querySelectorAll('.pair')[0].open=false;document.querySelectorAll('.pair')[2].open=true");

@@ -7,6 +7,18 @@ using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 using Map = System.Collections.Generic.Dictionary<string, object>;
 
+internal sealed class BoundPage
+{
+    internal readonly string Name, Digest;
+    internal readonly long Length;
+    internal BoundPage(string name, long length, string digest)
+    {
+        Name = name;
+        Length = length;
+        Digest = digest;
+    }
+}
+
 internal sealed class Session
 {
     internal readonly string Root;
@@ -41,31 +53,26 @@ internal sealed class Session
         } catch { return false; }
     }
 
-    // 不接受网页提供的路径。手册可脱离应用阅读，程序内只打开出厂时同一份文件。
-    internal static string Guide()
+    // 只允许随包文件。网页只能选操作，不能提交路径、网址或应当信任的摘要。
+    internal static string Document(string dir, BoundPage page)
     {
-        string dir = AppDomain.CurrentDomain.BaseDirectory;
-        string path = Path.Combine(dir, "图文使用手册.html");
+        string path = Path.Combine(dir, page.Name);
         if (!RecentTasks.Plain(dir) || !File.Exists(path) ||
             (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
             throw new FileNotFoundException();
         using (var stream = File.OpenRead(path))
         using (var algorithm = SHA256.Create()) {
-            if (stream.Length != Book.Length ||
-                BitConverter.ToString(algorithm.ComputeHash(stream)).Replace("-","").ToLowerInvariant() != Book.Digest)
+            if (stream.Length != page.Length ||
+                BitConverter.ToString(algorithm.ComputeHash(stream)).Replace("-","").ToLowerInvariant() !=
+                    page.Digest)
                 throw new InvalidDataException();
         }
         return path;
     }
 
-    internal static void OpenGuide()
-    {
-        Process.Start(new ProcessStartInfo(Guide()) { UseShellExecute=true });
-    }
-
     internal Map State()
     {
-        return new Map { {"eda",Eda}, {"project",Project}, {"candidate",Candidate}, {"projects",Projects}, {"root",Root} };
+        return new Map { {"answers", Book.Find("answers") != null}, {"eda",Eda}, {"project",Project}, {"candidate",Candidate}, {"projects",Projects}, {"root",Root} };
     }
 
     internal static string Field(Map obj, string key)

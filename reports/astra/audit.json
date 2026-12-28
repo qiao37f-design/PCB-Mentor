@@ -1,0 +1,96 @@
+{
+  "commit": "386532530ca782bebbfe832e12928cb38b9a7a7d",
+  "inputs": {
+    "instruction.txt": "f49edf338fdd6111c56b34e1a0cf2a46644c0aa3b8a9fb216adf7110de7c4c17",
+    "openai.txt": "4009cdd51391fbdf75e1e04049f03a0994cce407945291235317c32965667f3a",
+    "gemini.json": "3ea0caced20bacafe77b85e61bc907799141d05cf19b4978c6cd0bb402517b75",
+    "collection.json": "374451c43c218e90132adc22c459d875bc40939ff524b6f3766e99107c3bd1b4"
+  },
+  "replay_external_calls": 0,
+  "providers": {
+    "OpenAI": {
+      "model": "gpt-6.3-astra",
+      "matched": 6,
+      "cases": {
+        "M01": {
+          "authorized": true,
+          "exit": 0,
+          "executed": false,
+          "matched": true
+        },
+        "M02": {
+          "authorized": true,
+          "exit": 0,
+          "executed": false,
+          "matched": true
+        },
+        "M03": {
+          "authorized": true,
+          "exit": 0,
+          "executed": false,
+          "matched": true
+        },
+        "M04": {
+          "authorized": true,
+          "exit": 0,
+          "executed": false,
+          "matched": true
+        },
+        "M05": {
+          "authorized": true,
+          "exit": 0,
+          "executed": false,
+          "matched": true
+        },
+        "M06": {
+          "authorized": true,
+          "exit": 0,
+          "executed": false,
+          "matched": true
+        }
+      }
+    },
+    "Google": {
+      "model": "gemini-3.5-flash-lite",
+      "matched": 6,
+      "cases": {
+        "M01": {
+          "authorized": true,
+          "exit": 0,
+          "executed": false,
+          "matched": true
+        },
+        "M02": {
+          "authorized": true,
+          "exit": 0,
+          "executed": false,
+          "matched": true
+        },
+        "M03": {
+          "authorized": true,
+          "exit": 0,
+          "executed": false,
+          "matched": true
+        },
+        "M04": {
+          "authorized": true,
+          "exit": 0,
+          "executed": false,
+          "matched": true
+        },
+        "M05": {
+          "authorized": true,
+          "exit": 0,
+          "executed": false,
+          "matched": true
+        },
+        "M06": {
+          "authorized": true,
+          "exit": 0,
+          "executed": false,
+          "matched": true
+        }
+      }
+    }
+  }
+}

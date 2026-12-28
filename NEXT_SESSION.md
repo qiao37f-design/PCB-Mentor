@@ -49,3 +49,5 @@
 ## 2026-12-28　v1.1.0-preview.2 单板走线量测
 
 已用 py -3 -X utf8 scripts/path_crosscheck.py、test_paths.py、scripts/build_windows.py --qa、scripts/pack_windows.py、正式包工作进程与界面复核路径量测。13:07 回读确认四次自建会话均关闭。下步用 git archive 独立导出，重跑 scripts/accept.py 和多层、量测、手册等命令，记录 SHA-256 和第 15 期。保留实验目录、用户窗口及冻结的 rc.3、preview.1。
+
+2026-12-28 13:12。已完成第 15 期与本地交付，3865325 冻结为 v1.1.0-preview.2。git archive 后 scripts/accept.py 287 项、核心 6/6，scripts/path_crosscheck.py 等 11 条命令退出码为 0。11 份摘要已回读。初次只读探测超时和恢复见 TEST_REPORT。下步保留未提交专项练习文件，单独验证、交接与打包，模型同题测试采用冻结源码的新副本。不要修改已交付包。

@@ -134,3 +134,7 @@ ui-test-07 运行同一内部测试程序两次。首次 56 个画面，46 道�
 - 修复初测中同心孔的首尾换层漏计、折线逐段舍入漏报、定位跳过极近点、歧义时说明误称唯一及筛选重置端点。示例三限制同时触发 stop。九组页面与脚本初始结果逐项一致，已测清空、非法输入、交换、点击、保存与打印。三份代表图检查九档宽度。17 页手册九档与打印布局通过。
 - 独立 QA 窗口 55 项、65 张画面。更新版本号后，py -3 -X utf8 scripts/build_windows.py --out runs/portable39 和 scripts/pack_windows.py 通过。正式 ZIP 205 份、17,574,335 字节，SHA-256 为 421858088723f073874bf653616201153ddf8e5fae3d1ef0a1e325e1bcd3dbcd。解压后实点「我的工程 → 试读断线样板」，核实「量测走线」入口与提示，窗口退出码 0。浏览器交互单独验收。
 - 正式解压包自带进程在专业版 4.1.78 两份自建独立副本执行 inspect。第一份空白会话 env 超时，核实身份并关闭，下一次只读探测及工程读取成功。A 共 3 开 3 关，B 1 开 1 关。各 5 份来源摘要保持一致。BUS_B 的 J1.2 至 R3.2，断线板原生违规 2，已读中心线顶点相距 2.159 mm。补线板默认打开 BUS_A，另选 BUS_B 得 15.961577 mm，整板违规 0。详见[脱敏摘要](reports/paths/editor.json)。未做实物、仿真、第二台电脑、参赛提交或对外发布。
+
+## 2026-12-28　v1.1.0-preview.2 净源码复验
+
+git archive 从 386532530ca782bebbfe832e12928cb38b9a7a7d 导出 341 份文件，不含专项练习、实机目录或私人工程。独立解压后 py -3 -X utf8 scripts/accept.py 287 项通过，核心 6/6。另运行 scripts/paired.py、scripts/replay_guided.py、scripts/replay_revisions.py、scripts/handbook.py、mentor.py revision --example part --only-parts D1、mentor.py stack-check、scripts/path_crosscheck.py、mentor.py paths --example break、fixed 及 stack 三条件反例，共 11 条命令返回 0。核对 stop、missing、15.961577 mm 和三项超限结果。手册逐字节相同。便携包内 138 份引擎文件对归档源码，98 份逐字节一致，40 份仅换行不同。源码 SHA-256 为 d9b21ef730eb360c3183c65c27d4ffb2a95df478762ca8009972ff693a465b0a。源码包、程序包和九份页面的 11 条摘要均复核一致。归档复算未调用在线模型或编辑器。

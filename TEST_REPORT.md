@@ -123,3 +123,7 @@ ui-test-07 运行同一内部测试程序两次。首次 56 个画面，46 道�
 - scripts/accept.py 首轮工作区 272 项中 test_package_list 的排序检查失败，修正五条新增资源的顺序后，桌面 13 项和全量 272 项、核心 6/6 通过。这里有 18 项单独开发中的理想模型测试，不计入本版源码。原始失败保留在 runs/verify-20261227-213902-sf5libka，复验 runs/verify-20261227-214125-6w9c6avq。
 - scripts/build_windows.py --qa 两轮各 64 张界面记录、54 个明确核对项。四份实读差异表分别验证七档宽度、筛选、切换、打印完整性。两轮 scripts/handbook.py 16 页均无屏幕溢出，九档浏览器宽度及页脚间距通过。
 - scripts/build_windows.py --out runs/portable37 和 scripts/pack_windows.py 在临时中文目录重新解压。200 文件，17,449,307 字节，SHA-256 69a6c2047aa1f78a3a1440d3e71720b7b1d272d46d76152ebe9ce0bf12db3b79。清单重排后重新核对 200 项内容及解压字节。正式程序用系统辅助功能实点「版本对比 → 对比样板」，确认换料标题与图表入口，正常退出。打开实际副本由随包工作进程直接验证。未测试第二台机器、实物、量产或在线 DeepSeek。
+
+## 2026-12-28 08:04　预览版归档复核
+
+重新检查昨日 dde30e974820cfbab516aef6eaa1562f0997291d 的 git archive，328 份文件，无 V3 实验目录。独立解压后 scripts/accept.py 254 项与核心 6/6 通过。scripts/paired.py、scripts/replay_guided.py、scripts/replay_revisions.py、scripts/handbook.py、mentor.py revision --example part --only-parts D1、mentor.py stack-check 共七条命令退出码均为零。错位任务的内部结论为 stop。手册与程序旁的成品相同。源码 SHA-256 5eccf81a43a6b34c4989b35d2648b53161d71aa6a842cfe38085a8e4f592cf59，重新验算程序包、源码包及五份报告共七份摘要均一致。未重新调用模型或编辑器。

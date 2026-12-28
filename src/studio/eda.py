@@ -75,16 +75,20 @@ def show_editor(cli, file):
 
 
 
-def pin_report(sch, board, directory, source_files=None):
+def pin_report(sch, board, directory, source_files=None, sample="break", project=""):
+    from .pathways import EXAMPLES, report
     from src.inspection.pinmap import inspect
     m = inspect(sch, board, directory)
     demo = source_files is None
+    name,_,*focus = EXAMPLES[sample]
+    title = "本地教学读数 · " + name if demo else "只读工程副本 · " + project
+    report(sch, board, directory, title, focus if demo else None)
     groups = len(board["drc"]["groups"])
     attention = bool(groups or m["drc_items"] or sch["drc"] or m["pending"] or m["different"] or m["notes"])
-    info = ("使用 F3 故障板的实机重开记录，本次没有启动编辑器。" if demo else
+    info = (f"复算{name}的实机记录，本次没有启动编辑器。" if demo else
             f"检查前后原件 {source_files} 份文件的摘要一致。")
     return result("有需要回图核对的项目" if attention else "已对照原理图引脚和 PCB 焊盘",
-                  info + "网名相同的端子仍可能断线。打开“引脚与焊盘”搜索位号、编号和网络。",
+                  info + "网名相同仍可能断线。点“量测走线”选两个焊盘，或用“引脚与焊盘”核对网名。",
                   [["网名一致", str(m["matched"])], ["不同 / 待确认", f'{m["different"]} / {m["pending"]}'],
                    ["PCB 违规明细", str(m["drc_items"])]],
                   ["读到 %d 个器件、%d 个网络、%d 层铜。" %
@@ -93,9 +97,9 @@ def pin_report(sch, board, directory, source_files=None):
                    (len(sch["drc"]), groups, m["empty"]),
                    "明细包含线段长度小计和过孔数。分支、圆弧、过孔纵深和铜面需要另查，不能推断传播延时。",
                    "本地数据在 inspect 目录，未验证任意工程的完整铜连接、电气功能或可制造性。"],
-                  title="断线样板 · 引脚对照" if demo else "我的工程 · 只读检查",
+                  title=("断线样板 · 引脚对照" if sample=="break" else name+" · 走线量测") if demo else "我的工程 · 只读检查",
                   scope="教学板记录复算" if demo else "本次实机检测 · 原件未改动",
-                  agent=None, pins=True, verdict="warn" if attention else "info")
+                  agent=None, pins=True, paths=True, verdict="warn" if attention else "info")
 
 
 def run(req, out, progress):
@@ -124,7 +128,7 @@ def run(req, out, progress):
         progress("复制工程并核对源文件摘要")
         d = inspect_copy(cli, file)
         progress("按位号和编号核对引脚、焊盘及网名")
-        return pin_report(load(cli.output / "sch.json"), load(cli.output / "pcb.json"), cli.output, d["source_files"])
+        return pin_report(load(cli.output / "sch.json"), load(cli.output / "pcb.json"), cli.output, d["source_files"], project=file.name)
     progress("检查物料、极性和机械约束")
     generate(cli, root, data)
     progress("生成布局和布线候选，准备保存与重开")

@@ -82,6 +82,7 @@ src/inspection/case04.py
 src/inspection/case05.py
 src/inspection/controller.py
 src/inspection/controller_view.py
+src/inspection/pathnet.py
 src/inspection/pinmap.py
 src/inspection/plane_view.py
 src/inspection/probe.py
@@ -112,6 +113,9 @@ src/reporting/dashboard.html
 src/reporting/dashboard.py
 src/reporting/evidence.py
 src/reporting/indicator.py
+src/reporting/pathview.html
+src/reporting/pathview.js
+src/reporting/pathview.py
 src/reporting/pinmap.py
 src/reporting/revision.html
 src/reporting/revision.py
@@ -128,6 +132,7 @@ src/studio/cases.py
 src/studio/eda.py
 src/studio/models.py
 src/studio/paired.py
+src/studio/pathways.py
 src/studio/receipt.py
 src/studio/revisions.py
 src/studio/worker.py

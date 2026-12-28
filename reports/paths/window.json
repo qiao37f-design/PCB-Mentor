@@ -1,0 +1,32 @@
+{
+  "version": "1.1.0-preview.2",
+  "scope": "实读教学记录，本机离线浏览器",
+  "widths": [
+    320,
+    390,
+    619,
+    719,
+    850,
+    851,
+    990,
+    1150,
+    1360
+  ],
+  "figures": {
+    "paths-break": {
+      "sha256": "6f517fdfebdf3018ff65ff274f9e6cf0293df25fb4e51d3bc2328f352324605c",
+      "width": 1360,
+      "height": 850
+    },
+    "paths-stack": {
+      "sha256": "b1f1749f736ba55a1c721fb466d98e44bc78433d8e5a0ab9b2cd4ccc813e35d4",
+      "width": 1360,
+      "height": 850
+    },
+    "paths-fixed": {
+      "sha256": "987db76ac55fdc7f97a8bfa8be223ee787515da5d6355aea2d9e231a4cd7e6d7",
+      "width": 1360,
+      "height": 850
+    }
+  }
+}

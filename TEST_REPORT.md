@@ -127,3 +127,10 @@ ui-test-07 运行同一内部测试程序两次。首次 56 个画面，46 道�
 ## 2026-12-28 08:04　预览版归档复核
 
 重新检查昨日 dde30e974820cfbab516aef6eaa1562f0997291d 的 git archive，328 份文件，无 V3 实验目录。独立解压后 scripts/accept.py 254 项与核心 6/6 通过。scripts/paired.py、scripts/replay_guided.py、scripts/replay_revisions.py、scripts/handbook.py、mentor.py revision --example part --only-parts D1、mentor.py stack-check 共七条命令退出码均为零。错位任务的内部结论为 stop。手册与程序旁的成品相同。源码 SHA-256 5eccf81a43a6b34c4989b35d2648b53161d71aa6a842cfe38085a8e4f592cf59，重新验算程序包、源码包及五份报告共七份摘要均一致。未重新调用模型或编辑器。
+
+## 2026-12-28　v1.1.0-preview.2 单板走线量测
+
+- 运行 py -3 -X utf8 -m unittest discover -s tests -p "test_path*.py" 33 项、原引脚 12 项、手册 8 项通过。scripts/path_crosscheck.py 的 18 组合成检查通过，独立枚举 1,200 张小图 14,850 对端点，唯一 1,980，多路 7,666，无路 5,204。24 份教学快照的 1,155 对里唯一 630，无路 525。
+- 修复初测中同心孔的首尾换层漏计、折线逐段舍入漏报、定位跳过极近点、歧义时说明误称唯一及筛选重置端点。示例三限制同时触发 stop。九组页面与脚本初始结果逐项一致，已测清空、非法输入、交换、点击、保存与打印。三份代表图检查九档宽度。17 页手册九档与打印布局通过。
+- 独立 QA 窗口 55 项、65 张画面。更新版本号后，py -3 -X utf8 scripts/build_windows.py --out runs/portable39 和 scripts/pack_windows.py 通过。正式 ZIP 205 份、17,574,335 字节，SHA-256 为 421858088723f073874bf653616201153ddf8e5fae3d1ef0a1e325e1bcd3dbcd。解压后实点「我的工程 → 试读断线样板」，核实「量测走线」入口与提示，窗口退出码 0。浏览器交互单独验收。
+- 正式解压包自带进程在专业版 4.1.78 两份自建独立副本执行 inspect。第一份空白会话 env 超时，核实身份并关闭，下一次只读探测及工程读取成功。A 共 3 开 3 关，B 1 开 1 关。各 5 份来源摘要保持一致。BUS_B 的 J1.2 至 R3.2，断线板原生违规 2，已读中心线顶点相距 2.159 mm。补线板默认打开 BUS_A，另选 BUS_B 得 15.961577 mm，整板违规 0。详见[脱敏摘要](reports/paths/editor.json)。未做实物、仿真、第二台电脑、参赛提交或对外发布。

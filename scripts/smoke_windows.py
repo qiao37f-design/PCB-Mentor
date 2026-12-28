@@ -36,6 +36,20 @@ def main(folder):
         if (not (root / "试读/inspect/pinmap.html").is_file() or pins["verdict"] != "warn" or
                 [m[1] for m in pins["metrics"]] != ["8", "0 / 0", "2"]):
             raise ValueError("未识别端子同网但仍有断点的反例")
+        def initial(folder):
+            base = folder / "inspect"
+            if not (base/"paths.html").is_file():
+                raise ValueError("走线图缺失")
+            return json.loads((base/"measurement.json").read_text(encoding="utf8"))["initial"]
+        gap = initial(root / "试读")
+        if gap["kind"]!="missing" or gap["status"]!="stop" or gap["hint"]["distance"]!=2159000:
+            raise ValueError("断线板定位错误")
+        for key, value in [("fixed",15.961577), ("cap",8.636802), ("moved",3.048802),
+                           ("clock",6.278677), ("four",20.90166), ("six",20.90166), ("stack",20.90166), ("led",3.47472)]:
+            row = run(folder,root/key,dict(op="path-example",data=dict(example=key)))
+            r = initial(root/key)
+            if not row["paths"] or r["length_mm"]!=value or r["via_count"]!=int(key in ("four","six","stack")):
+                raise ValueError("随包量测复算不一致 " + key)
         for i, (key, width, only, expected, drc) in enumerate([
                 ("part", "", "R1", "warn", [0,0]), ("part", "", "D1", "stop", [0,0]),
                 ("part", ".255", "", "stop", [0,0]), ("move", "", "", "info", [0,0]),

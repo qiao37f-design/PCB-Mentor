@@ -167,6 +167,7 @@ internal sealed class Session
             string folder = (string)records[id];
             switch (which) {
                 case "report": destination = Path.Combine(folder, "report.html"); break;
+                case "paths": destination = Path.Combine(folder, "inspect", "paths.html"); break;
                 case "pinmap": destination = Path.Combine(folder, "inspect", "pinmap.html"); break;
                 case "checks": destination = Path.Combine(folder, "checks", "index.html"); break;
                 case "stack": destination = Path.Combine(folder, "stack", "index.html"); break;
@@ -177,7 +178,7 @@ internal sealed class Session
                 default: throw new InvalidDataException();
             }
         }
-        if (which == "report" || which == "checks" || which == "stack" || which == "pinmap") {
+        if (which == "report" || which == "checks" || which == "stack" || which == "pinmap" || which == "paths") {
             if (!RecentTasks.Plain(Path.GetDirectoryName(destination)) || !File.Exists(destination) ||
                 (File.GetAttributes(destination) & FileAttributes.ReparsePoint) != 0) throw new FileNotFoundException();
         } else if (!RecentTasks.Plain(destination)) throw new DirectoryNotFoundException();

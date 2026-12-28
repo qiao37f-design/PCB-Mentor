@@ -180,7 +180,8 @@ function links(row){
     if(!row.result)return row.id?action("查看记录","folder"):"";
     const d=row.result;
     return (d.design?button("editor","在 EDA 中编辑","primary",row.id)+action(I("folder","工程目录"),"design"):"")+
-        (d.pins?action("引脚与焊盘","pinmap","primary"):"")+
+        (d.paths?action("量测走线","paths","primary"):"")+
+        (d.pins?action("引脚与焊盘","pinmap"):"")+
         (d.details?action("查看核心报告","checks","primary")+action("多层对照","stack"):"")+
         (d.revision?action(I("doc","查看差异图表"),"report","primary"):action(I("doc","打开报告"),"report"))+action("记录目录","folder","link");
 }
@@ -285,7 +286,8 @@ function projectPage(){
         <section class="card block"><h2>${I("folder","已有工程 · 只读")}</h2><p>选已关闭、已授权的全离线目录工程副本。程序复制后核对引脚与焊盘网名、线段及规则检查项，再核实原件未变。</p>
         ${selection("project","工程索引","请选择独立目录中的 .eprj3 文件")}
         <div class="row">${button("inspect",I("shield","只读检查副本"),"primary")}${button("pin-example","试读断线样板","lite")}</div>
-        <small>没有安装 EDA 时，可先试读随附的 F3 样板记录。</small>
+        <small>无需安装 EDA。试读后点「量测走线」，查看断点或选择其他样板。</small>
+        <div class="row"><select id="pathSample" aria-label="走线量测样板"><option value="fixed">补线板</option><option value="cap">去耦调整前</option><option value="moved">去耦调整后</option><option value="clock">主控晶振</option><option value="four">四层电源</option><option value="six">六层电源</option><option value="stack">八层电源</option><option value="led">指示灯</option></select>${button("path-example","试读量测样板","lite")}</div>
         </section>
         <section class="card block"><h2>${I("bulb","新建两层指示板")}</h2>
         <p>从低压红色 LED 需求出发。核算限流电阻后，独立生成可编辑原理图和板图，保存重开并复核连接。</p>
@@ -382,13 +384,13 @@ function sourceChanged(){
     $("agent").textContent=["recorded","paste"].includes(source)?"复核并分析":"继续并授权";
 }
 function help(){
-    dialog("使用指南",`<p>${button("handbook",I("help","打开图文使用手册"),"lite")}　16 页 · 离线阅读，可放大和打印</p><h3>第一次使用，点“跟着做”</h3><p>五个案例都有练习步骤，也可以直接改条件再分析。切换案例会保留本次输入。点“重置”可恢复示例。</p><ol>
+    dialog("使用指南",`<p>${button("handbook",I("help","打开图文使用手册"),"lite")}　17 页 · 离线阅读，可放大和打印</p><h3>第一次使用，点“跟着做”</h3><p>五个案例都有练习步骤，也可以直接改条件再分析。切换案例会保留本次输入。点“重置”可恢复示例。</p><ol>
         <li>用 220 mil 运行分析，记录 C1 两端走线的长度。mil 是千分之一英寸。</li>
         <li>把上限切换为 165 mil，再算一次。点“对照原板”，观察 C1 和两个末段。</li>
         <li>勾选锁定 C1，点“检查锁定保护”，验证软件拒绝移动。</li></ol>
         <h3>怎么看图和报告</h3><p>点焊盘或走线高亮同一网络，再点取消，也可在图下选择。滚轮或双击放大，拖动平移。图中右下角最右按钮打开大图，按 Esc 返回。交互图按工程读数绘制，标注和边框用于定位。EDA 原图来自编辑器导出。DRC 是设计规则检查。</p>
         <p>“运行分析”用你当前的参数。“一键验收”单独复算内置样板，包含六组核心检查和四组多层对照。教学模式无需密钥。</p>
-        <h3>为什么有些提案被拒绝</h3><p>到“双模型对照”点“本机复核”。早期提案曾给只读任务添加改线权限。点开 M03，看检查看的是哪个网络，允许改动的又有哪些。</p><h3>找回结果</h3><p>“练习对照”比较本次各预设的最近一条结论。“任务记录”可搜索旧摘要，点“记录目录”可找回报告。自定义主控位移仅 220、165 mil 有实机重开数据。</p><h3>核对改版</h3><p>「版本对比」可以选同一块板的改前、改后副本，或直接选「对比样板」。点「查看差异图表」可切换两版，在图内点网络或搜索位号。</p><h3>使用实际工程</h3><p>在“我的工程”中检测专业版，选择已关闭的目录工程副本。新建指示灯板请使用全离线模式和本机元件库。完成后点“在 EDA 中编辑”，也可从“工程目录”中打开 .eprj3。记录和工程副本仅供本人保管。</p>
+        <h3>为什么有些提案被拒绝</h3><p>到“双模型对照”点“本机复核”。早期提案曾给只读任务添加改线权限。点开 M03，看检查看的是哪个网络，允许改动的又有哪些。</p><h3>找回结果</h3><p>“练习对照”比较本次各预设的最近一条结论。“任务记录”可搜索旧摘要，点“记录目录”可找回报告。自定义主控位移仅 220、165 mil 有实机重开数据。</p><h3>核对改版</h3><p>「版本对比」可以选同一块板的改前、改后副本，或直接选「对比样板」。点「查看差异图表」可切换两版，在图内点网络或搜索位号。</p><h3>量测单板</h3><p>「我的工程」里试读断线样板或检查工程副本，再点「量测走线」。选择网名和两个焊盘，可填长度、线宽与跨层过孔限制，打印或保存当前记录。</p><h3>使用实际工程</h3><p>在“我的工程”中检测专业版，选择已关闭的目录工程副本。新建指示灯板请使用全离线模式和本机元件库。完成后点“在 EDA 中编辑”，也可从“工程目录”中打开 .eprj3。记录和工程副本仅供本人保管。</p>
         <div class="tip">本工具用于工程教学。几何检查不能代替电气仿真和实物验证，请勿直接用于量产。</div>
         <small>智绘 PCB · Windows x64 · #嘉立创EDA AI生态热身赛</small>`);
 }
@@ -408,7 +410,7 @@ async function perform(op,data={},id=""){
     let row;
     try{row=await send(op,{data,id})}finally{clearInterval(clock);$("waiting").close()}
     if(row.cancelled){notify("已取消本次操作");return}
-    row.context=op==="case"?actTitle()[2]:({revision:"版本对比","revision-example":"版本对比样板",verify:"一键验收",pairs:"双模型对照",doctor:"检测环境","pin-example":"断线板试读",inspect:"只读检查",build:"生成指示板",edit:"打开编辑副本"})[op];
+    row.context=op==="case"?actTitle()[2]:({revision:"版本对比","revision-example":"版本对比样板",verify:"一键验收",pairs:"双模型对照",doctor:"检测环境","pin-example":"断线板试读","path-example":"量测样板",inspect:"只读检查",build:"生成指示板",edit:"打开编辑副本"})[op];
     historyRows.unshift(row);
     if(op==="case"){
         outcome=row;compare=false;layer="vector";focus="";
@@ -477,6 +479,7 @@ async function click(el){
             await perform(a,request);
         }
         break;
+    case "path-example":await perform(a,{example:$("pathSample").value});break;
     case "verify":case "doctor":case "inspect":case "pin-example":await perform(a);break;
     case "prepare":prepare();break;
     case "editor":$("modal").close();await perform("edit",{},v);break;

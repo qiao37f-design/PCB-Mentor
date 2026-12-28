@@ -7,8 +7,6 @@ import sys
 from src.agent.workflow import LESSONS
 from src.eda.client import Refusal, check, fresh_dir, now, save
 from src.inspection import case05, suite
-from src.eda.flow import HOME
-from src.eda.client import load
 from . import cases, eda, paired
 from .receipt import receipt
 
@@ -48,10 +46,12 @@ def execute(req, out, progress):
     elif op in ("revision", "revision-example"):
         from .revisions import run as review_versions
         result = review_versions(req, out, progress)
-    elif op == "pin-example":
-        progress("复算 F3 样板的原理图与焊盘归属")
-        sample = load(HOME / "examples/case03/F3.json")
-        result = eda.pin_report(sample["sch"], sample["board"], fresh_dir(out / "inspect"))
+    elif op in ("pin-example", "path-example"):
+        from .pathways import example
+        key = "break" if op == "pin-example" else data.get("example")
+        sample, name, _ = example(key)
+        progress("复算" + name + "的引脚、焊盘及走线")
+        result = eda.pin_report(sample["sch"], sample["board"], fresh_dir(out / "inspect"), sample=key)
     elif op == "pairs":
         progress("核对同一题面和两家模型的历史提案")
         result = paired.comparison()

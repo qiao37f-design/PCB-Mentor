@@ -45,3 +45,7 @@
 本轮优先落实用户希望处理真实问题的要求。进入桌面「版本对比」，或运行 py -3 -X utf8 scripts/replay_revisions.py，资料在 reports/revision。四组实读、正式包重读、桌面解压试用、272 项工作区测试及核心 6/6 通过。第一次失败与修复见 TEST_REPORT。rc.3 不变。下一步独立验证本次源码归档并写第 14 期，再完成 src/lab、scripts/lab_crosscheck.py、tests/test_lab.py、examples/lab.json 这组本机独立开发工作，不与本次预览版一起提交。保留用户工程和既有窗口。
 
 2026-12-28 08:04。已回读 dde30e9 解压验收的 7 条命令、254 项测试、6/6 核心及 7 份文件摘要，第 14 期记录本轮交付。后续在保留候选和预览版的基础上做首版单板的端点走线量测，V3 专项计算作为独立交付。
+
+## 2026-12-28　v1.1.0-preview.2 单板走线量测
+
+已用 py -3 -X utf8 scripts/path_crosscheck.py、test_paths.py、scripts/build_windows.py --qa、scripts/pack_windows.py、正式包工作进程与界面复核路径量测。13:07 回读确认四次自建会话均关闭。下步用 git archive 独立导出，重跑 scripts/accept.py 和多层、量测、手册等命令，记录 SHA-256 和第 15 期。保留实验目录、用户窗口及冻结的 rc.3、preview.1。

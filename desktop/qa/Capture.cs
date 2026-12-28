@@ -177,7 +177,11 @@ internal sealed partial class Studio
             await Act("go","project");
             await Save("15-project");
             await Act("pin-example");
-            await Expect("$('modal').open&&historyRows[0]?.result?.pins&&historyRows[0].result.verdict==='warn'&&$('modal').querySelector('[data-value=pinmap]')","15-pin-example");
+            await Expect("$('modal').open&&historyRows[0]?.result?.pins&&historyRows[0].result.verdict==='warn'&&$('modal').querySelector('[data-value=pinmap]')&&$('modal').querySelector('[data-value=paths]')","15-pin-example");
+            await Act("close");
+            await Eval("$('pathSample').value='stack'");
+            await Act("path-example");
+            await Expect("$('modal').open&&historyRows[0].result?.paths&&$('modal').innerText.includes('八层电源')&&$('modal').innerText.includes('量测走线')","15-path-example");
             await Act("close");
             await Act("go","versions");
             await Expect("$('widthLimit')&&$('revReason')&&$('revSample').value==='part'&&!$('modal').open","15-revision");

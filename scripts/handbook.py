@@ -11,7 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 TEXT = ROOT / "docs/guide"
 IMAGES = ROOT / "reports/guided"
 REVISION = ROOT / "reports/revision"
-VERSION = "v1.1.0-preview.1"
+PATHS = ROOT / "reports/paths"
+VERSION = "v1.1.0-preview.2"
 
 
 def mark(text):
@@ -23,7 +24,7 @@ def mark(text):
 def picture(key, caption, known):
     if key not in known or not re.fullmatch("[A-Za-z0-9-]+", key):
         raise ValueError("未登记的教学图")
-    source = REVISION if key.startswith("revision-") else IMAGES
+    source = PATHS if key.startswith("paths-") else REVISION if key.startswith("revision-") else IMAGES
     raw = (source / "figures" / (key + ".png")).read_bytes()
     if sha256(raw).hexdigest() != known[key]["sha256"]:
         raise ValueError("画面核对失败 " + key)
@@ -74,6 +75,7 @@ def build(appendix=None):
         header = "总功能和使用报告"
     known = json.loads((IMAGES / "window.json").read_text(encoding="utf8"))["figures"]
     known.update(json.loads((REVISION / "window.json").read_text(encoding="utf8"))["figures"])
+    known.update(json.loads((PATHS / "window.json").read_text(encoding="utf8"))["figures"])
     css = (TEXT / "guide.css").read_text(encoding="utf8")
     script = (TEXT / "guide.js").read_text(encoding="utf8")
     approval = b64encode(sha256(script.encode("utf8")).digest()).decode("ascii")
@@ -90,7 +92,7 @@ def build(appendix=None):
 <h1>{escape(title)}</h1>
 <p class="lead">{mark(intro)}</p>
 <section>{contents}</section>
-<footer><span>PCB-MENTOR　{VERSION}　　2026 年 12 月 27 日</span>
+<footer><span>PCB-MENTOR　{VERSION}　　2026 年 12 月 28 日</span>
 <span>{header}　 <b>{i:02}</b> / {len(pages):02}</span></footer>
 </article>""")
     return f"""<!doctype html>

@@ -176,7 +176,7 @@ internal sealed partial class Studio : Form
                 data["key"] = key;
                 data["consent"] = true;
             }
-        } else if (op != "verify" && op != "pairs" && op != "pin-example" && op != "revision-example") {
+        } else if (op != "verify" && op != "pairs" && op != "pin-example" && op != "path-example" && op != "revision-example") {
             if (op != "doctor" && op != "inspect" && op != "revision" && op != "build") throw new InvalidDataException();
             if (!File.Exists(session.Eda)) return new {ok=false,error="请先在「我的工程」里选择专业版程序。"};
             if (op == "inspect" && !File.Exists(session.Project))

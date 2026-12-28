@@ -1,0 +1,68 @@
+{
+  "client": "v1.1.0-preview.2 正式解压版内置工作进程，独立自建教学副本",
+  "rows": [
+    {
+      "example": "break",
+      "matched": true,
+      "source_files": 5,
+      "unchanged": true,
+      "sessions": 3,
+      "closed": 3,
+      "actions": [
+        "open",
+        "env",
+        "close",
+        "cold-read-timeout",
+        "open",
+        "env",
+        "close",
+        "open",
+        "tree",
+        "tree",
+        "tree",
+        "tree",
+        "tree",
+        "tree",
+        "tree",
+        "openSCH",
+        "sch",
+        "openPCB",
+        "pcb",
+        "close"
+      ],
+      "drc": 2,
+      "default_network": "BUS_B",
+      "net": "BUS_B",
+      "status": "stop",
+      "kind": "missing",
+      "length_mm": null,
+      "hint_mm": 2.159
+    },
+    {
+      "example": "fixed",
+      "matched": true,
+      "source_files": 5,
+      "unchanged": true,
+      "sessions": 1,
+      "closed": 1,
+      "actions": [
+        "open",
+        "tree",
+        "tree",
+        "tree",
+        "openSCH",
+        "sch",
+        "openPCB",
+        "pcb",
+        "close"
+      ],
+      "drc": 0,
+      "default_network": "BUS_A",
+      "net": "BUS_B",
+      "status": "info",
+      "kind": "unique",
+      "length_mm": 15.961577,
+      "hint_mm": null
+    }
+  ]
+}

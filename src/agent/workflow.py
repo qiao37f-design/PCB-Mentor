@@ -90,6 +90,12 @@ def run(args):
     p=plain(args.intent)
     check(p.is_file() and p.suffix.lower()==".json" and p.stat().st_size<=2051,"提案必须是小型 JSON 文件")
     intent=authorize(key,p.read_text(encoding="utf-8-sig"))
+    # 必须先读上一次的审核文件，否则本轮新生成的提案可能变成自己的批准依据。
+    if args.approved:
+        try:
+            reviewed=load(plain(args.approved))
+        except (OSError,ValueError,RecursionError) as exc:
+            raise Refusal("请提供本次运行前已存在的已审提案") from exc
     args.root=fresh_dir(args.out)
     print("本次输出",args.root,flush=True)
     rule=POLICY[key][-1]
@@ -106,7 +112,7 @@ def run(args):
         report.update(explanation=LESSONS[key][0],exercise=LESSONS[key][1],source=source["source"])
     if args.apply:
         if args.mode=="协作":
-            check(load(plain(args.approved))==approval,"已审提案与当前工程、规则或动作不符")
+            check(reviewed==approval,"已审提案与当前工程、规则或动作不符")
         cli=Client(fresh_dir(args.root/"executed"),args.exe)
         cli.prepare()
         if key=="M01":

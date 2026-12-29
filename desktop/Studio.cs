@@ -198,7 +198,7 @@ internal sealed partial class Studio : Form
                 data["key"] = key;
                 data["consent"] = true;
             }
-        } else if (op != "verify" && op != "pairs" && op != "pin-example" && op != "path-example" && op != "revision-example") {
+        } else if (op != "route-example" && op != "verify" && op != "pairs" && op != "pin-example" && op != "path-example" && op != "revision-example") {
             if (op != "doctor" && op != "inspect" && op != "revision" && op != "build") throw new InvalidDataException();
             if (!File.Exists(session.Eda)) return new {ok=false,error="请先在「我的工程」里选择专业版程序。"};
             if (op == "inspect" && !File.Exists(session.Project))
@@ -209,6 +209,17 @@ internal sealed partial class Studio : Form
             if (op == "build" && !Directory.Exists(session.Projects))
                 return new {ok=false,error="请选择专业版全离线模式下设置的默认工程目录。"};
             if (op != "doctor") {
+                string strategy = "";
+                if (op == "build") {
+                    // 由本机窗口显示将要采用的条件，网页不能替换确认文字或传入任意几何对象。
+                    string selected = data.ContainsKey("routing") ? Session.Field(data,"routing") : "template";
+                    switch (selected) {
+                        case "template": strategy = "沿用基准路线"; break;
+                        case "learned": strategy = "自主搜索，无附加禁行区"; break;
+                        case "avoid": strategy = "自主搜索，避开教学矩形 (278, -345) 至 (320, -305) mil"; break;
+                        default: throw new InvalidDataException();
+                    }
+                }
                 string notice = op == "revision"
                     ? "确认这两份工程均已授权、已关闭，且是同一块板的两个版本？\n\n改前　" + session.Project +
                       "\n\n改后　" + session.Candidate +
@@ -216,6 +227,7 @@ internal sealed partial class Studio : Form
                     : op == "inspect"
                     ? "确认这是已授权且已关闭的工程副本？\n\n" + session.Project + "\n\n只打开新复制的文件，核对原件摘要，记录只保存在本机。"
                     : "确认使用以下需求新建指示板？\n\n" + Session.Field(data,"text") +
+                      "\n\n布线方式　" + strategy +
                       "\n\n请确认这是全离线默认工程目录\n" + session.Projects +
                       "\n\n程序将创建单独的空白底稿，并在独立副本上绘图。不会改动已有工程。";
                 if (MessageBox.Show(this, notice, Text, MessageBoxButtons.OKCancel, MessageBoxIcon.Question,

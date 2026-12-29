@@ -43,6 +43,9 @@ def execute(req, out, progress):
         result = cases.run(data, out)
         if result.get("agent"):
             result["lesson"] = LESSONS[result["agent"]["sample"]]
+    elif op == "route-example":
+        from .planning import try_routes
+        result = try_routes(data, out, progress)
     elif op in ("revision", "revision-example"):
         from .revisions import run as review_versions
         result = review_versions(req, out, progress)

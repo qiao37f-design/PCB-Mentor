@@ -141,6 +141,8 @@ internal sealed class Session
                 var pages = new Map();
                 if (result.ContainsKey("paths")) pages["paths"] = result["paths"];
                 if (result.ContainsKey("pins")) pages["pinmap"] = result["pins"];
+                if (Field(packet, "op") == "route-example" || Field(packet, "op") == "build")
+                    pages["routing"] = result.ContainsKey("routing") && Object.Equals(result["routing"], true);
                 if (sides != null) {
                     foreach (string side in new [] {"before","after"})
                         if (sides.ContainsKey(side)) pages[side+"-paths"] = sides[side];
@@ -196,13 +198,16 @@ internal sealed class Session
                 case "report": destination = Path.Combine(folder, "report.html"); break;
                 case "paths":
                 case "pinmap":
+                case "routing":
                 case "before-paths":
                 case "after-paths":
                     // 只用本次成功登记的固定方向，拒绝失败页面、历史任务和任意文件名。
                     var pages = pathPages.ContainsKey(id) ? (Map)pathPages[id] : null;
                     if (pages == null || !pages.ContainsKey(which) || !Object.Equals(pages[which], true))
                         throw new InvalidDataException();
-                    destination = which == "pinmap" || which == "paths"
+                    destination = which == "routing"
+                        ? Path.Combine(designs.ContainsKey(id) ? Path.Combine(folder, "board") : folder, "route-plan.html")
+                        : which == "pinmap" || which == "paths"
                         ? Path.Combine(folder, "inspect", which+".html")
                         : Path.Combine(folder, which, "paths.html");
                     break;
@@ -216,7 +221,7 @@ internal sealed class Session
             }
         }
         if (which == "report" || which == "checks" || which == "stack" || which == "pinmap" || which == "paths"
-            || which == "before-paths" || which == "after-paths") {
+            || which == "routing" || which == "before-paths" || which == "after-paths") {
             if (!RecentTasks.Plain(Path.GetDirectoryName(destination)) || !File.Exists(destination) ||
                 (File.GetAttributes(destination) & FileAttributes.ReparsePoint) != 0) throw new FileNotFoundException();
         } else if (!RecentTasks.Plain(destination)) throw new DirectoryNotFoundException();

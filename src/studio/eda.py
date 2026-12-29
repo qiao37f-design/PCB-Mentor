@@ -118,7 +118,13 @@ def run(req, out, progress):
               "请选择独立、已关闭的 .eprj3 目录工程")
     else:
         check(op == "build", "未知实机操作")
+        from .planning import options
+        routing = options(req["data"])
         data, spec = led_input(req["data"])
+        if routing:
+            from src.pcb.indicator_search import preflight
+            progress("用同料号样板检查已知冲突，尚未新建工程")
+            preflight(spec["requirements"]["limit_ma"], obstacles=routing["obstacles"])
         root = plain(req["projects"])
         check(root.is_dir(), "全离线工程位置需为已存在的目录")
     cli = DesktopClient(fresh_dir(out / ("inspect" if op == "inspect" else "logic")), exe, progress)
@@ -133,7 +139,14 @@ def run(req, out, progress):
     generate(cli, root, data)
     progress("生成布局和布线候选，准备保存与重开")
     board = fresh_dir(out / "board")
-    d = layout(DesktopClient(board, exe, progress), cli.output)
+    d = layout(DesktopClient(board, exe, progress), cli.output, **routing)
+    if routing:
+        routed = d.get("routing", {})
+        check(routed.get("verified") is True and routed.get("stage") == "reopened"
+              and routed.get("report") == "route-plan.html"
+              and routed.get("obstacles") == [list(box) for box in routing["obstacles"]]
+              and routed.get("proposed", {}).get("length_mm") == d["length_mm"],
+              "无法确认所选条件与成品复验一致，请先核对本次记录，切勿重复建板")
     check(d["accepted"], "成品复验未通过，未创建编辑副本")
     progress("保存验收记录，单独准备可编辑副本")
     editable(board)
@@ -155,6 +168,8 @@ def run(req, out, progress):
                    ["DRC 明细", str(d["drc"])]],
                   ["实测 %d 个器件、%d 个焊盘和 %d 层铜。" % (d["parts"], d["pads"], d["layers"]),
                    "电流保守上界 %g mA。电源、二极管极性、排针钻孔仍需人工核对。" % chosen["i_upper_ma"],
-                   "全离线默认工程位置中的 PM- 开头目录为独立空白底稿，请从本次结果打开成品。"],
+                   "全离线默认工程位置中的 PM- 开头目录为独立空白底稿，请从本次结果打开成品。"]
+                  + (["已逐段核对重开走线，总长 %.6f mm、%d 个折点。" %
+                      (d["length_mm"], routed["proposed"]["bends"])] + routed["notes"] if routing else []),
                   title="两层指示灯板 · 生成并重开", scope="本次 EDA 实机运行", agent=None, design=True,
-                  report_errors=failures, **pages)
+                  report_errors=failures, routing=bool(routing), **pages)

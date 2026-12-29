@@ -180,6 +180,7 @@ function links(row){
     if(!row.result)return row.id?action("查看记录","folder"):"";
     const d=row.result;
     return (d.design?button("editor","在 EDA 中编辑","primary",row.id)+action(I("folder","工程目录"),"design"):"")+
+        (d.routing?action(I("layers","查看布线对比"),"routing",d.design?"lite":"primary"):"")+
         (d.paths?action(d.design?"量测验收板":"量测走线","paths",d.design?"lite":"primary"):"")+
         (d.pins?action("引脚与焊盘","pinmap"):"")+
         (d.details?action("查看核心报告","checks","primary")+action("多层对照","stack"):"")+
@@ -229,6 +230,7 @@ function showResult(){
     $("result").innerHTML=`<section class="card report"><div class="columns"><div class="verdict">${summary(row)}</div>
         ${d?metrics(d):""}</div><div class="foot"><small>${esc(d?.agent?.label||(d?"本机规则检查":"本次未采用方案"))}</small>
         ${d?button("detail","复核依据","link"):""}${links(row)}${practiceAction(row)}
+        ${current==="led" && d?.verdict==="ok" && [2,4].includes(d.current)?button("try-route",I("layers","试布线"),"lite"):""}
         ${current==="led" && d?.verdict==="ok"?button("prepare",I("bulb","新建 EDA 工程"),"primary"):""}</div></section>`;
 }
 function selection(key,title,fallback){
@@ -298,8 +300,23 @@ function projectPage(){
         <section class="card block"><h2>本机 EDA 环境</h2>${selection("eda","专业版程序","请选择官方 lceda-pro.exe")}
         <div class="row">${button("doctor","检测环境","lite")}<small>程序仅执行只读诊断。实机功能需可用的全离线模式和本地元件库。</small></div></section>`;
 }
-function prepare(){
+function routingOptions(active,includeTemplate){
+    const profiles=includeTemplate?[["template","基准路线"]]:[];
+    profiles.push(["learned","自主搜索 · 无附加禁区"],["avoid","自主搜索 · 避开教学禁区"]);
+    return `<label class="sub" for="routeProfile">布线方式</label>
+        <select id="routeProfile">${profiles.map(([v,l])=>`<option value="${v}" ${active===v?"selected":""}>${l}</option>`).join("")}</select>
+        <p class="hint">自主搜索比较短线、固定规则和学习排序，先检查硬约束。教学禁区是 (278, −345) 到 (320, −305) mil 的矩形，只要求走线避让，不会写成板上图元。</p>`;
+}
+function tryRouting(){
+    if(current!=="led"||![2,4].includes(outcome?.result?.current))return;
+    dialog("试布线 · "+outcome.result.current+" mA 指示板",`<p>在已保存的教学底板上比较原路线和新方案。试试避开 LED_A 原路线上的矩形，看看要多走多远。</p>
+        ${routingOptions("avoid",false)}
+        <div class="tip">本次仅在本机计算，不打开 EDA，不创建工程。原生规则检查要等实机保存重开后再看。</div>
+        <div class="row">${button("route-example","比较走线","primary")}${button("close","取消","lite")}</div>`);
+}
+function prepare(selected="template"){
     dialog("生成可编辑的指示板",`<p>${esc(draft.text)}</p>${metrics(outcome.result)}
+        ${routingOptions(selected,true)}
         ${selection("eda","专业版程序","选择官方 lceda-pro.exe")}${selection("projects","全离线默认工程目录","请与专业版设置中的目录一致")}
         <div class="tip">本机会创建独立空白底稿，然后在副本中绘制。请预留数分钟，期间不要编辑这份新板。完成后点“在 EDA 中编辑”打开独立编辑副本。</div>
         <div class="row">${button("build","确认需求并继续","primary","",state.eda&&state.projects?"":"disabled")}${button("close","取消","lite")}</div>`);
@@ -425,7 +442,7 @@ async function perform(op,data={},id=""){
     let row;
     try{row=await send(op,{data,id})}finally{clearInterval(clock);$("waiting").close()}
     if(row.cancelled){notify("已取消本次操作");return}
-    row.context=op==="case"?actTitle()[2]:({revision:"版本对比","revision-example":"版本对比样板",verify:"一键验收",pairs:"双模型对照",doctor:"检测环境","pin-example":"断线板试读","path-example":"量测样板",inspect:"只读检查",build:"生成指示板",edit:"打开编辑副本"})[op];
+    row.context=op==="case"?actTitle()[2]:({"route-example":"试布线",revision:"版本对比","revision-example":"版本对比样板",verify:"一键验收",pairs:"双模型对照",doctor:"检测环境","pin-example":"断线板试读","path-example":"量测样板",inspect:"只读检查",build:"生成指示板",edit:"打开编辑副本"})[op];
     historyRows.unshift(row);
     if(op==="case"){
         outcome=row;compare=false;layer="vector";focus="";
@@ -496,12 +513,20 @@ async function click(el){
         break;
     case "path-example":await perform(a,{example:$("pathSample").value});break;
     case "verify":case "doctor":case "inspect":case "pin-example":await perform(a);break;
+    case "try-route":tryRouting();break;
+    case "route-example":{
+        const routing=$("routeProfile").value;
+        $("modal").close();await perform(a,{text:draft.text,routing});break;
+    }
     case "prepare":prepare();break;
     case "editor":$("modal").close();await perform("edit",{},v);break;
-    case "build":$("modal").close();await perform(a,{text:draft.text});break;
+    case "build":{
+        const routing=$("routeProfile").value;
+        $("modal").close();await perform(a,{text:draft.text,routing});break;
+    }
     case "choose":{
         const response=await send("choose",{kind:v});
-        if(response.ok){state=response.state;if(current==="led")prepare();else if(current==="versions")revisionPage();else projectPage()}
+        if(response.ok){state=response.state;if(current==="led")prepare($("routeProfile")?.value||"template");else if(current==="versions")revisionPage();else projectPage()}
         else dialog("选择文件",`<p>${esc(response.error)}</p>`);
         break;
     }

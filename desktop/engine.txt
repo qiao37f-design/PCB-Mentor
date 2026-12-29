@@ -99,6 +99,8 @@ src/inspection/stack_export.py
 src/inspection/suite.py
 src/learning/cli.py
 src/learning/demo.py
+src/learning/route_rank.json
+src/learning/route_rank.py
 src/learning/store.py
 src/optimization/barrier.py
 src/optimization/compact.py
@@ -112,10 +114,12 @@ src/pcb/actions.py
 src/pcb/controller.py
 src/pcb/defects.py
 src/pcb/indicator.py
+src/pcb/indicator_search.py
 src/reporting/dashboard.html
 src/reporting/dashboard.py
 src/reporting/evidence.py
 src/reporting/indicator.py
+src/reporting/indicator_search.py
 src/reporting/pathview.html
 src/reporting/pathview.js
 src/reporting/pathview.py
@@ -126,6 +130,8 @@ src/reporting/stack.py
 src/routing/acquisition.py
 src/routing/clearance.py
 src/routing/controller.py
+src/routing/learned.py
+src/routing/search.py
 src/schematic/indicator.py
 src/schematic/nets.py
 src/schematic/taps.py
@@ -137,6 +143,7 @@ src/studio/eda.py
 src/studio/models.py
 src/studio/paired.py
 src/studio/pathways.py
+src/studio/planning.py
 src/studio/receipt.py
 src/studio/revisions.py
 src/studio/worker.py

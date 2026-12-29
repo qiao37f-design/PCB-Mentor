@@ -279,7 +279,19 @@ internal sealed partial class Studio
             await Act("go","led");
             await Act("run");
             await Expect("outcome?.result?.ohms===2000","10-led");
+            foreach (string profile in new [] {"avoid","learned"}) {
+                await Act("try-route");
+                await Eval("$('routeProfile').value='"+profile+"'");
+                await Act("route-example");
+                await Expect("$('modal').open&&historyRows[0]?.result?.routing&&historyRows[0].result.route_profile==='"+profile+"'&&historyRows[0].result.verdict==='info'&&"+VisibleActions,"10-route-"+profile);
+                string draftId = Session.Serializer().Deserialize<string>(await Eval("historyRows[0].id"));
+                if (session.Destination(draftId,"routing") != Path.Combine(session.Root,draftId,"route-plan.html"))
+                    throw new InvalidDataException("布线页路径不符");
+                await Act("close");
+            }
             await Act("prepare");
+            await Expect("$('routeProfile').value==='template'&&$('routeProfile').options.length===3","11-keep-template");
+            await Eval("$('routeProfile').value='avoid'");
             await Save("11-confirm");
             await Eval("document.querySelector('button[data-action=build]').scrollIntoView({block:'end'})");
             await Act("close");
@@ -293,7 +305,7 @@ internal sealed partial class Studio
             await Act("close");
             await Eval("$('request').value=textLED(3.5);$('request').dispatchEvent(new Event('input',{bubbles:true}))");
             await Act("run");
-            await Expect("outcome?.result?.ohms===1000&&!document.querySelector('[data-action=compare]')&&!question()","13-custom");
+            await Expect("outcome?.result?.ohms===1000&&!document.querySelector('[data-action=compare]')&&!question()&&!document.querySelector('[data-action=try-route]')","13-custom");
             await Act("go","stack");
             await Act("run");
             await Expect("outcome?.result?.verdict==='warn'","13-slot");

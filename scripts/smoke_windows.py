@@ -71,6 +71,20 @@ def main(folder):
                         (key not in ("fault","open") or first["net"] == "BUS_B" and
                          first["kind"] == ("missing" if drc[n] else "unique"))):
                     raise ValueError("版本量测方向或条件不符 " + key + side)
+        # 只调用历史首答和本地规划器。离线预检不可标记为已完成实机重开。
+        archived = run(folder, root / "首答", {"op": "case", "data": {"case":"mcu", "mode":"astra", "locked":True}})
+        if archived["agent"]["source"] != "astra" or archived["verdict"] != "stop":
+            raise ValueError("历史首答或锁定保护没有生效")
+        catalog = json.loads((folder / "resources/web/catalog.json").read_text(encoding="utf8"))
+        for mode, conflicts, bends in (("learned", [], 2), ("avoid", ["LED_A"], 6)):
+            dest = root / mode
+            sample = dict(text=catalog["tasks"]["M05"], routing=mode)
+            trial = run(folder, dest, {"op":"route-example", "data":sample})
+            info = json.loads((dest / "route-plan.json").read_text(encoding="utf8"))
+            if (trial.get("routing") is not True or trial["verdict"] != "info" or info["verified"] is not False
+                    or info["original"]["conflicts"] != conflicts or info["proposed"]["bends"] != bends
+                    or not (dest / "route-plan.html").is_file()):
+                raise ValueError("指示板路线预览不符 " + mode)
         pair = run(folder, root / "同题", {"op": "pairs"})
         if pair.get("experiment", {}).get("external_calls") != 0 or pair["metrics"][-1][1] != "2 题":
             raise ValueError("同题复核的调用边界或早期拦截项有变")

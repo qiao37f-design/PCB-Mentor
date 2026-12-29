@@ -84,13 +84,22 @@ def choices(board,spec,bodies):
     return sorted(options,key=lambda v:v["predicted_mm"])
 
 
+def source_design(source):
+    data=load(HOME/"examples/indicator.json")
+    intent=load(source/"intent.json")
+    check(isinstance(intent,dict) and isinstance(intent.get("request"),str),"请提供指示板的原始底稿目录")
+    data["request"]=intent["request"]
+    return design(data)
+
+
 def layout(cli,source,*,strategy="template",obstacles=()):
     start=monotonic()
     boxes=search.options(strategy,obstacles)
     learned=strategy=="learned"
-    data=load(HOME/"examples/indicator.json")
-    data["request"]=load(source/"intent.json")["request"]
-    spec=design(data)
+    spec=source_design(source)
+    if learned:
+        # 单独从已确认的底稿进入时也要先拒绝已知无解条件。
+        search.preflight(spec["requirements"]["limit_ma"],obstacles=boxes)
     index=trusted_design(source,spec)
     prior=load(source/"re-pcb.json")
     check(not prior["frames"] and not prior["lines"] and not prior["vias"] and prior["count"]==2,
@@ -115,6 +124,7 @@ def layout(cli,source,*,strategy="template",obstacles=()):
         points={label:xy(pin) for label,pin in pins(placed).items()}
         baseline=route(spec,points,width)
         if learned:
+            search.check_frame(board,placed)
             plan=search.propose(placed,spec,boxes)
             save(out/"route-proposal.json",plan)
             paths=plan["ops"]

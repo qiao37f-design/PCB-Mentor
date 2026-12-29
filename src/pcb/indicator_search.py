@@ -53,12 +53,24 @@ def _geometry(lines):
                     tuple(sorted((tuple(s["start"]), tuple(s["end"]))))) for s in lines)
 
 
+def check_frame(prior, placed):
+    def layers(board):
+        return sorted((layer["id"], layer["type"], layer["locked"]) for layer in board["layers"])
+
+    check(prior["rule"] == placed["rule"] and layers(prior) == layers(placed),
+          "工程规则、铜层属性或锁定状态发生变化")
+    check(len(placed["frames"]) == 1, "板框数量不符")
+    frame = placed["frames"][0]
+    check(frame["layer"] == 11 and frame["width"] == rules(prior)["width"] and
+          frame["locked"] is False and frame["net"] == "", "板框层、线宽或属性与授权计划不符")
+
+
 def _validate(board, spec, ops, boxes):
+    measured = _planner().validate_reopened(board, spec, ops, obstacles=boxes)
     check(_geometry(board["lines"]) == _geometry(ops), "实布线段与承诺的端点、网络或线宽不符")
     check(not _conflicts(board["lines"], boxes, rules(board)["clearance"]), "走线与禁行区净距不足")
     check_parts(spec, board)
     validate_copper(board, spec)
-    measured = _planner().validate_reopened(board, spec, ops, obstacles=boxes)
     check(measured == _length(board["lines"]), "逐段重算长度不符")
     return measured
 
@@ -68,6 +80,8 @@ def propose(placed, spec, boxes):
     check(not placed["lines"], "搜索只接受置件完成、尚未布线的读数")
     check_parts(spec, placed)
     plan = _planner().plan(deepcopy(placed), deepcopy(spec), obstacles=deepcopy(boxes))
+    check(isinstance(plan, dict) and isinstance(plan.get("summary"), dict) and "ops" in plan,
+          "布线提案或摘要不完整")
     ops, summary = plan["ops"], plan["summary"]
     check(type(ops) is list and all(type(s) is dict and s.get("kind") == "line" and
           set(s) == {"kind", "net", "layer", "width", "start", "end"} and
@@ -76,15 +90,31 @@ def propose(placed, spec, boxes):
     validate(placed, ops, policy(placed, nets=spec["nets"], kinds=["line"]))
     simulated = dict(placed, lines=[dict(op, id=f"plan-{i}", locked=False) for i, op in enumerate(ops)])
     length = _validate(simulated, spec, ops, boxes)
+    # 只在提出动作时重演一次，核对所有分值、排序和落选方案。重开后只核实已承诺的动作。
+    check(_planner().validate_proposal(placed, spec, plan, obstacles=boxes) == length,
+          "重算提案与实际动作不一致")
+    for net in spec["nets"]:
+        rows = [s for s in ops if s["net"] == net]
+        metrics = summary["nets"][net]
+        check(rows and metrics["points"] == [rows[0]["start"], *(s["end"] for s in rows)] and
+              metrics["length_mm"] == _length(rows) and metrics["bends"] == len(rows)-1,
+              "逐网布线读数与提案不一致 " + net)
     check(summary["length_mm"] == length and summary["tracks"] == len(ops) and
           set(summary["nets"]) == set(summary["candidates"]) == set(spec["nets"]),
           "搜索摘要与提案不一致")
+    methods = summary["strategies"]
+    chosen = methods[summary["selected"]]
+    check(set(methods) == {"shortest", "fixed", "trained"} and
+          chosen["length_mm"] == length and chosen["bends"] == summary["bends"] == len(ops)-len(spec["nets"]) and
+          sum(item["examined"] for item in methods.values()) == summary["examined"] <= summary["budget"],
+          "排序比较与布线结果不一致")
     return plan
 
 
 def confirm(placed, actual, spec, plan, boxes):
-    check(placed["rule"] == actual["rule"] and pins(placed) == pins(actual),
-          "置件后焊盘或工程规则发生变化，保留基准")
+    check_frame(placed, actual)
+    check(placed["frames"] == actual["frames"] and pins(placed) == pins(actual),
+          "置件后板框或焊盘发生变化，保留基准")
     length = _validate(actual, spec, plan["ops"], boxes)
     check(length == plan["summary"]["length_mm"], "读回长度偏离布线提案")
     return length

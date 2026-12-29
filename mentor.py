@@ -123,7 +123,14 @@ def main():
         data=load(HOME/"examples/indicator.json")
         if args.request is not None:
             data["request"]=args.request
-        design(data)
+        spec=design(data)
+    if args.command in ("indicator","indicator-layout") and args.strategy=="learned":
+        # 先在本机样板上拒绝无效约束，避免为已知无解任务启动编辑器。
+        from src.pcb.indicator_search import preflight
+        if args.command=="indicator-layout":
+            from src.pcb.indicator import source_design
+            spec=source_design(args.source)
+        preflight(spec["requirements"]["limit_ma"],obstacles=args.obstacle)
     if args.command == "doctor":
         result = audit(args.exe)
         if args.out:

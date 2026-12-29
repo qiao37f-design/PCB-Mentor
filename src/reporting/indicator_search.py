@@ -57,8 +57,25 @@ th,td{padding:6px;text-align:left;border-bottom:1px solid #d4e0e7}
 ul{margin:6px 0;padding-left:1.4em}
 @media(max-width:680px){.cards{grid-template-columns:1fr}article,section{padding:10px}td,th{padding:5px 2px}}
 @media print{body{background:white;font-size:10pt}main{width:100%}.cards{grid-template-columns:1fr 1fr}
-article,section{break-inside:avoid}svg{max-height:230px}*{print-color-adjust:exact}}
+article,section{break-inside:avoid;padding:5px}section{margin-top:6px}th,td{padding:2px}svg{max-height:180px}*{print-color-adjust:exact}}
 """
+
+
+def ranking(summary):
+    names = {"shortest": "短线优先", "fixed": "固定评分", "trained": "学习评分"}
+    rows = []
+    for key, name in names.items():
+        item = summary["strategies"][key]
+        if item["length_mm"] is None:
+            cells = '<td colspan="2">预算内未找到</td>'
+        else:
+            cells = f'<td>{item["length_mm"]:.6f}</td><td>{item["bends"]}</td>'
+        rows.append(f'<tr><th scope="row">{name}</th><td>{item["examined"]}</td>{cells}</tr>')
+    return f"""<section><h2>为什么选用{names[summary["selected"]]}</h2>
+<p>每种排序只比较它找到的首个合规整板方案。先比总长，再比折点。平局依次优先短线、固定评分、学习评分。</p>
+<table><thead><tr><th>候选排序</th><th>尝试次数</th><th>总长 mm</th><th>折点</th></tr></thead>
+<tbody>{"".join(rows)}</tbody></table>
+<small>合计尝试 {summary["examined"]} 次，三种排序的总上限为 {summary["budget"]} 次。候选有限，不能保证全局最优。</small></section>"""
 
 
 def render(target, placed, baseline, ops, data):
@@ -99,8 +116,8 @@ def render(target, placed, baseline, ops, data):
 <section><h2>搜索结果</h2>
 <p>新方案减去对照的总长差为 <strong>{data["delta_mm"]:+.6f} mm</strong>。长度只用于比较，仍需满足全部布线约束。</p>
 <table><thead><tr><th>网络</th><th>候选数</th><th>新长度 mm</th><th>折点</th></tr></thead><tbody>{rows}</tbody></table>
-<p>模型　{escape(str(new["model"]))}　·　尝试 {new["examined"]} 次　·　线宽 {ruleset["width"]:g} mil</p>
-<small>{inputs}</small></section><section><h2>如何判断</h2><ul>{notes}</ul>
+<p>模型　{escape(str(new["model"]))}　·　线宽 {ruleset["width"]:g} mil</p>
+<small>{inputs}</small></section>{ranking(new)}<section><h2>如何判断</h2><ul>{notes}</ul>
 <small>{escape(str(new["scope"]))} 未验证实物与量产条件。</small></section></main></body></html>"""
     with target.open("x", encoding="utf8", newline="\n") as stream:
         stream.write(page)

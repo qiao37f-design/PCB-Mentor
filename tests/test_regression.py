@@ -27,7 +27,7 @@ class RegressionTests(unittest.TestCase):
 
     def test_empty_missing_duplicate_and_failed_results(self):
         self.assertEqual(len(self.plan), len(reg.PLAN))
-        self.assertTrue({"rank", "detour", "demo"} <= self.plan.keys())
+        self.assertTrue({"rank", "detour", "reopened", "review", "demo"} <= self.plan.keys())
         rows = [dict(key=k, title=k, passed=True, exit=0, seconds=1, result="成功", error="") for k in self.plan]
         for subset in ([], rows[:-1], rows[:-1]+[rows[0]], rows[::-1]):
             self.assertFalse(reg.report(self.folder, subset))
@@ -128,7 +128,7 @@ class RegressionTests(unittest.TestCase):
             reg.lab_files(self.folder, original)
 
     def test_no_new_step_accepts_a_bare_zero_exit(self):
-        for key in ("rank", "detour", "demo"):
+        for key in ("rank", "detour", "reopened", "review", "demo"):
             with self.subTest(key=key):
                 row = reg.run_step(self.plan[key], self.folder)
                 self.assertEqual(row["exit"], 0)
@@ -217,3 +217,7 @@ class RegressionTests(unittest.TestCase):
                 reg.demo(bad)
         with self.assertRaisesRegex(ValueError, "教学报告"):
             reg.demo(receipt(raw.replace(b'view-after', b'view-before')))
+        with self.assertRaisesRegex(ValueError, "教学报告"):
+            reg.demo(receipt(raw.replace(b'view-detour', b'view-offline')))
+        with self.assertRaisesRegex(ValueError, "实机板图"):
+            reg.demo(receipt(raw.replace(b'data:image/png;base64,', b'data:image/jpeg;base64,')))

@@ -1,4 +1,4 @@
-"""从固定断线教学记录生成根目录的离线体验页。只需 Python 标准库。"""
+"""将断线、已重开教学板和训练复盘合成独立的离线体验页。"""
 import argparse
 from base64 import b64encode
 from hashlib import sha256
@@ -23,6 +23,26 @@ PAGES = (
     ("after", "量测改后", "长度上限先填 16，再改为 15 mm。两者都是练习值。", "after-paths/paths.html",
      "3b59d4b31118131c30625bcd254ff041dc79013d871a9db8977f7de979265eb1"),
 )
+
+
+# 其它两页各有独立的复算入口，这里只嵌入核对过的静态成品。
+EXTRA = (
+    ("detour", "绕行实测", "reopened/route-plan.html",
+     "faab3dffd623805759f0e1a0b088d4d1b912346d134e5a5203509e435ccceed5"),
+    ("learning", "训练复盘", "训练复盘.html",
+     "abd687863ce3e3a2d20e70258e1e024b392001b41faf1615829a92cd3e2047e6"),
+)
+BOARD = "e984dc93562a676b9ce2bfe4bdd17d63b161703d7b7670470ccc679800917330"
+
+
+def approved(relative, expected):
+    path = ROOT / "reports/route_learning" / relative
+    if path.is_symlink() or path.resolve() != path:
+        raise ValueError("体验页只读取登记的普通文件")
+    data = path.read_bytes()
+    if sha256(data).hexdigest() != expected:
+        raise ValueError(f"{relative} 与实际登记记录不一致，请先复核来源")
+    return data
 
 
 def signature(page):
@@ -55,7 +75,19 @@ def render(folder):
             f'sandbox="allow-scripts allow-downloads allow-modals" '
             f'srcdoc="{escape(page, quote=True)}"></iframe></section>'
         )
+    for key, title, relative, expected in EXTRA:
+        page = approved(relative, expected).decode("utf8")
+        permissions = ""
+        if key == "learning":
+            signatures.append(signature(page))
+            permissions = "allow-scripts allow-modals"
+        panels.append(
+            f'<section id="panel-{key}" aria-label="{title}" hidden>'
+            f'<iframe id="view-{key}" title="{title}" sandbox="{permissions}" '
+            f'srcdoc="{escape(page, quote=True)}"></iframe></section>'
+        )
     return Template(template).substitute(
+        image=b64encode(approved("reopened/board.png", BOARD)).decode("ascii"),
         signatures=" ".join(signatures), tabs="\n".join(tabs),
         hint=escape(PAGES[0][2]), panels="\n".join(panels),
     ).encode("utf8")

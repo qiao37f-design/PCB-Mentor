@@ -1,5 +1,6 @@
 """按顺序复验随源码提供的教学记录和样板。全程离线，不启动编辑器。"""
 import argparse
+from base64 import b64decode
 from datetime import datetime
 from hashlib import sha256
 from html import unescape
@@ -43,6 +44,8 @@ PLAN = (
     ("rank", "候选排序重训与盲测", ("scripts/train_routes.py", "--check", "--out", "{out}")),
     ("detour", "两层指示板绕行", ("mentor.py", "--out", "{out}", "indicator-plan", "--ma", "2",
                                "--obstacle", "278", "-345", "320", "-305")),
+    ("reopened", "已重开指示板的绕行证据", ("scripts/check_detour.py", "--out", "{out}")),
+    ("review", "逐题复盘与受阻方案", ("scripts/route_review.py", "--out", "{out}.html")),
     ("demo", "双击体验页来源复核", ("scripts/demo_page.py", "--check")),
 )
 LAB_FILES = {"pcb-lab.json", "results.json", "line.csv", "rf.csv", "supply.csv", "使用说明.txt", "index.html"}
@@ -249,7 +252,7 @@ def detour(out, log):
 
 
 def demo(log):
-    from scripts.demo_page import PAGES
+    from scripts.demo_page import BOARD, EXTRA, PAGES
 
     path = ROOT / "双击体验.html"
     html = page(path)
@@ -258,8 +261,12 @@ def demo(log):
             "体验页核验回执缺失或摘要不符")
     panels = re.findall(r'<iframe id="view-(\w+)"[^>]* srcdoc="([^"]*)"', html)
     require([(key, sha256(unescape(content).encode()).hexdigest()) for key, content in panels]
-            == [(key, digest) for key, _, _, _, digest in PAGES], "体验页内的教学报告缺失或内容不符")
-    return f"改版图、量测改前与改后均一致，共 {len(raw)} 字节"
+            == [(key, digest) for key, _, _, _, digest in PAGES] +
+               [(key, digest) for key, _, _, digest in EXTRA], "体验页内的教学报告缺失或内容不符")
+    images = re.findall(r'<img [^>]*src="data:image/png;base64,([^"]+)"', html)
+    require(len(images) == 1 and sha256(b64decode(images[0],validate=True)).hexdigest() == BOARD,
+            "体验页内的实机板图不一致")
+    return f"改版图、两版量测、绕行、实机板图和训练复盘一致，共 {len(raw)} 字节"
 
 
 def evidence(key, stage, log, old):
@@ -289,6 +296,27 @@ def evidence(key, stage, log, old):
         return rank(out, log)
     if key == "detour":
         return detour(out, log)
+    if key == "reopened":
+        outputs(out, ("route-plan.html", "verification.json"))
+        report = read(out / "verification.json")
+        measured = ROOT / "reports/route_learning/reopened/route-plan.html"
+        require(canonical(json.loads(log, object_pairs_hook=strict)) == canonical(report)
+                and page(out / "route-plan.html") == page(measured)
+                and report["connected"] == 3 and report["native_issues"] == report["vias"] == 0
+                and report["length_mm"] == 15.860695 and report["tracks"] == 9
+                and report["gap_mil"] == 6.7343 and report["required_mil"] == 4.0157
+                and report["api_discrepancies"] == ["J1.1", "J1.2"]
+                and report["drill_mm"] == [1.0, 1.0], "实机重开证据或报告不符")
+        return "3 网连通，9 段一致，禁行区净距 6.7343 mil，2 孔接口读数待核对"
+    if key == "review":
+        from scripts.demo_page import EXTRA
+        rendered = stage / "result.html"
+        frozen = ROOT / "reports/route_learning/训练复盘.html"
+        require(log.splitlines() == ["重训与 96 道留出和盲测题回放一致 result.html"]
+                and page(rendered) == page(frozen)
+                and sha256(rendered.read_bytes()).hexdigest() == dict((p[0],p[3]) for p in EXTRA)["learning"],
+                "训练复盘页不一致")
+        return "96 道题与登记页面一致"
     if key == "demo":
         return demo(log)
     data = json.loads(log)

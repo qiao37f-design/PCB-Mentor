@@ -4,67 +4,116 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src about:; style-src 'unsafe-inline'; script-src $signatures; base-uri 'none'; form-action 'none'">
-<title>智绘 PCB · 断线补回与量测</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src about:; img-src data:; style-src 'unsafe-inline'; script-src $signatures; base-uri 'none'; form-action 'none'">
+<title>智绘 PCB · 离线体验</title>
 <style>
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;
  color:#14344a;background:#f1f5f8;font:14px/1.5 "Segoe UI","Microsoft YaHei UI",sans-serif}
-header{background:white}
-nav{display:flex;align-items:center;gap:clamp(12px,2.5vw,42px);width:min(95%,1370px);margin:auto;padding:10px 0}
-h1{font-size:17px;line-height:1.35;margin:0}
-small,#hint{color:#486476}
-small{font-size:12px}
-[role=tablist]{display:flex;gap:4px;padding:4px;border-radius:10px;background:#edf3f5}
+header{background:white;flex:none}
+.top{background:#102b40;color:#fff}
+nav,.bar{display:flex;align-items:center;gap:18px;width:min(95%,1370px);margin:auto;padding:8px 0}
+h1{display:flex;align-items:center;font-size:17px;line-height:1.35;margin:0 8px 0 0;gap:9px;white-space:nowrap}
+.top small{color:#cee2ed;margin-left:auto}
+.group{display:flex;gap:4px}
 button{border:0;border-radius:7px;background:transparent;color:inherit;font:inherit;font-weight:600;
- padding:9px 14px;cursor:pointer;white-space:nowrap}
+ padding:8px 14px;cursor:pointer;white-space:nowrap}
+button:hover{background:#e2edef}
+button:focus-visible{outline:3px solid #1888e0;outline-offset:1px}
+.top button{color:#cce1ee}
+.top button:hover{color:white;background:#24455e}
+.top button[aria-pressed=true]{color:#072731;background:#66e1ca}
+#help{border:1px solid #7793a6;color:white;padding:7px 12px}
+[role=tablist]{display:flex;gap:4px;padding:3px;border-radius:10px;background:#edf3f5}
 button span{margin-right:7px;color:#456677;font-size:12px;font-variant-numeric:tabular-nums}
-button:hover{background:#dae9ec}
-button[aria-selected=true]{color:white;background:#006d60}
+button[aria-selected=true],.action{color:white;background:#006d60}
+.action:hover{background:#005247}
 button[aria-selected=true] span{color:#a5f3dc}
-button:focus-visible{outline:3px solid #2369bd;outline-offset:1px}
-#hint{margin:0 0 0 auto;max-width:25em;font-size:13px}
+#hint,.hint{margin:0;color:#405f72;font-size:13px}
+.bar b{font-size:15px}
 section{flex:auto;min-height:0}
 iframe{display:block;width:100%;height:100%;border:0}
-@media (max-width:940px){
- nav{flex-wrap:wrap;justify-content:space-between;gap:6px 10px}
- #hint{width:100%;max-width:none;margin:0}
+dialog{border:0;border-radius:16px;padding:22px 26px;width:min(92vw,600px);max-height:90vh;max-height:90dvh;color:#14344a}
+dialog::backdrop{background:#102b40aa}
+dialog h2{margin:0;font-size:20px;line-height:1.4}
+dialog p{line-height:1.7;margin:12px 0}
+dialog b{color:#00665b}
+dialog .actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:16px}
+#photo{width:min(94vw,1140px)}
+#photo img{width:100%;max-height:60vh;object-fit:contain;display:block;background:#000}
+#photo .actions{justify-content:space-between;align-items:center;margin:0 0 12px}
+@media(max-width:965px){nav,.bar{gap:10px}.top small{display:none}#help{margin-left:auto}
+ #steps{flex-wrap:wrap;gap:6px 14px}.bar b{display:none}.bar button{padding:8px 10px}}
+@media(max-width:630px){
+ nav{flex-wrap:wrap;gap:6px;padding:7px 0}
+ .group{order:4;width:100%}.group button{flex:1}
+ h1{font-size:15px}h1 svg{width:20px;height:20px}.top small{display:block;font-size:11px}
+ button,#help,.bar button{padding:7px 6px;font-size:13px}
+ .bar{padding:6px 0}#steps{gap:4px}
+ [role=tablist]{width:100%;gap:3px;padding:2px}
+ [role=tab]{flex:1}button span{margin-right:4px;font-size:11px}
+ #hint,.hint{font-size:12px}
+ dialog{padding:14px 16px}dialog h2{font-size:18px}
 }
-@media (max-width:575px){
- nav{padding:6px 0;gap:5px}
- .intro{display:flex;align-items:center;justify-content:space-between;width:100%}
- h1{font-size:15px}
- [role=tablist]{width:100%;gap:3px;padding:3px}
- button{flex:1;padding:9px 0;font-size:13px}
- button span{margin-right:4px;font-size:11px}
- #hint{font-size:12px}
-}
-@media (max-width:300px){button span{display:none}.intro{flex-wrap:wrap}}
+@media(max-width:360px){.top small,button span{display:none}}
+@media(max-height:480px){.top small,#hint{display:none}.bar,nav{padding:3px 0}}
 @media print{header{display:none}}
 </style>
 </head>
 <body>
 <header>
-<nav aria-label="断线补回练习">
-<div class="intro"><h1>断线补回</h1><small>离线样板 · 保存重开记录</small></div>
+<div class="top"><nav aria-label="体验内容">
+<h1><svg width="25" height="25" aria-hidden="true" viewBox="0 0 30 30" fill="none" stroke-linejoin="round" stroke-width="3.6">
+<path d="M4 24V5l11 12L26 5v19" stroke="#66e1ca"/><g stroke="#f5fff9" fill="#102b40"><circle cx="4" cy="24" r="2.6"/><circle cx="26" cy="24" r="2.6"/></g></svg>智绘 PCB</h1>
+<div class="group" role="group" aria-label="选择体验内容">
+<button data-topic="fault" aria-pressed="true">查断线</button>
+<button data-topic="detour" aria-pressed="false">看绕行</button>
+<button data-topic="learning" aria-pressed="false">训练复盘</button>
+</div>
+<small>离线体验 · 不改工程</small>
+<button id="help" aria-haspopup="dialog">如何用 AI</button>
+</nav></div>
+<div id="steps" class="bar">
+<b>断线补回</b>
 <div role="tablist" aria-label="选择查看步骤">
 $tabs
 </div>
 <p id="hint" role="status">$hint</p>
-</nav>
+</div>
+<div id="route-tools" class="bar" hidden>
+<b>2 mA 指示板</b><button class="action" id="show-board" aria-haspopup="dialog">查看实机板图</button>
+<p class="hint">找绿色 LED_A，看看它怎样绕开红框。此页展示已保存的样板。</p>
+</div>
 </header>
 $panels
+<dialog id="photo" aria-labelledby="photo-title">
+<div class="actions"><h2 id="photo-title">重开后导出的板图</h2><button class="action" data-close>返回对比</button></div>
+<img alt="J1 固定，两条供电线连接下方的 R1 和 D1。中间走线沿下方绕开教学禁行区。" src="data:image/png;base64,$image">
+<p>在嘉立创 EDA 专业版 4.1.78 中保存重开。三网连通，九段顶层走线，原生 DRC 违规为零。教学禁行区仅约束这轮规划，编辑器图中不显示红框。排针孔径仍需人工核对，未打样。</p>
+</dialog>
+<dialog id="use" aria-labelledby="use-title">
+<h2 id="use-title">怎样让 AI 参与画板？</h2>
+<p>当前是<b>离线体验页</b>，可查断线、量长度、看走线和复盘 96 道练习题。它不会调用模型、打开 EDA 或修改工程。</p>
+<p><b>1　看提案。</b> 在 Windows 程序「智绘PCB.exe」中打开「指示灯设计」，保留预设 2 mA，点「核算选型」。默认核验 GPT-6.3 Astra 的历史首答。要实时请求，请从「模型提案」选择服务并确认本次发送。</p>
+<p><b>2　试走线。</b> 选「试布线」和「比较走线」。本机规划器比较三种排序，独立检查焊盘、连通和净距。自定义禁行区只用于预览。</p>
+<p><b>3　需要成品时再新建。</b> 选择「新建 EDA 工程」并重新确认布线条件。此入口仅支持低压教学指示板。已有两层板可从「我的工程」预览补线，核对新增路线后才可写入另一个副本。实际操作需要全离线的嘉立创 EDA 专业版。</p>
+<p>源码压缩包不含编译好的程序。可按源码中的「docs / Windows安装.md」构建，也可直接使用已取得的 Windows 便携包。</p>
+<div class="actions"><button data-close>关闭说明</button><button class="action" id="to-detour">先看实测绕行</button></div>
+</dialog>
 <script>
 "use strict";
+const el = id => document.getElementById(id);
 const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+const topics = Array.from(document.querySelectorAll("[data-topic]"));
 function select(tab) {
     for (const item of tabs) {
         const chosen = item === tab;
         item.tabIndex = chosen ? 0 : -1;
         item.setAttribute("aria-selected",String(chosen));
-        document.getElementById(item.getAttribute("aria-controls")).hidden = !chosen;
+        el(item.getAttribute("aria-controls")).hidden = !chosen;
     }
-    document.getElementById("hint").textContent = tab.dataset.hint;
+    el("hint").textContent = tab.dataset.hint;
     tab.focus();
 }
 tabs.forEach((tab,index) => {
@@ -79,6 +128,19 @@ tabs.forEach((tab,index) => {
         }
     });
 });
+function switchTo(topic) {
+    for(const pick of topics)pick.setAttribute("aria-pressed",String(pick.dataset.topic===topic));
+    el("steps").hidden=topic!=="fault";
+    el("route-tools").hidden=topic!=="detour";
+    for(const tab of tabs)el(tab.getAttribute("aria-controls")).hidden=topic!=="fault"||tab.tabIndex!==0;
+    for(const key of ["detour","learning"])el("panel-"+key).hidden=topic!==key;
+    topics.find(x=>x.dataset.topic===topic).focus();
+}
+for(const button of topics) button.onclick=()=>switchTo(button.dataset.topic);
+el("help").onclick=()=>el("use").showModal();
+el("show-board").onclick=()=>el("photo").showModal();
+el("to-detour").onclick=()=>{el("use").close();switchTo("detour")};
+for(const button of document.querySelectorAll("[data-close]"))button.onclick=()=>button.closest("dialog").close();
 </script>
 </body>
 </html>

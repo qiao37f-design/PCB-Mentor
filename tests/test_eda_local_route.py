@@ -2,6 +2,7 @@
 from contextlib import contextmanager
 from copy import deepcopy
 from hashlib import sha256
+import json
 from pathlib import Path
 from shutil import copytree
 from tempfile import TemporaryDirectory
@@ -11,6 +12,23 @@ from unittest.mock import patch
 from src.eda.client import Refusal, load, manifest, save
 from src.eda.flow import HOME
 from src.eda.local_route import dry_plan, execute, preview
+
+
+def footprint_file(board):
+    # 脱敏样板不含库身份。只构造测试所需的两类记录，使用正式文件读取器核对。
+    rows = []
+    def add(kind, data):
+        rows.append(json.dumps(dict(type=kind)) + "||" + json.dumps(data) + "|")
+    for part in board["components"]:
+        part["footprint"]["uuid"] = fp = "mock-" + part["ref"]
+        add("DOCHEAD", dict(docType="FOOTPRINT", uuid=fp))
+        for pad in part["pads"]:
+            drill = pad["drill"]
+            hole = dict(holeType=drill[0], width=drill[1], height=drill[2]) if drill else None
+            add("PAD", dict(hole=hole, num=pad["n"], layerId=pad["layer"], plated=pad["plated"],
+                            padOffsetX=0, padOffsetY=0,
+                            defaultPad=dict(width=pad["shape"][1], height=pad["shape"][2])))
+    return "\n".join(rows) + "\n"
 
 
 class OfflineClient:
@@ -61,7 +79,8 @@ class OfflineClient:
             track = {k: v for k, v in op.items() if k != "kind"}
             self.board["lines"].append(dict(track, id=uid, locked=False))
         self.board["drc"] = {"pass": True, "issues": [], "groups": []}
-        (self.index.parent / "board.epcb2").write_bytes(b"new")
+        with (self.index.parent / "board.epcb2").open("a", encoding="utf8") as stream:
+            stream.write('{"type":"LINE"}||{}|\n')
         self.inject("written")
         return dict(saved=True, results=results)
 
@@ -75,7 +94,9 @@ class ExistingBoard(TestCase):
         self.sample = load(HOME / "examples/case03/F3.json")
         self.index = self.root / "试验 副本" / "试验 副本.eprj3"
         save(self.index, dict(name=self.index.stem))
-        for suffix in ("epcb2", "esch2", "ecfg", "epan2"):
+        self.pcb = self.index.parent / "board.epcb2"
+        self.pcb.write_text(footprint_file(self.sample["board"]), encoding="utf8")
+        for suffix in ("esch2", "ecfg", "epan2"):
             (self.index.parent / ("board." + suffix)).write_bytes(b"base")
         self.original = manifest(self.index.parent)
         self.read = OfflineClient(self.root / "review", self.sample)
@@ -131,6 +152,81 @@ class ExistingBoard(TestCase):
         self.assertEqual(self.cli.writes[0]["ops"], reviewed["ops"])
         self.assertEqual(self.cli.writes[0]["policy"]["nets"], ["BUS_B"])
         self.assertEqual(self.cli.writes[0]["policy"]["refs"], [])
+
+    def test_actual_holes_affect_search_without_changing_raw_inputs(self):
+        for client in (self.read, self.cli):
+            for pin in client.board["components"][0]["pads"]:
+                pin["drill"] = ["ROUND", 3.937, 3.937]
+        options = dict(assist=True, obstacles=[[320, -717, 340, -699]])
+        raw = dry_plan(self.read.sch, self.read.board, **options)
+        proposal = preview(self.read, self.index, **options)
+        expected = dry_plan(self.sample["sch"], self.sample["board"], **options)
+        self.assertNotEqual(raw["summary"]["ranked"], expected["summary"]["ranked"])
+        self.assertEqual(proposal["summary"], expected["summary"])
+        self.assertEqual(len(proposal["drill_notes"]), 2)
+        result = execute(self.cli, self.index, self.path)
+        self.assertEqual(result["drill_notes"], proposal["drill_notes"])
+        records = load(self.read.output / "drills.json")
+        for row in records:
+            self.assertEqual(row["api_raw"], ["ROUND", 3.937, 3.937])
+            self.assertEqual(row["library_mil"], 39.37)
+            self.assertEqual(row["checked_mil"], 39.37)
+        for prefix in ("before", "written", "saved", "re"):
+            self.assertEqual(records, load(self.cli.output / f"{prefix}-drills.json"))
+        self.assertEqual(load(self.cli.output / "re-pcb.json")["components"][0]["pads"][0]["drill"][1], 3.937)
+
+    def test_larger_api_value_is_retained(self):
+        self.read.board["components"][0]["pads"][0]["drill"] = ["ROUND", 42, 42]
+        preview(self.read, self.index)
+        records = load(self.read.output / "drills.json")
+        self.assertEqual(next(r for r in records if r["pin"] == "J1.2")["checked_mil"], 42)
+
+    def test_uncertain_or_duplicate_holes_refuse_preview(self):
+        original = self.pcb.read_text(encoding="utf8")
+        rows = original.splitlines()
+        for field, change in {
+                "missing": original.replace(rows[1], ""),
+                "duplicate": original.replace(rows[1], rows[1] + "\n" + rows[1]),
+                "slot": original.replace("ROUND", "SLOT"),
+                "unknown": original.replace("mock-J1", "unknown"),
+                "too_large": original.replace("39.37", "74.0"),
+                "offset": original.replace('"padOffsetX": 0', '"padOffsetX": 5'),
+                "api_missing": original,
+                "api_slot": original,
+                "api_not_round": original}.items():
+            client = OfflineClient(self.root / field, self.sample)
+            self.pcb.write_text(change, encoding="utf8")
+            if field.startswith("api_"):
+                client.board["components"][0]["pads"][0]["drill"] = {
+                    "api_missing": None, "api_slot": ["SLOT", 35, 35],
+                    "api_not_round": ["ROUND", 30, 31]}[field]
+            with self.subTest(case=field), self.assertRaises(Refusal):
+                preview(client, self.index)
+            self.assertFalse((client.output / "proposal.json").exists())
+            self.assertFalse(client.writes)
+
+    def test_library_changed_in_copy_prevents_write_and_delivery(self):
+        for stage in ("before", "written", "saved"):
+            client = OfflineClient(self.root / ("apply-" + stage), self.sample)
+            read = OfflineClient(self.root / ("read-" + stage), self.sample)
+            preview(read, self.index)
+
+            def change(key):
+                if key == stage:
+                    pcb = client.index.parent / "board.epcb2"
+                    pcb.write_text(pcb.read_text(encoding="utf8").replace("39.37", "37.5"), encoding="utf8")
+            client.inject = change
+            with self.subTest(stage=stage), self.assertRaises(Refusal):
+                execute(client, self.index, read.output / "proposal.json")
+            self.assertEqual(len(client.writes), int(stage != "before"))
+            self.assertFalse((client.output / "editable").exists())
+
+    def test_raw_change_blocked_even_when_conservative_diameter_is_unchanged(self):
+        preview(self.read, self.index)
+        self.cli.board["components"][0]["pads"][0]["drill"] = ["ROUND", 10, 10]
+        with self.assertRaises(Refusal):
+            execute(self.cli, self.index, self.path)
+        self.assertFalse(self.cli.writes)
 
     def test_copied_preview_or_repeated_fields_are_not_a_new_approval(self):
         preview(self.read, self.index)

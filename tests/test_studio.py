@@ -38,7 +38,7 @@ class DesktopWorkflow(Isolated):
                 self.assertEqual(d["reduction"], gain)
                 self.assertEqual(d["measured"], opened)
                 self.assertEqual(d["drawing"] is None, opened)
-                self.assertEqual(d["agent"]["source"], "recorded")
+                self.assertEqual(d["agent"]["source"], "astra")
         original = boards.sample("base")["board"]
         self.assertEqual(next(c["y"] for c in original["components"] if c["ref"] == "C1"), -1250)
 

@@ -85,6 +85,15 @@ def main(folder):
                     or info["original"]["conflicts"] != conflicts or info["proposed"]["bends"] != bends
                     or not (dest / "route-plan.html").is_file()):
                 raise ValueError("指示板路线预览不符 " + mode)
+        for tag, assist, box, length in (("直补", False, False, 2.159), ("绕行", True, True, 2.55922)):
+            dest = root / ("已有板" + tag)
+            trial = run(folder, dest, dict(op="wire-example", data=dict(assist=assist, detour=box)))
+            if (trial.get("wire") != "example" or trial["wire_verified"] is not False
+                    or trial["wire_nets"] != ["BUS_B"] or trial["wire_mm"] != length
+                    or trial["wire_ai"] is not assist or bool(trial["wire_ranked"]) != box
+                    or not trial["routing"] or not trial["paths"] or not trial["pins"]
+                    or trial["report_errors"] or (dest/"proposal.json").exists()):
+                raise ValueError("自动补线样板未通过 " + tag)
         pair = run(folder, root / "同题", {"op": "pairs"})
         if pair.get("experiment", {}).get("external_calls") != 0 or pair["metrics"][-1][1] != "2 题":
             raise ValueError("同题复核的调用边界或早期拦截项有变")

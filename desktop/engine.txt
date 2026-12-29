@@ -74,6 +74,7 @@ src/eda/bridge.js
 src/eda/client.py
 src/eda/environment.py
 src/eda/flow.py
+src/eda/local_route.py
 src/geometry/bodies.py
 src/geometry/contact.py
 src/geometry/drill.py
@@ -99,6 +100,8 @@ src/inspection/stack_export.py
 src/inspection/suite.py
 src/learning/cli.py
 src/learning/demo.py
+src/learning/route_advisor.json
+src/learning/route_advisor.py
 src/learning/route_rank.json
 src/learning/route_rank.py
 src/learning/store.py
@@ -127,10 +130,13 @@ src/reporting/pinmap.py
 src/reporting/revision.html
 src/reporting/revision.py
 src/reporting/stack.py
+src/reporting/wiring.py
 src/routing/acquisition.py
 src/routing/clearance.py
 src/routing/controller.py
 src/routing/learned.py
+src/routing/local_geometry.py
+src/routing/local_route.py
 src/routing/search.py
 src/schematic/indicator.py
 src/schematic/nets.py
@@ -146,4 +152,5 @@ src/studio/pathways.py
 src/studio/planning.py
 src/studio/receipt.py
 src/studio/revisions.py
+src/studio/wiring.py
 src/studio/worker.py

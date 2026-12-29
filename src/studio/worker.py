@@ -43,6 +43,9 @@ def execute(req, out, progress):
         result = cases.run(data, out)
         if result.get("agent"):
             result["lesson"] = LESSONS[result["agent"]["sample"]]
+    elif op in ("wire-example", "wire-plan", "wire-apply"):
+        from .wiring import run as wire
+        result = wire(req, out, progress)
     elif op == "route-example":
         from .planning import try_routes
         result = try_routes(data, out, progress)
@@ -86,6 +89,9 @@ def main():
             from src.inspection.project_pair import indexes
             check(req.get("approved") is True, "需要确认两个独立副本")
             indexes(req["project"],req["candidate"],Path(sys.argv[1]))
+        if isinstance(req, dict) and req.get("op") in ("wire-plan", "wire-apply"):
+            from .wiring import request
+            request(req, Path(sys.argv[1]))
         out = fresh_dir(Path(sys.argv[1]))
         result = execute(req, out, lambda message: emit({"progress": message}))
         emit({"ok": True, "result": result})

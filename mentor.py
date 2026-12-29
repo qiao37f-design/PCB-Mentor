@@ -27,6 +27,8 @@ def main():
     register_revision(sub)
     from src.studio.pathways import register as register_paths
     register_paths(sub)
+    from src.studio.wiring import register as register_wire
+    register_wire(sub)
     lab = sub.add_parser("lab", allow_abbrev=False, help="生成离线信号与电源练习，理想模型，不读取工程")
     lab.add_argument("--input", type=Path, help="教学参数 JSON，默认使用 examples/lab.json")
     sub.add_parser("verify",help="一键复算四个案例、模型记录和经验回退，输出本地交互报告")
@@ -142,6 +144,9 @@ def main():
                   "scope": "理想模型教学练习，未读取工程或测量实物"}
     elif args.command=="paths":
         from src.studio.pathways import command
+        result=command(args)
+    elif args.command=="wire":
+        from src.studio.wiring import command
         result=command(args)
     elif args.command=="revision":
         from src.studio.revisions import command

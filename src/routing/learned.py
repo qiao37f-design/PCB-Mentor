@@ -46,7 +46,30 @@ def geometry(board, spec, obstacles):
     tables = [t for t in board["rule"]["spacing"].values() if t.get("isSetDefault")]
     check(len(tables) == 1 and tables[0]["row"][:3] == ["Track", "SMD Pad", "TH Pad"], "规则矩阵不明")
     table = tables[0]
-    edge = table["tables"]["1"]["content"][table["row"].index("Board Outline")][0] / MIL
+    names = table["row"]
+    check(len(names) == len(set(names)), "间距对象重名")
+    matrix = table["tables"]["1"]["content"]
+
+    def clearance(a, b):
+        i, j = sorted((names.index(a), names.index(b)))
+        value = matrix[j][i]
+        check(_number(value) and value >= 0, "无效间距 " + a + " / " + b)
+        return value / MIL
+
+    edge = clearance("Track", "Board Outline")
+    # 已放置不代表既有焊盘距板边合格。按实际旋转后的铜外缘检查，孔单独取板边规则。
+    for obj in objs:
+        x, y, u, v = obj.box
+        gap_to_frame = min(x-frame[0], y-frame[1], frame[2]-u, frame[3]-v)
+        kind = "TH Pad" if obj.hole else "SMD Pad"
+        check(gap_to_frame + 1e-8 >= clearance(kind, "Board Outline"), "焊盘距板边不足 " + obj.pin)
+        if obj.hole:
+            cx, cy = xy(coords[obj.pin])
+            hole_edge = min(cx-frame[0], cy-frame[1], frame[2]-cx, frame[3]-cy) - obj.hole
+            check(hole_edge + 1e-8 >= clearance("Hole", "Board Outline"), "孔距板边不足 " + obj.pin)
+    for i in range(3):
+        for j in range(i + 1):
+            clearance(names[i], names[j])
     width, gap = rule["width"], rule["clearance"]
     check(all(_number(v) and v > 0 for v in (width, gap, rule["pad_clearance"], edge))
           and rule["minimum"] <= width <= rule["maximum"], "线宽、板边或间距规则无效")

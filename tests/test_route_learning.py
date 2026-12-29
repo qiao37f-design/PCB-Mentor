@@ -130,6 +130,19 @@ class RouteTests(unittest.TestCase):
             with self.subTest(points=points), self.assertRaisesRegex(Refusal, reason):
                 validate_reopened(self.after(changed), self.spec, changed)
 
+    def test_pad_and_drill_edges_use_their_own_rules(self):
+        for kind, threshold in (("SMD Pad", 150.75), ("TH Pad", 99.55), ("Hole", 115.315)):
+            board = deepcopy(self.board)
+            table = next(v for v in board["rule"]["spacing"].values() if v.get("isSetDefault"))
+            i, j = sorted(table["row"].index(x) for x in (kind, "Board Outline"))
+            data = table["tables"]["1"]["content"]
+            data[j][i] = threshold * .0254
+            self.assertTrue(plan(board, self.spec)["ops"])
+            for mm in ((threshold + .01) * .0254, float("nan"), -1):
+                data[j][i] = mm
+                with self.subTest(kind=kind, mm=mm), self.assertRaises(Refusal):
+                    plan(board, self.spec)
+
     def test_node_budget(self):
         task = geometry(self.board, self.spec, ())
         rows = candidates(task)

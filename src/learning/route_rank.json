@@ -1,0 +1,19 @@
+{
+  "model": "pairwise-linear-1",
+  "features": [
+    "extra_length",
+    "turns",
+    "near_boxes",
+    "sample_hits",
+    "sample_near"
+  ],
+  "weights": [
+    0.169375657,
+    1.356608521,
+    0.663245311,
+    1.280556312,
+    0.543811397
+  ],
+  "pairs": 1938,
+  "epochs": 60
+}

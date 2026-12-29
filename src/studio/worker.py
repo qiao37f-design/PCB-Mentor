@@ -7,7 +7,7 @@ import sys
 from src.agent.workflow import LESSONS
 from src.eda.client import Refusal, check, fresh_dir, now, save
 from src.inspection import case05, suite
-from . import cases, eda, paired
+from . import cases, eda, models, paired
 from .receipt import receipt
 
 
@@ -38,7 +38,7 @@ def execute(req, out, progress):
     data = req.get("data", {})
     check(isinstance(data, dict), "任务参数格式有误")
     if op == "case":
-        progress("检查公开题和模型提案" if data.get("mode") not in ("gemini", "deepseek")
+        progress("检查公开题和模型提案" if data.get("mode") not in models.LIVE_MODES
                  else "等待所选模型返回提案，只发送本次确认的公开题")
         result = cases.run(data, out)
         if result.get("agent"):

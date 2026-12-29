@@ -8,23 +8,80 @@ from src.eda.flow import HOME
 
 GEMINI = "gemini-3.5-flash-lite"
 DEEPSEEK = "deepseek-flash"
+OPENAI = "gpt-6.3-astra"
+
+# 路由只取自程序。密钥、题目与目的地址均不允许模型或工程指定。
+CHAT = {
+    "deepseek": (DEEPSEEK, "api.deepseek.com", "/chat/completions", {}),
+    "qwen": ("qwen-plus", "dashscope.aliyuncs.com", "/compatible-mode/v1/chat/completions",
+             {"enable_thinking": False}),
+    "glm": ("glm-4.7", "open.bigmodel.cn", "/api/paas/v4/chat/completions",
+            {"thinking": {"type": "disabled"}}),
+}
+LIVE_MODES = ("gemini", "openai", *CHAT)
 
 
 def instruction(sample):
     return packet(sample, GEMINI)["instruction"]
 
 
-def deepseek(text, secret):
-    payload = {"model": DEEPSEEK, "messages": [{"role": "user", "content": text}],
+def _post(host, path, payload, secret):
+    # 直接用 HTTPSConnection，不走代理、重定向或 SDK 的自动重试。
+    return request(HTTPSConnection(host, timeout=90), "POST", path,
+                   payload, {"Authorization": "Bearer " + secret})
+
+
+def _chat(source, text, secret):
+    model, host, path, options = CHAT[source]
+    payload = {"model": model, "messages": [{"role": "user", "content": text}],
                "response_format": {"type": "json_object"}, "max_tokens": 2048,
-               "stream": False}
-    doc = request(HTTPSConnection("api.deepseek.com", timeout=90), "POST", "/chat/completions",
-                  payload, {"Authorization": "Bearer " + secret})
+               "stream": False, **options}
+    doc = _post(host, path, payload, secret)
     rows = doc.get("choices")
-    check(doc.get("model") == DEEPSEEK and isinstance(rows, list) and len(rows) == 1
+    check(doc.get("model") == model and doc.get("error") is None
+          and isinstance(rows, list) and len(rows) == 1
           and isinstance(rows[0], dict) and rows[0].get("finish_reason") == "stop"
-          and isinstance(rows[0].get("message"), dict), "DeepSeek 返回的型号或内容不完整")
-    return rows[0]["message"].get("content"), {"model_version": DEEPSEEK}
+          and isinstance(rows[0].get("message"), dict), "模型型号不符或未取得完整的单一回答")
+    message = rows[0]["message"]
+    check(message.get("role", "assistant") == "assistant" and not message.get("tool_calls")
+          and not message.get("function_call") and not message.get("refusal"),
+          "模型未给出可核对的提案")
+    return message.get("content"), {"model_version": model}
+
+
+def deepseek(text, secret):
+    return _chat("deepseek", text, secret)
+
+
+def _openai(text, secret):
+    # 只规定公共字段类型。正确对象、网络和操作范围留给本机 authorize 判断。
+    names = {"type": "array", "items": {"type": "string"}}
+    fields = {"action": {"type": "string"}, "target": {"type": "string"},
+              "limit_mil": {"type": "integer"}, "nets": names, "keep": names}
+    schema = {"type": "object", "properties": fields, "required": list(fields),
+              "additionalProperties": False}
+    payload = {
+        "model": OPENAI, "input": text, "store": False, "stream": False,
+        "tools": [], "tool_choice": "none", "max_output_tokens": 2048,
+        "reasoning": {"effort": "low"},
+        "text": {"format": {"type": "json_schema", "name": "proposal",
+                            "strict": True, "schema": schema}},
+    }
+    doc = _post("api.openai.com", "/v1/responses", payload, secret)
+    output = doc.get("output")
+    check(doc.get("model") == OPENAI and doc.get("status") == "completed"
+          and doc.get("error") is None and doc.get("incomplete_details") is None
+          and isinstance(output, list) and all(isinstance(item, dict) for item in output),
+          "OpenAI 型号不符或未完整回答")
+    # Responses 可能在最终消息前包含 reasoning。绝不解析、保存或回送这些内容。
+    messages = [item for item in output if item.get("type") != "reasoning"]
+    check(len(messages) == 1 and messages[0].get("type") == "message"
+          and messages[0].get("role") == "assistant" and messages[0].get("status") == "completed",
+          "OpenAI 未返回单一完整的助手消息")
+    parts = messages[0].get("content")
+    check(isinstance(parts, list) and len(parts) == 1 and isinstance(parts[0], dict)
+          and parts[0].get("type") == "output_text", "OpenAI 未给出可核对的提案")
+    return parts[0].get("text"), {"model_version": OPENAI}
 
 
 def recorded(sample, text):
@@ -49,7 +106,7 @@ def propose(sample, args):
     elif source == "paste":
         raw, label = args.get("reply"), "手动粘贴 · 未验证来源"
     else:
-        check(source in ("gemini", "deepseek") and args.get("consent") is True,
+        check(source in LIVE_MODES and args.get("consent") is True,
               "实时调用需本人确认本次发送的公开题目")
         secret = args.get("key")
         check(isinstance(secret, str) and 0 < len(secret) <= 512 and secret.isascii()
@@ -57,7 +114,11 @@ def propose(sample, args):
               "请检查 API 密钥，不能包含空格或换行")
         if source == "gemini":
             raw, meta = google(packet(sample, GEMINI), secret)
-        else:
+        elif source == "openai":
+            raw, meta = _openai(text, secret)
+        elif source == "deepseek":
             raw, meta = deepseek(text, secret)
+        else:
+            raw, meta = _chat(source, text, secret)
         label = "实时调用 · " + meta["model_version"]
     return dict(sample=sample, source=source, label=label, proposal=authorize(sample, raw))

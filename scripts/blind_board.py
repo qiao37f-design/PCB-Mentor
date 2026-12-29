@@ -115,15 +115,227 @@ def register(brief, out):
     return dict(registration_sha256=fingerprint, registered_at=record["registered_at"], layers=data["layers"])
 
 
+REQUIRED = {"re-sch.json", "re-pcb.json", "tree.json", "events.jsonl", "design-hashes.json"}
+OPTIONAL = {"source-hashes.json", "re-tree.json", "intent.json", "saved.json", "summary.json",
+            "result.json", "operations.json", "receipt.json", "wire-result.json", "review.json",
+            "before-sch.json", "before-pcb.json", "sch.json", "pcb.json"}
+UNITS = {"layers": "count", "parts": "count", "pins": "count", "tracks": "count",
+         "length": "mm", "vias": "count", "drc": "count"}
+
+
+def _time(value):
+    stamp = datetime.fromisoformat(value)
+    check(stamp.tzinfo is not None, "回执时间缺少时区")
+    return stamp
+
+
+def _events(text, start):
+    from src.eda.client import READS
+    current = None
+    closed = set()
+    writes = []
+    saved = reopened = False
+    latest = start
+    for line in text.splitlines():
+        row = _parse(line.encode())
+        at, action = _time(row["at"]), row["action"]
+        check(latest <= at and not row.get("unconfirmed"), "时间倒置或写入状态未明")
+        latest = at
+        if action == "open":
+            current_id = row["window"]
+            check(current is None and current_id and current_id not in closed
+                  and type(row["write"]) is bool, "会话身份重复或未关闭")
+            current, writable, steps = current_id, row["write"], []
+        elif action == "close":
+            check(current and current == row["window"], "关闭回执不属于本次会话")
+            if writable and "saveBoard" in steps:
+                check(not saved and ("edit" in steps or "import" in steps), "重复写入或缺少实际改板")
+                saved = True
+            elif not writable and saved and all(k in steps for k in ("tree", "sch", "pcb")):
+                reopened = True
+            closed.add(current)
+            current = None
+        elif action in ("cold-read-timeout", "cold-bridge-not-ready", "seed-intent", "seed",
+                        "reuse-empty", "netlist-partial", "original-checked", "sync"):
+            continue
+        else:
+            check(current and current == row["window"], "操作缺少本次会话身份")
+            if action not in READS:
+                check(writable and not saved and action in ("new", "extraSheet", "place", "wire", "import",
+                      "edit", "saveBoard") and action not in writes, "未知操作、重复写入或越权")
+                writes.append(action)
+            if row["received"] is not True:
+                check(action == "env" and not writable, "操作缺少有效回执")
+                continue
+            steps.append(action)
+    check(current is None and saved and reopened, "必须先保存关闭、独立重开读回并确认关闭")
+    return latest
+
+
+def _manifest(folder):
+    # 逐层检查，发现链接时不进入其目标目录。
+    result = {}
+    def visit(p):
+        for item in p.iterdir():
+            _local(item)
+            if item.is_dir():
+                visit(item)
+            else:
+                result[item.relative_to(folder).as_posix()] = _digest(_bytes(item))
+    visit(_local(folder))
+    return result
+
+
+def _capture(folder):
+    folder = _local(folder)
+    design = _local(folder / "design")
+    entries = list(design.iterdir())
+    check(len(entries) == 1, "阶段必须只有一个成品目录")
+    project = _local(entries[0])
+    manifest = _manifest(project)
+    indexes = [p for p in manifest if p.lower().endswith(".eprj3")]
+    check(len(indexes) == 1 and Path(indexes[0]).stem == project.name
+          and _json(project / indexes[0])["name"] == project.name
+          and any(k.lower().endswith(".epcb2") for k in manifest)
+          and any(k.lower().endswith(".esch2") for k in manifest), "实际成品索引或图纸缺失")
+    names = REQUIRED | ({p.name for p in folder.iterdir()} & OPTIONAL)
+    files = {name: _bytes(folder/name).decode("utf8") for name in sorted(names)}
+    check(_manifest(project) == manifest, "读取回执期间设计文件变化")
+    return dict(project=project.name, actual=manifest, files=files)
+
+
+def _metrics(board):
+    check(board["unit"] == "mil" and type(board["count"]) is int and board["count"] > 0
+          and len({v["id"] for v in board["layers"]}) == len(board["layers"]) == board["count"],
+          "实际层数或板图单位未知")
+    check(len({p["ref"] for p in board["components"]}) == len(board["components"])
+          and all(p["ref"] for p in board["components"]), "器件身份重复或缺失")
+    check(board["padCount"] == len(board.get("standalone", [])) +
+          sum(len(c["pads"]) for c in board["components"]), "焊盘总数与实际读数矛盾")
+    drc = board["drc"]
+    check(type(drc["pass"]) is bool and sum(g["count"] for g in drc["groups"]) == len(drc["issues"]),
+          "原生检查项数量无法核实")
+    result = dict(layers=board["count"], parts=len(board["components"]), pins=board["padCount"],
+                  vias=len(board["vias"]), drc=len(drc["issues"]))
+    if not board["arcs"] and not board["polylines"]:
+        result.update(tracks=len(board["lines"]),
+                      length=round(.0254*fsum(dist(v["start"], v["end"]) for v in board["lines"]), 6))
+    return result
+
+
+def _inspect(registration, stages, stamp):
+    from src.schematic.nets import extract, parse_pads
+    _brief(registration["brief"])
+    check(stages, "至少提供一个实机阶段")
+    previous = None
+    # 现有编辑器日志只精确到秒。比较时保留同一秒内的任务。
+    earliest = _time(registration["registered_at"]).replace(microsecond=0)
+    for item in stages:
+        files = item["files"]
+        check(REQUIRED <= set(files) <= REQUIRED | OPTIONAL, "阶段回执清单不全")
+        data = {name: _parse(text.encode()) for name, text in files.items() if name != "events.jsonl"}
+        earliest = _events(files["events.jsonl"], earliest)
+        disk = data["design-hashes.json"]
+        check(item["actual"] == disk["saved"] == disk["reopened"], "成品文件与保存重开摘要不一致")
+        origin = data.get("source-hashes.json")
+        if origin is not None:
+            check(origin["before"] == origin["after"] == origin["backup"], "原件或备份变化")
+        tree, board, sch = data["tree.json"], data["re-pcb.json"], data["re-sch.json"]
+        check(tree["ready"] is True and tree["version"] == board["editor"], "编辑器或图纸身份不符")
+        identity = [item["project"], *(tree["context"][k] for k in ("sch", "sheet", "pcb"))]
+        check(all(identity) and all(tree["context"][k] == data.get("re-tree.json", tree)["context"][k]
+              for k in ("sch", "sheet", "pcb")), "重开图纸身份不一致")
+        if previous:
+            check(origin and previous == (identity, origin["before"]), "阶段并非前一成品的同源副本")
+        previous = identity, item["actual"]
+        metrics = _metrics(board)
+    check(earliest <= _time(stamp), "成品回执时间晚于封存")
+    issues = []
+    if metrics["layers"] != registration["brief"]["layers"]:
+        issues.append("成品层数不符")
+    if not board["frames"]:
+        issues.append("未读到板框")
+    if not metrics["parts"] or not board["lines"]:
+        issues.append("缺少器件或直线走线")
+    if sch["drc"]:
+        issues.append("原理图检查存在问题")
+    if not board["drc"]["pass"] or metrics["drc"]:
+        issues.append("原生 PCB 检查未通过")
+    try:
+        nets = extract(sch["map"], "pins")
+        if not nets or not (nets == parse_pads(sch["pads"]) == parse_pads(board["pads"])
+                            == extract(board["components"], "pads")):
+            issues.append("图纸与焊盘网络不一致")
+    except (Refusal, KeyError, TypeError, AttributeError):
+        issues.append("网络证据未能核实")
+    return dict(metrics=metrics, hard_issues=issues, status="partial" if issues else "manual_review",
+                pending=registration["brief"]["criteria"], stages=len(stages))
+
+
+def _separate(out, sources):
+    check(all(not out.is_relative_to(f) and not f.is_relative_to(out) for f in sources),
+          "请分别使用独立目录")
+
+
+def seal(registration, stage, out, registration_sha256=None):
+    folder, target = _local(registration), _local(out, new=True)
+    paths = [_local(p) for p in stage]
+    _separate(target, [folder, *paths])
+    for i, path in enumerate(paths):
+        _separate(path, [folder, *paths[:i]])
+    original, digest = _record(folder, "registration", registration_sha256)
+    check(original["location"] == _digest(folder.relative_to(ROOT).as_posix().encode())
+          and not (folder/"sealed.json").exists(), "登记目录被替换或已开始封存")
+    check(original["inputs"] == {p: _digest(_bytes(p)) for p in original["brief"].get("inputs", [])},
+          "已登记输入发生变化")
+    stages = [_capture(path) for path in paths]
+    at = _now()
+    summary = _inspect(original, stages, at)
+    check(stages == [_capture(path) for path in paths] and _record(folder, "registration")[1] == digest,
+          "封存前回执或登记变化")
+    # 先以独占方式占用本次登记。若中断须回读现场，不自动重试。
+    target.mkdir()
+    save(folder/"sealed.json", dict(registration_sha256=digest, started_at=at))
+    raw = _bytes(folder/"registration.json").decode()
+    check(_digest(raw.encode()) == digest, "登记内容变化，停止封存")
+    record = dict(schema=1, sealed_at=at, registration=raw, registration_sha256=digest,
+                  stages=stages, summary=summary)
+    fingerprint = _write_record(target, "seal", record)
+    return verify(target, fingerprint)
+
+
+def _verified(seal, seal_sha256=None):
+    folder = _local(seal)
+    record, digest = _record(folder, "seal", seal_sha256)
+    raw = record["registration"].encode()
+    check(record["schema"] == 1 and _digest(raw) == record["registration_sha256"], "封存内的任务书不符")
+    summary = _inspect(_parse(raw), record["stages"], record["sealed_at"])
+    check(summary == record["summary"], "独立重算与封存摘要不符")
+    return record, digest
+
+
+def verify(seal, seal_sha256=None):
+    record, digest = _verified(seal, seal_sha256)
+    return dict(record["summary"], seal_sha256=digest, sealed_at=record["sealed_at"])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     commands = parser.add_subparsers(dest="action", required=True)
     register_cmd = commands.add_parser("register", allow_abbrev=False)
     register_cmd.add_argument("--brief", required=True)
     register_cmd.add_argument("--out", required=True)
+    seal_cmd = commands.add_parser("seal", allow_abbrev=False)
+    seal_cmd.add_argument("--registration", required=True)
+    seal_cmd.add_argument("--registration-sha256")
+    seal_cmd.add_argument("--stage", action="append", required=True)
+    seal_cmd.add_argument("--out", required=True)
+    verify_cmd = commands.add_parser("verify", allow_abbrev=False)
+    verify_cmd.add_argument("--seal", required=True)
+    verify_cmd.add_argument("--seal-sha256")
     args = vars(parser.parse_args())
     try:
-        result = {"register": register}[args.pop("action")](**args)
+        result = {"register": register, "seal": seal, "verify": verify}[args.pop("action")](**args)
     except (Refusal, OSError, ValueError, TypeError, KeyError, IndexError, AttributeError) as exc:
         parser.error(str(exc) if isinstance(exc, Refusal) else "输入或回执无效，请核对本机文件。")
     print(json.dumps(result, ensure_ascii=False))

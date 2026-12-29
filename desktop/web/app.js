@@ -100,8 +100,9 @@ function boardKey(){
 }
 function renderCase(){
     const item=actTitle();
+    const practice=button("practice","","practice-entry","","id='practiceEntry'");
     $("content").innerHTML=`<div class="page-title"><div><h1>${item[3]}</h1><p>${item[4]}</p></div>
-        ${button("practice","","practice-entry","","id='practiceEntry'")}</div>
+        ${current==="fault"?`<div class="row case-actions">${button("wire-demo",I("layers","自动布线"),"lite")}${practice}</div>`:practice}</div>
         <div class="work">
         <section class="canvas-card" aria-label="板图查看器" id="viewer">
             <div class="canvas-top"><div id="tabs"></div><div id="boardState"></div></div>
@@ -175,11 +176,38 @@ function checkInput(){
     return !message;
 }
 
+// 页面只记录按钮是否仍可用，真实授权保留在本次原生会话中。
+let wireReady="";
+function wireOptions(example){
+    const scope=example?"在 F3 断线样板上重新搜索走线，不打开 EDA，不写工程。":"仅处理简单两层板的未连网络。只添走线，不移动元件、不删原线。";
+    return `<p>${scope}</p>
+        <label class="wire-toggle"><input type="checkbox" id="${example?"sampleAssist":"wireAssist"}">本机 AI 辅助困难路径排序</label>
+        <small>默认用智绘规则。AI 只调整搜索顺序，不联网，不放宽间距和连通检查。</small>`;
+}
+function wireDemo(){
+    dialog("自动布线 · F3 断线样板",wireOptions(true)+
+        `<label class="wire-toggle"><input type="checkbox" id="wireDetour">增加教学障碍，观察绕行</label>
+         <div class="row">${button("wire-example","搜索走线","primary")}${button("close","取消","lite")}</div>`);
+}
+function wireResult(row){
+    const d=row.result;
+    if(!d?.wire)return "";
+    const ready=row.wire_ready&&wireReady===row.id;
+    const net=d.wire_nets?.map(n=>`<bdi>${esc(n)}</bdi>`).join("、");
+    const scope=net?`<p class="wire-summary">${d.wire_ai?"智绘规则 + 本机 AI 排序":"智绘规则"} · ${net} · 新增 ${esc(d.wire_tracks)} 段，共 ${esc(d.wire_mm)} mm</p>`:"";
+    if(d.wire==="plan"&&d.verdict!=="stop")return scope+(ready?
+        `<p>请核对网名、长度和段数。确认后只在新副本中补线。</p>`:
+        `<p>这份预览仅供查看。需要布线时，请核对工程并重新预览。</p>`);
+    return scope;
+}
 function links(row){
     const action=(label,key,style="lite")=>button("open",label,style,key,`data-id="${esc(row.id)}"`);
     if(!row.result)return row.id?action("查看记录","folder"):"";
     const d=row.result;
-    return (d.design?button("editor","在 EDA 中编辑","primary",row.id)+action(I("folder","工程目录"),"design"):"")+
+    return (d.wire==="applied"&&d.verdict==="ok"?action(I("folder","编辑副本目录"),"editable","primary"):"")+
+        (d.wire==="plan"&&row.wire_ready&&wireReady===row.id?button("wire-apply","在新副本布线","primary",row.id):"")+
+        (d.wire==="example"?button("wire-demo","再试一次","lite"):"")+
+        (d.design&&!d.wire?button("editor","在 EDA 中编辑","primary",row.id)+action(I("folder","工程目录"),"design"):"")+
         (d.routing?action(I("layers","查看布线对比"),"routing",d.design?"lite":"primary"):"")+
         (d.paths?action(d.design?"量测验收板":"量测走线","paths",d.design?"lite":"primary"):"")+
         (d.pins?action("引脚与焊盘","pinmap"):"")+
@@ -208,7 +236,7 @@ function resultDialog(row){
     const command=d?.preview_command?`<details><summary>用源码复算这次离线结果</summary><p>在源码根目录运行，仅做试算。</p>
         <pre id="zoneCommand">${esc(d.preview_command)}</pre>${button("zone-copy","复制命令","lite")}</details>`:"";
     const edit=adjust?button("zone-adjust","调整矩形","lite",row.id):"";
-    dialog(d?.title||"任务未完成",summary(row)+(d?metrics(d):"")+`<div class="row">${links(row)}${edit}</div>`+command+(d?trace(d):""));
+    dialog(d?.title||"任务未完成",summary(row)+(d?metrics(d):"")+wireResult(row)+`<div class="row">${links(row)}${edit}</div>`+command+(d?trace(d):""));
     $("modal").scrollTop=0;
 }
 function metrics(d){
@@ -292,18 +320,23 @@ function revisionInput(){
 function projectPage(){
     $("content").innerHTML=`<div class="page-title"><div><h1>我的工程</h1><p>仅使用本机专业版，保留原件。此页不调用在线模型。</p></div>${button("go","比较改前与改后","lite","versions")}</div>
         <div class="split">
-        <section class="card block"><h2>${I("folder","已有工程 · 只读")}</h2><p>选已关闭、已授权的全离线目录工程副本。程序复制后核对引脚与焊盘网名、线段及规则检查项，再核实原件未变。</p>
+        <section class="card block"><h2>${I("folder","已有工程 · 选择副本")}</h2><p>选已关闭、已授权的全离线目录工程副本。程序复制后核对引脚与焊盘网名、线段及规则检查项，再核实原件未变。</p>
         ${selection("project","工程索引","请选择独立目录中的 .eprj3 文件")}
         <div class="row">${button("inspect",I("shield","只读检查副本"),"primary")}${button("pin-example","试读断线样板","lite")}</div>
         <small>无需安装 EDA。试读后点「量测走线」，查看断点或选择其他样板。</small>
         <div class="row"><select id="pathSample" aria-label="走线量测样板"><option value="fixed">补线板</option><option value="cap">去耦调整前</option><option value="moved">去耦调整后</option><option value="clock">主控晶振</option><option value="four">四层电源</option><option value="six">六层电源</option><option value="stack">八层电源</option><option value="led">指示灯</option></select>${button("path-example","试读量测样板","lite")}</div>
         </section>
-        <section class="card block"><h2>${I("bulb","新建两层指示板")}</h2>
+        <section class="card block"><h2>${I("layers","自动布线")}</h2>
+        ${wireOptions(false)}
+        <div class="row">${button("wire-plan","预览自动布线","primary")}${button("wire-demo","试用 F3 断线样板","lite")}</div>
+        <p>先选择工程，再确认读取独立副本。预览不会写入走线。查看对照图后，另行确认在新副本布线。</p>
+        <small>还没有工程？试用 F3 样板，无需安装 EDA。</small></section></div>
+        <div class="split project-more"><section class="card block"><h2>${I("bulb","新建两层指示板")}</h2>
         <p>从低压红色 LED 需求出发。核算限流电阻后，独立生成可编辑原理图和板图，保存重开并复核连接。</p>
         ${selection("projects","全离线默认工程目录","请与专业版设置中的目录保持一致")}
-        ${button("go",I("arrow","前往指示灯设计"),"lite","led")}</section></div>
+        ${button("go",I("arrow","前往指示灯设计"),"lite","led")}</section>
         <section class="card block"><h2>本机 EDA 环境</h2>${selection("eda","专业版程序","请选择官方 lceda-pro.exe")}
-        <div class="row">${button("doctor","检测环境","lite")}<small>程序仅执行只读诊断。实机功能需可用的全离线模式和本地元件库。</small></div></section>`;
+        <div class="row">${button("doctor","检测环境","lite")}<small>程序仅执行只读诊断。实机功能需可用的全离线模式和本地元件库。</small></div></section></div>`;
 }
 const routeHints={
     template:"沿用教学底板的原路线，不重新搜索，也不带入试算禁区。",
@@ -511,7 +544,7 @@ async function perform(op,data={},id=""){
     if(op==="case"&&!checkInput()){
         ($("cap")||$("request")).focus();return;
     }
-    const real=["doctor","inspect","build","edit","revision"].includes(op), started=Date.now();
+    const real=["doctor","inspect","build","edit","revision","wire-plan","wire-apply"].includes(op), started=Date.now();
     $("stage").textContent=real?"准备本机 EDA 任务":"正在复核输入和工程记录";
     $("patience").textContent=real?"实机任务可能需要几分钟。请勿重复操作。":op==="verify"?"只复算内置样板，独立于当前参数及个人工程。完成后自动打开结果。":"请稍候，完成后自动显示结果。";
     $("elapsed").textContent="0 秒";
@@ -519,8 +552,15 @@ async function perform(op,data={},id=""){
     $("waiting").showModal();
     let row;
     try{row=await send(op,{data,id})}finally{clearInterval(clock);$("waiting").close()}
-    if(row.cancelled){notify("已取消本次操作");return}
-    row.context=op==="case"?actTitle()[2]:({"route-example":"试布线",revision:"版本对比","revision-example":"版本对比样板",verify:"一键验收",pairs:"双模型对照",doctor:"检测环境","pin-example":"断线板试读","path-example":"量测样板",inspect:"只读检查",build:"生成指示板",edit:"打开编辑副本"})[op];
+    if(row.cancelled){
+        if(op==="wire-apply"){
+            const plan=historyRows.find(r=>r.id===id);
+            if(plan)resultDialog(plan);
+        }
+        notify("已取消本次操作");return;
+    }
+    if(op==="wire-plan"||op==="wire-apply")wireReady=row.wire_ready?row.id:"";
+    row.context=op==="case"?actTitle()[2]:({"wire-plan":"预览自动布线","wire-apply":"新副本布线","wire-example":"F3 自动布线","route-example":"试布线",revision:"版本对比","revision-example":"版本对比样板",verify:"一键验收",pairs:"双模型对照",doctor:"检测环境","pin-example":"断线板试读","path-example":"量测样板",inspect:"只读检查",build:"生成指示板",edit:"打开编辑副本"})[op];
     if(op==="route-example"&&data.routing==="custom")row.zoneRequest=data;
     historyRows.unshift(row);
     if(op==="case"){
@@ -564,6 +604,20 @@ async function click(el){
     case "minus":inspector.zoom(1/1.3);break;
     case "fit":inspector.reset();break;
     case "expand":toggleViewer();break;
+    case "wire-demo":wireDemo();break;
+    case "wire-example":{
+        const data={assist:$("sampleAssist").checked,detour:$("wireDetour").checked};
+        $("modal").close();await perform(a,data);break;
+    }
+    case "wire-plan":
+        if(!state.project||!state.eda){
+            dialog("准备自动布线",`<p>${!state.project?"请先在「已有工程」选择已关闭的 .eprj3 副本。":"请先在「本机 EDA 环境」选择专业版程序。"}</p>
+                <div class="row">${button("wire-demo","试用 F3 断线样板","primary")}${button("close","返回选择","lite")}</div>`);
+        }else await perform(a,{assist:$("wireAssist").checked});
+        break;
+    case "wire-apply":
+        if(!v||wireReady!==v)throw Error("请先重新预览所选工程。");
+        $("modal").close();await perform(a,{},v);break;
     case "run":await perform("case",caseArgs());break;
     case "model":
         if(actTitle()&&!checkInput()){($("cap")||$("request")).focus();return}
@@ -620,7 +674,7 @@ async function click(el){
     }
     case "choose":{
         const response=await send("choose",{kind:v});
-        if(response.ok){state=response.state;if(current==="led")prepare($("routeProfile")?.value||"template");else if(current==="versions")revisionPage();else projectPage()}
+        if(response.ok){state=response.state;if(!state.wire_ready)wireReady="";if(current==="led")prepare($("routeProfile")?.value||"template");else if(current==="versions")revisionPage();else projectPage()}
         else dialog("选择文件",`<p>${esc(response.error)}</p>`);
         break;
     }

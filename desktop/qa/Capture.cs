@@ -3,6 +3,7 @@
 using System;
 using System.IO;
 using System.Drawing;
+using Map = System.Collections.Generic.Dictionary<string,object>;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
@@ -76,6 +77,60 @@ internal sealed partial class Studio
         await WaitFor("!pending && !$('waiting').open && (" + expr + ")", 120);
         Trace("通过 "+label);
         await Save(label);
+    }
+
+    static void MustRejectWire(Action check)
+    {
+        try { check(); }
+        catch (InvalidDataException) { return; }
+        throw new InvalidDataException("错误的布线授权未被拦截");
+    }
+
+    // 本测试不绑定实际工程，不启动工作进程，仅核对原生会话和消息边界。
+    internal static void CheckWire(string root)
+    {
+        var js = Session.Serializer();
+        var test = new Session(Path.Combine(root,"only-wire-tests"));
+        test.Project = Path.Combine(root,"教学.eprj3");
+        test.Eda = Path.Combine(root,"模拟程序.exe");
+        string id = "20000101-000000-0000000000";
+        string path = Path.Combine(Directory.CreateDirectory(Path.Combine(test.Root,id)).FullName,"proposal.json");
+        var data = new Map { {"assist",true} };
+        var req = new Map { {"op","wire-plan"},{"data",data},{"id",""} };
+        if (!WireFields(req,data)) throw new InvalidDataException();
+        foreach (string key in new [] {"detour","approved","project","proposal","proposal_sha256"}) {
+            data.Add(key,true);
+            if (WireFields(req,data)) throw new InvalidDataException();
+            data.Remove(key);
+            req.Add(key,"伪造");
+            if (WireFields(req,data)) throw new InvalidDataException();
+            req.Remove(key);
+        }
+        var packet = new Map { {"op","wire-plan"},{"data",data},{"approved",true},
+            {"eda",test.Eda},{"project",test.Project} };
+        var result = js.Deserialize<Map>(@"{""wire"":""plan"",""wire_tracks"":1,""wire_nets"":[""BUS_B""],""wire_ai"":true,""wire_mm"":5.08,""routing"":true,""verdict"":""info""}");
+        var plan = new { stage="preview",verified=false,nets=new []{"BUS_B"},ops=new []{new {kind="line"}},
+            summary=new {assist=true,tracks=1,added_mm=5.08m} };
+        File.WriteAllText(path,js.Serialize(plan));
+        using (var sha = System.Security.Cryptography.SHA256.Create())
+            result["wire_digest"] = BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(path))).Replace("-","").ToLowerInvariant();
+        result["wire_tracks"] = 2;
+        MustRejectWire(()=>test.BindWire(id,packet,result));
+        result["wire_tracks"] = 1;
+        test.BindWire(id,packet,result);
+        MustRejectWire(()=>test.ApplyWire("其他任务",s=>true));
+        MustRejectWire(()=>new Session(Path.Combine(root,"only-wire-tests")).ApplyWire(id,s=>true));
+        test.Project = "另一份工程";
+        MustRejectWire(()=>test.ApplyWire(id,s=>true));
+        test.Project = (string)packet["project"];
+        if (test.ApplyWire(id,s=>false)!=null) throw new InvalidDataException();
+        var approved = test.ApplyWire(id,s=>s.Contains("BUS_B") && s.Contains("5.08 mm") && s.Contains(test.Project));
+        if (approved==null || Session.Field(approved,"proposal")!=path ||
+            Session.Field(approved,"proposal_sha256")!=Session.Field(result,"wire_digest")) throw new InvalidDataException();
+        MustRejectWire(()=>test.ApplyWire(id,s=>true));
+        test.BindWire(id,packet,result);
+        File.AppendAllText(path," ");
+        MustRejectWire(()=>test.ApplyWire(id,s=>true));
     }
 
     // 这些格式负例只写入单独测试目录，永远不会进入可见的任务历史。
@@ -222,6 +277,8 @@ internal sealed partial class Studio
         try {
             await WaitFor("document.documentElement.dataset.ready==='true'",20);
             CheckArchive();
+            CheckWire(traceRoot);
+            Trace("通过 布线授权隔离与一次性校验");
             await Expect("$('origin').innerText.includes('默认复核 Astra 历史首答')&&$('result').innerText.includes('不改板')","00-start");
             if (Path.GetFileName(Session.Document(AppDomain.CurrentDomain.BaseDirectory,Book.Find("handbook"))) != "图文使用手册.html") throw new InvalidDataException();
             CheckBinding();
@@ -271,6 +328,16 @@ internal sealed partial class Studio
             await Act("try","unknown");
             await Expect("outcome?.result?.verdict==='info'","07-unknown");
             await Act("go","fault");
+            await Act("wire-demo");
+            await Expect("!$('sampleAssist').checked&&!$('wireDetour').checked&&$('modal').innerText.includes('不打开 EDA')","09-wire-setup");
+            await Act("wire-example");
+            await Expect("historyRows[0].result?.wire==='example'&&historyRows[0].result.wire_ai===false&&historyRows[0].result.wire_nets.includes('BUS_B')&&!$('modal').querySelector('[data-action=wire-apply]')&&"+VisibleActions,"09-wire-example");
+            string wireTask = Session.Serializer().Deserialize<string>(await Eval("historyRows[0].id"));
+            if (session.Destination(wireTask,"routing") != Path.Combine(session.Root,wireTask,"route-plan.html"))
+                throw new InvalidDataException("自动布线样板对照图未登记");
+            MustRejectWire(()=>session.Destination(wireTask,"editable"));
+            MustRejectWire(()=>session.ApplyWire(wireTask,s=>true));
+            await Act("close");
             await Act("variant","rejected");
             await Act("run");
             await Expect("outcome?.result?.verdict==='stop'","08-rejected");
@@ -340,7 +407,12 @@ internal sealed partial class Studio
             await Act("try","six");
             await Expect("outcome?.result?.board==='six'&&progressForCase().finished===4","14-six");
             await Act("go","project");
-            await Save("15-project");
+            await Expect("!$('wireAssist').checked&&document.querySelector('[data-action=inspect]')&&document.querySelector('[data-action=wire-plan]')","15-project");
+            await Act("wire-demo");
+            await Eval("$('sampleAssist').checked=true;$('wireDetour').checked=true");
+            await Act("wire-example");
+            await Expect("historyRows[0].result?.wire==='example'&&historyRows[0].result.wire_ai===true&&historyRows[0].result.routing&&!$('modal').querySelector('[data-action=wire-apply]')&&"+VisibleActions,"15-wire-detour");
+            await Act("close");
             await Act("pin-example");
             await Expect("$('modal').open&&historyRows[0]?.result?.pins&&historyRows[0].result.verdict==='warn'&&$('modal').querySelector('[data-value=pinmap]')&&$('modal').querySelector('[data-value=paths]')&&" + VisibleActions,"15-pin-example");
             string pinTask = Session.Serializer().Deserialize<string>(await Eval("historyRows[0].id"));

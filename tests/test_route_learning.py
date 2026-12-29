@@ -9,7 +9,7 @@ from scripts.train_routes import TRAIN, TEST, BLIND, generated, oracle, fingerpr
 from src.eda.client import Refusal, load
 from src.learning.route_rank import MODEL, fit, scorer
 from src.pcb.actions import line, rules
-from src.routing.learned import BUDGET, geometry, plan, validate_reopened
+from src.routing.learned import BUDGET, geometry, plan, validate_proposal, validate_reopened
 from src.routing.search import candidates, compatible, cost, legal, solve
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -40,6 +40,23 @@ class RouteTests(unittest.TestCase):
         self.assertEqual(summary["length_mm"], validate_reopened(self.after(result["ops"]), self.spec, result["ops"]))
         with self.assertRaises(Refusal):
             plan(self.saved, self.spec)
+
+    def test_untrusted_explanations_and_selected_strategy(self):
+        result = plan(self.board, self.spec)
+        length = validate_proposal(self.board, self.spec, result)
+        self.assertEqual(length, result["summary"]["length_mm"])
+        for key, value in (("selected", "trained"), ("examined", 0), ("budget", True)):
+            altered = deepcopy(result)
+            altered["summary"][key] = value
+            with self.assertRaises(Refusal):
+                validate_proposal(self.board, self.spec, altered)
+        for field, value in (("points", []), ("length_mm", float("nan")), ("bends", True), ("score", 1000)):
+            altered = deepcopy(result)
+            altered["summary"]["nets"]["VPLUS"][field] = value
+            with self.assertRaises(Refusal):
+                validate_proposal(self.board, self.spec, altered)
+        with self.assertRaises(Refusal):
+            validate_proposal(self.board, self.spec, result, obstacles=BLOCK)
 
     def test_detour_or_refuse(self):
         direct = plan(self.board, self.spec)

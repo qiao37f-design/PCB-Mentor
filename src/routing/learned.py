@@ -1,5 +1,6 @@
 """Case04 放置后的顶层走线。所有输入均为本机读数，本模块不连接编辑器。"""
 from collections import Counter
+import json
 from itertools import pairwise
 from math import dist, isfinite
 
@@ -143,3 +144,16 @@ def validate_reopened(board, spec, planned_ops, *, obstacles=()):
         return length
     except (TypeError, ValueError, KeyError, IndexError, AttributeError, ArithmeticError) as exc:
         raise Refusal("实际布线、规则或事前承诺记录不完整") from exc
+
+
+def validate_proposal(board, spec, proposal, *, obstacles=()):
+    """基于相同放置读数独立重跑，防止只篡改选中策略、候选统计或解释数据。"""
+    def canonical(value):
+        return json.dumps(value, sort_keys=True, allow_nan=False, separators=(",", ":"))
+
+    try:
+        expected = _plan(board, spec, obstacles)
+        check(canonical(expected) == canonical(proposal), "路由提案或摘要与独立复算不同，禁止使用")
+        return expected["summary"]["length_mm"]
+    except (TypeError, ValueError, KeyError, IndexError, AttributeError, OSError, ArithmeticError, RecursionError) as exc:
+        raise Refusal("路由提案或复算输入异常，禁止使用") from exc

@@ -132,6 +132,26 @@ internal sealed partial class Studio : Form
         }
     }
 
+    private bool ConfirmWire(string notice)
+    {
+        return MessageBox.Show(this,notice,Text,MessageBoxButtons.OKCancel,MessageBoxIcon.Question,
+            MessageBoxDefaultButton.Button2) == DialogResult.OK;
+    }
+
+    // 来自页面的参数只有教学选项和任务编号。工程、程序、提案位置及批准摘要一律由原生会话确定。
+    internal static bool WireFields(Map req, Map data)
+    {
+        string op = Session.Field(req,"op");
+        if (req.Count != 3 || !req.ContainsKey("data") || !req.ContainsKey("id") || !(req["id"] is string))
+            return false;
+        if (op == "wire-apply") return data.Count == 0 && Session.Field(req,"id") != "";
+        if (Session.Field(req,"id") != "" || !data.ContainsKey("assist") || !(data["assist"] is bool))
+            return false;
+        if (op == "wire-plan") return data.Count == 1;
+        return op == "wire-example" && (data.Count == 1 ||
+            (data.Count == 2 && data.ContainsKey("detour") && data["detour"] is bool));
+    }
+
     private async Task<object> Dispatch(Map req)
     {
         string op = Session.Field(req, "op");
@@ -173,6 +193,7 @@ internal sealed partial class Studio : Form
             string file = Chooser.Pick(this, key, Session.Field(session.State(), key));
             if (file != null) {
                 if (!Session.Local(file)) return new {ok=false,error="请选择本机固定磁盘上的文件或目录。"};
+                if (key == "eda" || key == "project") session.ClearWire();
                 if (key == "eda") {
                     if (Path.GetFileName(file).ToLowerInvariant() != "lceda-pro.exe")
                         return new {ok=false,error="请选择官方专业版 lceda-pro.exe。"};
@@ -192,7 +213,31 @@ internal sealed partial class Studio : Form
             || (data.ContainsKey("routing") && Session.Field(data, "routing") == "custom")))
             throw new InvalidDataException("自定义禁行区仅供离线试布线。");
         var packet = new Map { {"op",op}, {"data",data} };
-        if (op == "edit") {
+        if (op == "wire-example" || op == "wire-plan" || op == "wire-apply") {
+            if (!WireFields(req,data)) return new {ok=false,error="布线选项不匹配，请从「我的工程」重新选择。"};
+            if (op != "wire-example") {
+                if (!File.Exists(session.Project) || !File.Exists(session.Eda))
+                    return new {ok=false,error="请先选择已关闭的 .eprj3 工程副本和专业版程序。"};
+                if (op == "wire-plan") {
+                    if (!ConfirmWire("确认已获授权且工程已关闭？\n\n" + session.Project +
+                        "\n\n只在新复制的工程中读取板图和规则检查结果。此步不会写入走线。\n" +
+                        ((bool)data["assist"] ? "本机 AI 辅助排序，不联网。" : "使用智绘规则，不联网。")))
+                        return new {ok=false,cancelled=true};
+                    session.ClearWire();
+                    packet["approved"] = true;
+                    packet["project"] = session.Project;
+                    packet["eda"] = session.Eda;
+                } else {
+                    try {
+                        packet = session.ApplyWire(Session.Field(req,"id"),ConfirmWire);
+                    } catch (Exception) {
+                        session.ClearWire();
+                        return new {ok=false,error="该预览已失效或工程选择已变更。请核对工程后重新预览。"};
+                    }
+                    if (packet == null) return new {ok=false,cancelled=true};
+                }
+            }
+        } else if (op == "edit") {
             packet = session.EditRequest(Session.Field(req,"id"));
         } else if (op == "case") {
             string mode = Session.Field(data,"mode");

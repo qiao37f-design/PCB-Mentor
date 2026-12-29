@@ -27,6 +27,97 @@ internal sealed class Session
     private readonly Map designs = new Map();
     private readonly Map pathPages = new Map();
 
+    // 只保留一次已批准的真实工程预览。网页和历史记录都不能构造这份绑定。
+    private string wireId, wireFile, wireEda, wireHash, wireScope;
+    internal void ClearWire()
+    {
+        wireId = wireFile = wireEda = wireHash = wireScope = null;
+    }
+
+    static string ReadWire(string folder, string digest)
+    {
+        if (!System.Text.RegularExpressions.Regex.IsMatch(digest, @"\A[a-f0-9]{64}\z") ||
+            !RecentTasks.Plain(folder)) throw new InvalidDataException();
+        string path = Path.Combine(folder, "proposal.json");
+        var info = new FileInfo(path);
+        if (!info.Exists || info.Length < 2 || info.Length > 1024 * 1024 ||
+            (info.Attributes & FileAttributes.ReparsePoint) != 0) throw new InvalidDataException();
+        // 解析与摘要共用一次读取。写入进程仍需用同一摘要独立复核。
+        using (var stream = File.OpenRead(path))
+        using (var reader = new BinaryReader(stream))
+        using (var sha = SHA256.Create()) {
+            byte[] bytes = reader.ReadBytes(1024 * 1024 + 1);
+            if (bytes.Length != info.Length ||
+                BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-","").ToLowerInvariant() != digest)
+                throw new InvalidDataException();
+            return new UTF8Encoding(false,true).GetString(bytes);
+        }
+    }
+
+    // 避免控制符、方向符或隐形换行改变原生窗口中的工程名和授权对象。
+    static bool Displayable(string text)
+    {
+        return !String.IsNullOrWhiteSpace(text) && !System.Text.RegularExpressions.Regex.IsMatch(
+            text, @"[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]");
+    }
+
+    internal void BindWire(string id, Map packet, Map result)
+    {
+        ClearWire();
+        if (Field(packet,"op") != "wire-plan" || !Object.Equals(packet["approved"], true) ||
+            Field(packet,"project") != Project || Field(packet,"eda") != Eda ||
+            !Displayable(Project) || !Displayable(Eda) || !RecentTasks.Allowed(Root,id) ||
+            Field(result,"wire") != "plan" || (Field(result,"verdict") != "info" && Field(result,"verdict") != "ok") ||
+            !Object.Equals(result["routing"],true)) throw new InvalidDataException();
+        string hash = Field(result,"wire_digest");
+        string folder = Path.Combine(Root,id);
+        var js = Serializer();
+        Map plan = js.DeserializeObject(ReadWire(folder,hash)) as Map;
+        var nets = plan["nets"] as object[];
+        var summary = plan["summary"] as Map;
+        var ops = plan["ops"] as object[];
+        if (Field(plan,"stage") != "preview" || !Object.Equals(plan["verified"],false) ||
+            nets == null || nets.Length < 1 || nets.Length > 12 || summary == null ||
+            ops == null || ops.Length == 0 || !Object.Equals(ops.Length,summary["tracks"]) ||
+            !Object.Equals(summary["tracks"],result["wire_tracks"]) ||
+            !Object.Equals(summary["added_mm"],result["wire_mm"]) ||
+            !(summary["assist"] is bool) || !Object.Equals(summary["assist"],result["wire_ai"]) ||
+            !Object.Equals(summary["assist"],((Map)packet["data"])["assist"]) ||
+            js.Serialize(nets) != js.Serialize(result["wire_nets"])) throw new InvalidDataException();
+        var names = new System.Collections.Generic.List<string>();
+        foreach (object item in nets) {
+            string name = item as string;
+            if (!Displayable(name) || name.Length > 64 || names.Contains(name)) throw new InvalidDataException();
+            names.Add(name);
+        }
+        object mm = summary["added_mm"];
+        if (!(mm is decimal || mm is int || mm is double) || !(Convert.ToDouble(mm) > 0) ||
+            Double.IsInfinity(Convert.ToDouble(mm))) throw new InvalidDataException();
+        wireScope = "目标网络 " + names.Count + " 个\n  • " + String.Join("\n  • ",names) +
+            "\n新增 " + ops.Length + " 段，共 " + js.Serialize(mm) + " mm\n" +
+            ((bool)summary["assist"] ? "智绘规则 + 本机 AI 辅助排序" : "智绘规则");
+        wireHash = hash;
+        wireFile = Project;
+        wireEda = Eda;
+        wireId = id;
+    }
+
+    internal Map ApplyWire(string id, Func<string,bool> confirm)
+    {
+        if (String.IsNullOrEmpty(id) || id != wireId || Project != wireFile || Eda != wireEda ||
+            !RecentTasks.Allowed(Root,id)) throw new InvalidDataException();
+        ReadWire(Path.Combine(Root,id),wireHash);
+        string path = Path.Combine(Root,id,"proposal.json");
+        if (!confirm("确认仅在新副本中布线？请核对已关闭的授权工程和新增走线。\n\n" +
+            wireFile + "\n\n" + wireScope + "\n\n只增加走线，不移动元件，不删除原线。将保存、重开并复查。"))
+            return null;
+        var packet = new Map { {"op","wire-apply"}, {"approved",true}, {"project",wireFile}, {"eda",wireEda},
+            {"proposal",path}, {"proposal_sha256",wireHash}, {"data",new Map()} };
+        // 写入前消耗授权。超时、进程中止、缺少回执都不能重发同一提案。
+        ClearWire();
+        return packet;
+    }
+
     internal Session(string home)
     {
         Root = Path.Combine(home, "Runs");
@@ -73,7 +164,7 @@ internal sealed class Session
 
     internal Map State()
     {
-        return new Map { {"answers", Book.Find("answers") != null}, {"eda",Eda}, {"project",Project}, {"candidate",Candidate}, {"projects",Projects}, {"root",Root} };
+        return new Map { {"wire_ready",wireId != null}, {"answers", Book.Find("answers") != null}, {"eda",Eda}, {"project",Project}, {"candidate",Candidate}, {"projects",Projects}, {"root",Root} };
     }
 
     internal static string Field(Map obj, string key)
@@ -129,7 +220,7 @@ internal sealed class Session
             await error;
             await Task.Run(() => job.WaitForExit());
             if (last == null || (job.ExitCode != 0 && !Object.Equals(last["ok"], false))) {
-                last = new Map { {"ok",false}, {"error","计算进程没有返回完整结果，请核对本次记录。请勿重复新建工程。"} };
+                last = new Map { {"ok",false}, {"error","计算进程没有返回完整结果，请先核对本次记录。请勿重复写入。"} };
             }
         }
         records.Add(id, output);
@@ -141,7 +232,19 @@ internal sealed class Session
                 var pages = new Map();
                 if (result.ContainsKey("paths")) pages["paths"] = result["paths"];
                 if (result.ContainsKey("pins")) pages["pinmap"] = result["pins"];
-                if (Field(packet, "op") == "route-example" || Field(packet, "op") == "build")
+                string op = Field(packet,"op");
+                if (op == "wire-plan" && Field(result,"wire") == "plan" && Field(result,"verdict") != "stop") {
+                    try {
+                        BindWire(id,packet,result);
+                        last["wire_ready"] = true;
+                    } catch (Exception) {
+                        ClearWire();
+                        last["wire_ready"] = false;
+                    }
+                }
+                if (op == "wire-apply" && Field(result,"wire") == "applied" && Field(result,"verdict") == "ok")
+                    pages["editable"] = true;
+                if (op == "route-example" || op == "build" || op == "wire-example" || op == "wire-plan" || op == "wire-apply")
                     pages["routing"] = result.ContainsKey("routing") && Object.Equals(result["routing"], true);
                 if (sides != null) {
                     foreach (string side in new [] {"before","after"})
@@ -214,6 +317,11 @@ internal sealed class Session
                 case "checks": destination = Path.Combine(folder, "checks", "index.html"); break;
                 case "stack": destination = Path.Combine(folder, "stack", "index.html"); break;
                 case "folder": destination = folder; break;
+                case "editable":
+                    if (!pathPages.ContainsKey(id) || !((Map)pathPages[id]).ContainsKey("editable"))
+                        throw new InvalidDataException();
+                    destination = Path.Combine(folder, "editable");
+                    break;
                 case "design":
                     destination = Path.GetDirectoryName(EditFile(id));
                     break;

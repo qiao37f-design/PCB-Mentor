@@ -101,6 +101,18 @@ class RouteTests(unittest.TestCase):
             with self.assertRaises(Refusal):
                 validate_reopened(self.after(tampered), self.spec, tampered)
 
+    def test_reject_same_net_shortcuts_even_with_unchanged_endpoints(self):
+        ops = [s for s in plan(self.board, self.spec)["ops"] if s["net"] != "LED_A"]
+        for nodes, reason in [
+            ([(310, -325), (295, -325)], "相邻线段回折"),
+            ([(310, -325), (310, -385), (280, -385), (280, -325)], "非相邻同网"),
+            ([(310, -325), (310, -335), (270, -335), (270, -365), (366.5, -365)], "非相邻同网")
+        ]:
+            points = [(229.7, -325), *nodes, (366.5, -325)]
+            changed = ops + [line("LED_A", a, b, 10) for a, b in zip(points, points[1:])]
+            with self.subTest(points=points), self.assertRaisesRegex(Refusal, reason):
+                validate_reopened(self.after(changed), self.spec, changed)
+
     def test_node_budget(self):
         task = geometry(self.board, self.spec, ())
         rows = candidates(task)

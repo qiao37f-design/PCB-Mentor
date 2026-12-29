@@ -4,7 +4,7 @@ from itertools import pairwise
 from math import dist, isfinite
 
 from src.eda.client import Refusal, check
-from src.geometry.contact import Copper, rectangle, shapes
+from src.geometry.contact import Copper, rectangle, segments, shapes
 from src.learning.route_rank import FEATURES, VERSION, scorer
 from src.pcb.actions import MIL, line, pins, policy, rules, validate, xy
 from src.routing.acquisition import preview
@@ -64,6 +64,16 @@ def _key(op):
     return op["net"], op["layer"], op["width"], tuple(op["start"]), tuple(op["end"])
 
 
+def _simple(points, width):
+    # 中心点不重复仍可能在一段的中间搭回旧线。圆头走线的两侧边缘相触也会形成捷径。
+    links = list(pairwise(points))
+    for (a, b), (_, c) in pairwise(links):
+        check(sum((v-u)*(w-v) for u, v, w in zip(a, b, c)) >= -1e-7, "相邻线段回折")
+    for i, (a, b) in enumerate(links):
+        for c, d in links[i+2:]:
+            check(segments(a, b, c, d) > width + 1e-8, "非相邻同网走线相接")
+
+
 def _audit(board, spec, ops, task):
     # 重建所有链，禁止跳段、孤铜、多余环路。不得仅凭模型分数或网名认定连通。
     check(isinstance(ops, list) and 3 <= len(ops) <= 15, "走线指令数量不符")
@@ -78,6 +88,7 @@ def _audit(board, spec, ops, task):
         points = (a, *(tuple(s["end"]) for s in lines))
         check(len(set(points)) == len(points) and legal(task, Path(net, points, 0, ())),
               "中心线方向、板边或间距不足 " + net)
+        _simple(points, task.width)
     validate_copper(preview(board, ops), spec)
     return round(sum(dist(s["start"], s["end"]) for s in ops) * MIL, 6)
 

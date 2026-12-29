@@ -1,5 +1,6 @@
 """真实铜几何相交。矩形、圆、圆头直线和长圆焊盘精确计算，拒绝把未知形状当成已连通。"""
 from dataclasses import dataclass
+from functools import cached_property
 from itertools import combinations
 from math import dist, hypot, isclose
 from src.eda.client import check
@@ -19,7 +20,20 @@ def cross(a,b,c):
     return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])
 
 
+def axis_box(a, b):
+    """水平线、竖线和点恰好等于自身的零厚度闭包围框。斜线不能用此近似。"""
+    x, y = a
+    u, v = b
+    return (x if x <= u else u, y if y <= v else v, u if x <= u else x, v if y <= v else y)
+
+
 def segments(a,b,c,d):
+    if (a[0] == b[0] or a[1] == b[1]) and (c[0] == d[0] or c[1] == d[1]):
+        return box_pair(axis_box(a,b), axis_box(c,d))
+    if a == b:
+        return distance_point_segment(a,c,d)
+    if c == d:
+        return distance_point_segment(c,a,b)
     if cross(a,b,c)*cross(a,b,d)<0 and cross(c,d,a)*cross(c,d,b)<0:
         return 0.
     return min(distance_point_segment(p,u,v) for p,u,v in
@@ -61,6 +75,9 @@ def box_pair(a,b):
 
 
 def line_box(a,b,rect):
+    if a[0] == b[0] or a[1] == b[1]:
+        # 两轴分别取不重叠距离，再求欧氏距离，仍能区分矩形角部的圆头净距。
+        return box_pair(axis_box(a,b), rect)
     if any(rect[0]<=p[0]<=rect[2] and rect[1]<=p[1]<=rect[3] for p in (a,b)):
         return 0.
     return min(segments(a,b,c,d) for c,d in edges(rect))
@@ -78,7 +95,14 @@ class Copper:
     pin: str=""
     hole: float=0.
 
-    @property
+    def __post_init__(self):
+        # 缓存只属于这个图元。外部列表稍后改值不能留下过期的包围框。
+        if not isinstance(self.a, tuple):
+            object.__setattr__(self, "a", tuple(self.a))
+        if not isinstance(self.b, tuple):
+            object.__setattr__(self, "b", tuple(self.b))
+
+    @cached_property
     def box(self):
         x,y=self.a
         u,v=self.b

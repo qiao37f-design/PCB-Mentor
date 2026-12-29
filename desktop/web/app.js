@@ -157,7 +157,7 @@ function paint(){
         `<img draggable="false" alt="原始编辑器导出图" src="images/${image}.png">`;
     $("stats").textContent=layer==="vector"?`${b.parts.length} 器件  ·  ${b.pads.length} 焊盘  ·  ${b.nets.length} 网络`:"嘉立创 EDA 专业版 "+b.editor+" · 实机导出";
     $("nets").innerHTML=layer!=="vector"?"":`<select id="net" title="高亮指定网络" aria-label="网络高亮"><option value="">全部网络</option>${b.nets.map(n=>`<option ${n===focus?"selected":""}>${esc(n)}</option>`).join("")}</select>`;
-    $("origin").innerHTML=question()?button("model",I("spark","默认用历史提案 · 切换"),"link"):"只在本机复核 · 不联网";
+    $("origin").innerHTML=question()?button("model",I("spark","Astra 历史提案 · 切换"),"link"):"只在本机复核 · 不联网";
     const {finished,total}=progressForCase();
     $("practiceEntry").innerHTML=I("book",finished?`练习对照  ${finished} / ${total}`:"跟着做");
     $("practiceEntry").title="点击查看本次启动后的练习结果";
@@ -366,14 +366,27 @@ function modelDialog(){
         dialog("使用模型提案","<p>主控、四层参考地、断线和预设 2 mA 指示板都提供标准公开题。请先进入相应案例，再点右上角的模型提案。</p><div class='tip'>多层板和改写后的设计需求只在本机计算。私人文件不会交给模型。</div>");
         return;
     }
-    dialog("模型提案 · "+q,`<p>常规分析会重新核验保存的历史提案。你也可以只为本轮选择其他来源，提案通过权限和几何复核后才显示结果。</p>
+    dialog("模型提案 · "+q,`<p>默认在本机核对 GPT-6.3 Astra 的历史首答。切换来源只影响本轮，所有提案都要经过本机权限与工程检查。</p>
         <p>想先看两家已存的真实回答，可到左侧“双模型对照”复核。</p>
         <h3>本次公开题</h3>
         <pre id="prompt">${esc(catalog.prompts[q])}</pre>
         ${q==="M01"?`<p>公开题固定为 220 mil，本轮工具按本机上限 ${esc(draft.cap)} mil 收紧范围。</p>`:""}
         <div class="row">${button("copy",I("copy","复制公开题"),"lite")}<small id="copyState">可在自己的模型中提问，再粘贴回复</small></div>
         <label for="source" class="sub">本轮来源</label>
-        <select id="source"><option value="recorded">历史提案 · Codex / GPT-6</option><option value="paste">手动粘贴模型 JSON</option><option value="deepseek">实时 · DeepSeek / deepseek-flash</option><option value="gemini">实时 · Gemini / gemini-3.5-flash-lite</option></select>
+        <select id="source">
+            <optgroup label="离线复核 · 无需密钥">
+                <option value="astra">历史提案 · GPT-6.3 Astra</option>
+                <option value="recorded">早期提案 · Codex / GPT-6</option>
+                <option value="paste">手动粘贴模型 JSON</option>
+            </optgroup>
+            <optgroup label="在线单次调用 · 需授权，可能收费">
+                <option value="openai">OpenAI API · gpt-6.3-astra</option>
+                <option value="qwen">通义千问 · qwen-plus（百炼北京）</option>
+                <option value="glm">智谱 · glm-4.7</option>
+                <option value="deepseek">DeepSeek · deepseek-flash</option>
+                <option value="gemini">Google · gemini-3.5-flash-lite</option>
+            </optgroup>
+        </select>
         <textarea hidden spellcheck="false" id="reply" rows="4" maxlength="2048" placeholder="只粘贴模型返回的单个 JSON 对象"></textarea>
         <p id="privacy"></p><div class="row">${button("agent","复核并分析","primary","","id='agent'")}${button("close","取消","lite")}</div>`);
     sourceChanged();
@@ -381,9 +394,9 @@ function modelDialog(){
 function sourceChanged(){
     const source=$("source").value;
     $("reply").hidden=source!=="paste";
-    $("privacy").textContent=({recorded:"只读历史记录。无需密钥，不向外发送。",paste:"回复在本机校验。请勿粘贴密钥或工程。"})
+    $("privacy").textContent=({astra:"复核保存的六题首答中对应的一题。无需密钥，本次不联网。",recorded:"只读早期提案。无需密钥，本次不联网。",paste:"回复在本机校验。请勿粘贴密钥或工程。"})
         [source]||"仅发送上方公开题。下一步在本机窗口输入单次密钥并确认，服务商可能收费。失败将停止，不改用其他来源。";
-    $("agent").textContent=["recorded","paste"].includes(source)?"复核并分析":"继续并授权";
+    $("agent").textContent=["astra","recorded","paste"].includes(source)?"复核并分析":"继续并授权";
 }
 function help(){
     dialog("使用指南",`<p>${button("handbook",I("help","打开图文使用手册"),"lite")}　19 页 · 离线阅读，可放大和打印</p><h3>第一次使用，点“跟着做”</h3><p>五个案例都有练习步骤，也可以直接改条件再分析。切换案例会保留本次输入。点“重置”可恢复示例。</p><ol>
@@ -428,7 +441,7 @@ async function perform(op,data={},id=""){
         resultDialog(row);
     }
 }
-function caseArgs(mode="recorded",reply=""){
+function caseArgs(mode=question()?"astra":"recorded",reply=""){
     const args={case:current,mode};
     if(current==="led")args.text=draft.text;
     if(current==="mcu")Object.assign(args,{cap:draft.locked?220:draft.cap,locked:draft.locked});

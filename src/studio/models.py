@@ -97,7 +97,11 @@ def recorded(sample, text):
 def propose(sample, args):
     source = args.get("mode", "recorded")
     text = instruction(sample)
-    if source == "recorded":
+    if source == "astra":
+        from .astra import selected
+        raw, name = selected(sample)
+        label = "历史提案复核 · " + name + " · 未联网"
+    elif source == "recorded":
         raw, name = recorded(sample, text)
         label = "历史提案复核 · " + name
     elif source in paired.MODES:

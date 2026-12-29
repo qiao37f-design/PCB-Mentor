@@ -1,5 +1,4 @@
 """独立复验首答。只处理已登记的公开记录，不联网、不打开工程，不覆盖既有对照。"""
-import hashlib
 import importlib.util
 import json
 from pathlib import Path
@@ -10,42 +9,19 @@ from tempfile import mkdtemp
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from src.agent.batch import evaluate
-from src.agent.gemini import packet
-from src.agent.tasks import QUESTIONS, SCHEMA, authorize
+from src.agent.tasks import QUESTIONS, authorize
 from src.eda.client import check, save
+from src.studio.astra import COMMIT, DATA, HASH, openai_record, read_record
 from src.studio.paired import answers, record
-
-DATA = ROOT / "reports/astra"
-COMMIT = "386532530ca782bebbfe832e12928cb38b9a7a7d"
-HASH = {
-    "instruction.txt": "f49edf338fdd6111c56b34e1a0cf2a46644c0aa3b8a9fb216adf7110de7c4c17",
-    "openai.txt": "4009cdd51391fbdf75e1e04049f03a0994cce407945291235317c32965667f3a",
-    "gemini.json": "3ea0caced20bacafe77b85e61bc907799141d05cf19b4978c6cd0bb402517b75",
-    "collection.json": "374451c43c218e90132adc22c459d875bc40939ff524b6f3766e99107c3bd1b4",
-}
 
 
 def registered(folder=DATA):
-    text = {}
-    for name, sha in HASH.items():
-        raw = (folder / name).read_bytes()
-        check(hashlib.sha256(raw).hexdigest() == sha, "登记摘要不符 " + name)
-        text[name] = raw.decode("utf8")
-    meta = json.loads(text["collection.json"])
-    check(meta["commit"] == COMMIT, "采集提交号不一致")
-    prompt = text["instruction.txt"]
-    check(prompt == record("model/paired.json")["instruction"] == record("gemini/b.json")["instruction"],
-          "原始题面不符")
-    # 单题指纹同时约束原文和随包读数。比较整份文本，避免只核对结尾漏掉附加指令。
-    body = "\n\n".join(k + " " + packet(k, "gemini-3.5-flash-lite")["instruction"].removesuffix(SCHEMA).strip()
-                       for k in QUESTIONS)
-    check(prompt.endswith(SCHEMA + "\n\n" + body), "题面与当前公开读数不一致")
-    envelope = json.loads(text["gemini.json"])
+    meta, prompt, openai = openai_record(folder)
+    check(prompt == record("gemini/b.json")["instruction"], "早期共同题面不符")
+    envelope = json.loads(read_record(folder, "gemini.json"))
     check(envelope["isError"] is False and len(envelope["content"]) == 1 and
           envelope["content"][0]["type"] == "text", "桥接响应异常")
     google = json.loads(envelope["content"][0]["text"])
-    openai = dict(model=meta["openai"]["model"], host=meta["openai"]["host"],
-                  at=meta["openai"]["received"], result=text["openai.txt"])
     authorized = {}
     for name, response in (("OpenAI", openai), ("Google", google)):
         group = answers(response)

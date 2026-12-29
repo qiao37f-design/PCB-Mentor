@@ -238,6 +238,7 @@ internal sealed partial class Studio
             await Act("cap","220");
             await Act("run");
             await Expect("outcome?.result?.reduction===11.176","01-220");
+            await Expect("outcome.result.agent?.source==='astra'&&outcome.result.agent.label.includes('未联网')","01-astra-local");
             await Act("cap","165");
             await Save("01-selected165");
             await Act("run");
@@ -363,7 +364,15 @@ internal sealed partial class Studio
             await Act("model");
             await Save("18-model");
             await Eval("$('source').scrollIntoView({block:'center'})");
-            await Eval("$('source').value='deepseek';sourceChanged()");
+            await Expect("$('source').value==='astra'&&$('privacy').innerText.includes('不联网')","18-default-archive");
+            foreach (string mode in new [] {"openai","qwen","glm","gemini","deepseek"}) {
+                string expected = LiveProvider(mode);
+                if (String.IsNullOrEmpty(expected)) throw new InvalidDataException("未绑定授权目标");
+                await Eval("$('source').value='"+mode+"';sourceChanged()");
+                await Expect("$('source').value==='"+mode+"'&&$('reply').hidden&&$('agent').textContent.includes('授权')&&$('privacy').innerText.includes('收费')","18-"+mode);
+            }
+            if (LiveProvider("astra")!=null || LiveProvider("paste")!=null || LiveProvider("other")!=null)
+                throw new InvalidDataException("非在线来源要求了密钥");
             await Expect("$('reply').hidden && $('agent').textContent.includes('授权')","18-contract");
             await Eval("$('source').value='paste';sourceChanged()");
             await Eval("$('source').value='paste';sourceChanged();$('reply').value='{}'");

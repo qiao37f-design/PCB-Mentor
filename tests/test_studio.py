@@ -122,5 +122,8 @@ class DesktopWorkflow(Isolated):
         files = (HOME / "desktop/engine.txt").read_text(encoding="utf8").splitlines()
         self.assertEqual(files, sorted(set(files)))
         self.assertTrue({"reports/gemini/a.json", "reports/gemini/b.json", "src/eda/bridge.js"} <= set(files))
-        self.assertTrue(all((HOME / f).is_file() and Path(f).suffix in {".py",".js",".html",".json",".png"}
+        approved_text = {"reports/astra/instruction.txt", "reports/astra/openai.txt"}
+        self.assertEqual({f for f in files if Path(f).suffix == ".txt"}, approved_text)
+        self.assertTrue(all((HOME / f).is_file()
+                            and (f in approved_text or Path(f).suffix in {".py",".js",".html",".json",".png"})
                             and not ({"..","private","runs",".local"} & set(Path(f).parts)) for f in files))

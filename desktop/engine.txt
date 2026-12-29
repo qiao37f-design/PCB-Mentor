@@ -40,6 +40,9 @@ examples/faults.json
 examples/indicator.json
 examples/open.json
 knowledge/topics.json
+reports/astra/collection.json
+reports/astra/instruction.txt
+reports/astra/openai.txt
 reports/case01/base.png
 reports/case01/modified.png
 reports/case03/F3.png
@@ -127,6 +130,7 @@ src/schematic/indicator.py
 src/schematic/nets.py
 src/schematic/taps.py
 src/studio/__init__.py
+src/studio/astra.py
 src/studio/boards.py
 src/studio/cases.py
 src/studio/eda.py

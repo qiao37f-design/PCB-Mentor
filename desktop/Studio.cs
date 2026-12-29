@@ -119,6 +119,19 @@ internal sealed partial class Studio : Form
         Send(answer);
     }
 
+    // 只有程序登记过的型号才显示原生密钥框，网页不能更改目标主机或型号。
+    static string LiveProvider(string mode)
+    {
+        switch (mode) {
+            case "openai": return "OpenAI API · gpt-6.3-astra";
+            case "gemini": return "Google · gemini-3.5-flash-lite";
+            case "deepseek": return "DeepSeek · deepseek-flash";
+            case "qwen": return "阿里云百炼（北京）· qwen-plus";
+            case "glm": return "智谱开放平台 · glm-4.7";
+            default: return null;
+        }
+    }
+
     private async Task<object> Dispatch(Map req)
     {
         string op = Session.Field(req, "op");
@@ -178,8 +191,9 @@ internal sealed partial class Studio : Form
             packet = session.EditRequest(Session.Field(req,"id"));
         } else if (op == "case") {
             string mode = Session.Field(data,"mode");
-            if (mode == "gemini" || mode == "deepseek") {
-                string key = Chooser.AskKey(this, mode == "gemini" ? "Gemini · gemini-3.5-flash-lite" : "DeepSeek · deepseek-flash");
+            string provider = LiveProvider(mode);
+            if (provider != null) {
+                string key = Chooser.AskKey(this, provider);
                 if (key == null) return new { ok=false, cancelled=true };
                 data["key"] = key;
                 data["consent"] = true;

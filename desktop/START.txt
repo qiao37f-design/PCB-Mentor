@@ -30,7 +30,9 @@ https://developer.microsoft.com/microsoft-edge/webview2/
 结果保存在 %LOCALAPPDATA%\PCB-Mentor\Runs。记录可能含工程副本，请自行保管，切勿直接发布。
 若中断，先核查记录及本机新建文件，切勿重复提交写入。
 
-实时模型是可选项，仅允许确认后发送内置公开题，服务商可能收费。输入密钥只用于本次请求。
+提案默认在本机复核 GPT-6.3 Astra 的历史首答，可另选早期回答或粘贴模型 JSON。
+OpenAI API、通义千问、智谱 GLM、DeepSeek 和 Gemini 仅在单独授权后请求当前公开题。
+这五个在线入口可能收费。密钥只在原生窗口输入一次。历史回答不表示直连接口已经在线实测。
 工程用途限教学验证，未验证实物和量产。依赖许可随附于 resources\runtime 和 resources\view。
 
 #嘉立创EDA AI生态热身赛

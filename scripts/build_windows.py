@@ -81,9 +81,16 @@ def engine(assets):
         path = ROOT / name
         if (path.resolve() != path.absolute() or not path.resolve().is_relative_to(ROOT)
                 or Path(name).parts[0] not in ("src", "examples", "rules", "knowledge", "reports")
-                or path.suffix not in {".py", ".js", ".html", ".json", ".png"}):
+                or (path.suffix not in {".py", ".js", ".html", ".json", ".png"}
+                    and name not in {"reports/astra/instruction.txt", "reports/astra/openai.txt"})):
             raise ValueError("未允许的资源 " + name)
-        output(assets / "engine" / name, path.read_bytes())
+        if name.startswith("reports/astra/"):
+            # 题面和回答只允许已登记的公开原件。文件名吻合仍须验证内容。
+            from src.studio.astra import read_record
+            data = read_record(path.parent, path.name).encode("utf8")
+        else:
+            data = path.read_bytes()
+        output(assets / "engine" / name, data)
 
 
 def web(assets):

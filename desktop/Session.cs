@@ -101,11 +101,15 @@ internal sealed class Session
             StandardOutputEncoding=Encoding.UTF8, StandardErrorEncoding=Encoding.UTF8
         };
         foreach (string name in new [] { "GEMINI_API_KEY", "DEEPSEEK_API_KEY", "BRIDGE_API_KEY", "OPENAI_API_KEY",
+                "DASHSCOPE_API_KEY", "QWEN_API_KEY", "ZHIPUAI_API_KEY", "GLM_API_KEY", "ZAI_API_KEY", "GOOGLE_API_KEY",
                 "PYTHONPATH", "PYTHONHOME", "PYTHONSTARTUP", "PCB_MENTOR_PROJECTS", "LCEDA_PRO" })
             start.EnvironmentVariables.Remove(name);
         var js = Serializer();
         byte[] body = Encoding.UTF8.GetBytes(js.Serialize(packet));
-        if (body.Length > 32768) throw new InvalidDataException();
+        // 数据序列化完成后就移除授权信息，避免由异步任务继续保留。
+        var requestData = packet.ContainsKey("data") ? packet["data"] as Map : null;
+        if (requestData != null) { requestData.Remove("key"); requestData.Remove("consent"); }
+        if (body.Length > 32768) { Array.Clear(body, 0, body.Length); throw new InvalidDataException(); }
         Map last = null;
         using (Process job = Process.Start(start)) {
             // 同步引擎只有标准输入一条请求。不断读取两条输出流，避免长任务被系统缓冲区阻塞。

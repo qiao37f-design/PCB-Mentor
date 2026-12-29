@@ -6,7 +6,7 @@ from src.eda.flow import HOME
 from src.geometry.contact import rectangle
 from src.inspection.controller import measure
 from src.optimization.decoupling import terminal
-from src.pcb.actions import by_ref
+from src.pcb.actions import by_ref, rules
 from src.agent.tasks import QUESTIONS
 from .models import instruction
 
@@ -73,5 +73,13 @@ def preview(data, plan):
 
 
 def catalog():
-    return dict(boards={k: view(sample(k)["board"]) for k in [*SAMPLES, "short"]},
+    boards = {}
+    for key in [*SAMPLES, "short"]:
+        board = sample(key)["board"]
+        boards[key] = view(board)
+        if key in ("2mA", "4mA"):
+            # 和规划器相同的中心线退让值。图示不替代几何搜索。
+            rule = rules(board)
+            boards[key]["margin_mil"] = rule["width"]/2 + rule["clearance"]
+    return dict(boards=boards,
                 prompts={k: instruction(k) for k in QUESTIONS}, tasks=QUESTIONS)

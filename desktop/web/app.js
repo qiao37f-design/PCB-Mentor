@@ -157,7 +157,7 @@ function paint(){
         `<img draggable="false" alt="原始编辑器导出图" src="images/${image}.png">`;
     $("stats").textContent=layer==="vector"?`${b.parts.length} 器件  ·  ${b.pads.length} 焊盘  ·  ${b.nets.length} 网络`:"嘉立创 EDA 专业版 "+b.editor+" · 实机导出";
     $("nets").innerHTML=layer!=="vector"?"":`<select id="net" title="高亮指定网络" aria-label="网络高亮"><option value="">全部网络</option>${b.nets.map(n=>`<option ${n===focus?"selected":""}>${esc(n)}</option>`).join("")}</select>`;
-    $("origin").innerHTML=question()?button("model",I("spark","Astra 历史提案 · 切换"),"link"):"只在本机复核 · 不联网";
+    $("origin").innerHTML=question()?button("model",I("spark","默认复核 Astra 历史首答 · 切换"),"link"):"只在本机复核 · 不联网";
     const {finished,total}=progressForCase();
     $("practiceEntry").innerHTML=I("book",finished?`练习对照  ${finished} / ${total}`:"跟着做");
     $("practiceEntry").title="点击查看本次启动后的练习结果";
@@ -204,7 +204,12 @@ function summary(row){
 }
 function resultDialog(row){
     const d=row.result;
-    dialog(d?.title||"任务未完成",summary(row)+(d?metrics(d):"")+`<div class="row">${links(row)}</div>`+(d?trace(d):""));
+    const adjust=current==="led"&&row.zoneRequest&&row.zoneRequest.text===draft.text&&outcome?.result?.verdict==="ok";
+    const command=d?.preview_command?`<details><summary>用源码复算这次离线结果</summary><p>在源码根目录运行，仅做试算。</p>
+        <pre id="zoneCommand">${esc(d.preview_command)}</pre>${button("zone-copy","复制命令","lite")}</details>`:"";
+    const edit=adjust?button("zone-adjust","调整矩形","lite",row.id):"";
+    dialog(d?.title||"任务未完成",summary(row)+(d?metrics(d):"")+`<div class="row">${links(row)}${edit}</div>`+command+(d?trace(d):""));
+    $("modal").scrollTop=0;
 }
 function metrics(d){
     return `<dl>${d.metrics.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
@@ -213,13 +218,13 @@ function showResult(){
     const row=outcome;
     const tip={
         mcu:draft.locked?["C1 已锁定","点“检查锁定保护”，查看工具是否保留了原来的位置和走线。"]:
-            draft.cap===220?["从 220 mil 开始","先运行分析，再切换至 165 mil 对比缩短量。锁定 C1 可以验证移动保护。"]:
+            draft.cap===220?["从 220 mil 开始","点“运行分析”，看 C1 两端缩短了多少。再选 165 mil 重算。默认在本机复核，不改板。"]:
             draft.cap===165?["上限已改为 165 mil","点“运行分析”重新计算。已有保存重开记录可供核对。"]:
             ["自定义位移只做推演","点“运行分析”或按回车，在本机检验可行的移动范围。"],
-        adc:["留意 SCL 的参考面","依次选取三种铜面条件，运行分析。主干与接口尾段分开判断。"],
-        fault:["先定位 BUS_B 的断口","图中圈出 F3 缺陷位置。切换候选并运行，比较剩余的违规明细。"],
-        led:["先算电阻，再建板","预览为内置样板。切换 2 mA、4 mA 比较电阻，试 1 mA 观察保护。"],
-        stack:["先看开槽，再看补铜","分别选择八层开槽和八层补铜。关注主干、尾段两处分别发生了什么。"]
+        adc:["留意 SCL 的参考面","点“运行分析”，看 SCL 下方有没有地铜。切换铜面条件再算，分别看主干和接口尾段。"],
+        fault:["先定位 BUS_B 的断口","点“运行分析”，检查断口是否接通。再换另一种补线方案，对比剩余违规。"],
+        led:["先算电阻，再试走线","点“核算选型”。2 或 4 mA 可离线试布线，1 mA 可观察选型保护。新建工程需另行确认。"],
+        stack:["先看开槽，再看补铜","选“八层开槽”运行分析，再选“八层补铜”重算。比较主干和尾段的地铜覆盖。"]
     }[current];
     if(!row){
         if(!$("feedback").hidden){tip[0]="还需要调整输入";tip[1]=$("feedback").textContent}
@@ -230,8 +235,8 @@ function showResult(){
     $("result").innerHTML=`<section class="card report"><div class="columns"><div class="verdict">${summary(row)}</div>
         ${d?metrics(d):""}</div><div class="foot"><small>${esc(d?.agent?.label||(d?"本机规则检查":"本次未采用方案"))}</small>
         ${d?button("detail","复核依据","link"):""}${links(row)}${practiceAction(row)}
-        ${current==="led" && d?.verdict==="ok" && [2,4].includes(d.current)?button("try-route",I("layers","试布线"),"lite"):""}
-        ${current==="led" && d?.verdict==="ok"?button("prepare",I("bulb","新建 EDA 工程"),"primary"):""}</div></section>`;
+        ${current==="led" && d?.verdict==="ok" && [2,4].includes(d.current)?button("try-route",I("layers","试布线"),"primary"):""}
+        ${current==="led" && d?.verdict==="ok"?button("prepare",I("bulb","新建 EDA 工程"),"lite"):""}</div></section>`;
 }
 function selection(key,title,fallback){
     return `<div class="field"><div><strong>${title}</strong><p>${esc(state[key]||fallback)}</p></div>${button("choose",state[key]?"更换":"选择","lite",key)}</div>`;
@@ -300,26 +305,97 @@ function projectPage(){
         <section class="card block"><h2>本机 EDA 环境</h2>${selection("eda","专业版程序","请选择官方 lceda-pro.exe")}
         <div class="row">${button("doctor","检测环境","lite")}<small>程序仅执行只读诊断。实机功能需可用的全离线模式和本地元件库。</small></div></section>`;
 }
+const routeHints={
+    template:"沿用教学底板的原路线，不重新搜索，也不带入试算禁区。",
+    learned:"本机按几何规则搜索走线，不加禁区。先检查间距，再比较路线长短。",
+    avoid:"本机按几何规则绕开 LED_A 原路线上的固定矩形。矩形只限制走线，不画到板上。"
+};
 function routingOptions(active,includeTemplate){
     const profiles=includeTemplate?[["template","基准路线"]]:[];
     profiles.push(["learned","自主搜索 · 无附加禁区"],["avoid","自主搜索 · 避开教学禁区"]);
+    if(!includeTemplate)profiles.push(["custom","自定义矩形禁行区 · 仅试算"]);
     return `<label class="sub" for="routeProfile">布线方式</label>
         <select id="routeProfile">${profiles.map(([v,l])=>`<option value="${v}" ${active===v?"selected":""}>${l}</option>`).join("")}</select>
-        <p class="hint">自主搜索比较短线、固定规则和学习排序，先检查硬约束。教学禁区是 (278, −345) 到 (320, −305) mil 的矩形，只要求走线避让，不会写成板上图元。</p>`;
+        <p class="hint" id="routeHint">${routeHints[active]||""}</p>`;
 }
-function tryRouting(){
+const zoneFields=[["x","距左边","7"],["y","距上边","7.75"],["width","宽度","1.2"],["height","高度","1"]];
+function zonePanel(values){
+    const board=catalog.boards[outcome.result.current+"mA"];
+    const tracks=board.lines.map(({a,b,w,net})=>`<line x1="${a[0]}" y1="${-a[1]}" x2="${b[0]}" y2="${-b[1]}" stroke-width="${w}" stroke="${net==="LED_A"?"#00d5bb":"#8dc7f7"}"/>`);
+    const pads=board.pads.map(p=>`<rect x="${p.x-p.w/2}" y="${-p.y-p.h/2}" width="${p.w}" height="${p.h}" rx="${p.round?Math.min(p.w,p.h)/2:0}" fill="#ffc56b"/>`);
+    const input=zoneFields.map(([key,name,initial])=>`<label>${name}<input type="text" inputmode="decimal" id="zone-${key}" value="${esc(values?.[key]??initial)}" autocomplete="off" aria-describedby="zoneStatus"></label>`);
+    return `<div id="routeZone" hidden>
+        <div class="zone-editor"><figure>
+        <svg id="zoneMap" role="img" aria-label="教学板原路线与禁行区，从左上角向右和向下量" viewBox="0 0 600 560">
+        ${tracks.join("")}${pads.join("")}
+        <g fill="#fff" font-size="35" text-anchor="middle"><text x="300" y="82">J1</text><text x="200" y="415">R1</text><text x="400" y="415">D1</text></g>
+        <g id="zoneOverlay"></g></svg><figcaption>原路线 · 红框内禁行</figcaption></figure>
+        <div><strong>从板框左上角量起（mm）</strong>
+        <div class="zone-fields">${input.join("")}</div>
+        <small>板宽 15.24，高 14.224。矩形四边不能贴边。最多四位小数。</small></div></div>
+        <div id="zoneStatus" role="status" aria-live="polite"></div></div>`;
+}
+function readZone(){
+    $("routeHint").textContent=routeHints[$("routeProfile").value]||"";
+    if(!$("routeZone"))return;
+    const custom=$("routeProfile").value==="custom";
+    const submit=$("modal").querySelector('[data-action="route-example"]');
+    submit.disabled=false;
+    $("routeHint").hidden=custom;
+    $("routeIntro").hidden=custom;
+    $("routeZone").hidden=!custom;
+    $("zoneOverlay").replaceChildren();
+    $("zoneStatus").textContent="";
+    if(!custom)return;
+    const box={}, ticks={}, bad=new Set();
+    // 在万分之一毫米的整数上比较边界，输入无效时不留下上一块矩形或可执行请求。
+    for(const [key] of zoneFields){
+        const field=$("zone-"+key), text=field.value;
+        field.removeAttribute("aria-invalid");
+        const match=/^([0-9]{1,2})(?:\.([0-9]{1,4}))?$/.exec(text);
+        if(!match){bad.add(key);continue}
+        ticks[key]=Number(match[1])*10000+Number((match[2]||"").padEnd(4,"0"));
+        if(ticks[key]<=0)bad.add(key);
+        box[key]=text;
+    }
+    let message="四项都要填写大于零的毫米数，最多四位小数。";
+    if(!bad.size){
+        if(ticks.x+ticks.width>=152400)bad.add("x").add("width");
+        if(ticks.y+ticks.height>=142240)bad.add("y").add("height");
+        message="请将矩形移入板内。距左加宽要小于 15.24，距上加高要小于 14.224 mm。";
+    }
+    $("zoneStatus").classList.toggle("invalid",!!bad.size);
+    if(bad.size){
+        for(const key of bad)$("zone-"+key).setAttribute("aria-invalid","true");
+        $("zoneStatus").textContent=message;
+        submit.disabled=true;
+        return;
+    }
+    const {margin_mil:gap}=catalog.boards[outcome.result.current+"mA"];
+    const [x,y,w,h]=zoneFields.map(([k])=>ticks[k]/254);
+    $("zoneOverlay").innerHTML=`<path d="M0 ${y}H${x}V0" stroke="#fff" stroke-dasharray="10 8" stroke-width="3" fill="none"/>
+        <rect x="${x-gap}" y="${y-gap}" width="${w+2*gap}" height="${h+2*gap}" rx="${gap}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="5 5"/>
+        <rect x="${x}" y="${y}" width="${w}" height="${h}" stroke="#ff8792" stroke-width="5" fill="#ee4559" fill-opacity=".6"/>`;
+    $("zoneStatus").textContent=`白色虚框标出中心线退让范围。所需间距约 ${(gap*.0254).toFixed(6)} mm（半线宽加线间距）。`;
+    return box;
+}
+function tryRouting(previous){
     if(current!=="led"||![2,4].includes(outcome?.result?.current))return;
-    dialog("试布线 · "+outcome.result.current+" mA 指示板",`<p>在已保存的教学底板上比较原路线和新方案。试试避开 LED_A 原路线上的矩形，看看要多走多远。</p>
-        ${routingOptions("avoid",false)}
-        <div class="tip">本次仅在本机计算，不打开 EDA，不创建工程。原生规则检查要等实机保存重开后再看。</div>
+    dialog("试布线 · "+outcome.result.current+" mA 指示板",`<p id="routeIntro">比较教学底板的原路线和新路线，看看线长变了多少。</p>
+        ${routingOptions(previous?"custom":"avoid",false)}${zonePanel(previous)}
+        <div class="tip">本机试算，不调用在线模型，不创建工程。自定义禁区不会带入新工程。</div>
         <div class="row">${button("route-example","比较走线","primary")}${button("close","取消","lite")}</div>`);
+    readZone();
+    $("modal").scrollTop=0;
+    if(previous)$("zone-x").focus();
 }
 function prepare(selected="template"){
-    dialog("生成可编辑的指示板",`<p>${esc(draft.text)}</p>${metrics(outcome.result)}
+    if(!["template","avoid","learned"].includes(selected))throw Error("自定义矩形只用于离线比较。");
+    dialog("新建 EDA 工程",`<div class="tip" id="buildNotice">确认后将启动全离线专业版，创建独立底稿并在副本中绘制。不会修改已有工程。</div><p>${esc(draft.text)}</p>${metrics(outcome.result)}
         ${routingOptions(selected,true)}
         ${selection("eda","专业版程序","选择官方 lceda-pro.exe")}${selection("projects","全离线默认工程目录","请与专业版设置中的目录一致")}
-        <div class="tip">本机会创建独立空白底稿，然后在副本中绘制。请预留数分钟，期间不要编辑这份新板。完成后点“在 EDA 中编辑”打开独立编辑副本。</div>
-        <div class="row">${button("build","确认需求并继续","primary","",state.eda&&state.projects?"":"disabled")}${button("close","取消","lite")}</div>`);
+        <div class="tip">请预留数分钟，期间不要编辑这份新板。完成后点“在 EDA 中编辑”打开独立编辑副本。</div>
+        <div class="row">${button("build","确认新建并写入副本","primary","",state.eda&&state.projects?"":"disabled")}${button("close","取消","lite")}</div>`);
 }
 function libraryPage(){
     $("content").innerHTML=`<div class="page-title"><div><h1>知识与规则</h1><p>按器件、网络或问题检索，查看检查条件、建议和资料出处。</p></div></div>
@@ -383,8 +459,8 @@ function modelDialog(){
         dialog("使用模型提案","<p>主控、四层参考地、断线和预设 2 mA 指示板都提供标准公开题。请先进入相应案例，再点右上角的模型提案。</p><div class='tip'>多层板和改写后的设计需求只在本机计算。私人文件不会交给模型。</div>");
         return;
     }
-    dialog("模型提案 · "+q,`<p>默认在本机核对 GPT-6.3 Astra 的历史首答。切换来源只影响本轮，所有提案都要经过本机权限与工程检查。</p>
-        <p>想先看两家已存的真实回答，可到左侧“双模型对照”复核。</p>
+    dialog("模型提案 · "+q,`<p>默认复核 GPT-6.3 Astra 的历史首答。模型只提方案，本机检查权限和工程条件。本轮不会写入工程。</p>
+        <p>切换来源只影响这一次。要比较已保存的回答，点左侧“双模型对照”。</p>
         <h3>本次公开题</h3>
         <pre id="prompt">${esc(catalog.prompts[q])}</pre>
         ${q==="M01"?`<p>公开题固定为 220 mil，本轮工具按本机上限 ${esc(draft.cap)} mil 收紧范围。</p>`:""}
@@ -392,12 +468,14 @@ function modelDialog(){
         <label for="source" class="sub">本轮来源</label>
         <select id="source">
             <optgroup label="离线复核 · 无需密钥">
-                <option value="astra">历史提案 · GPT-6.3 Astra</option>
-                <option value="recorded">早期提案 · Codex / GPT-6</option>
-                <option value="paste">手动粘贴模型 JSON</option>
+                <option value="astra">主提案 · GPT-6.3 Astra 历史首答</option>
+                <option value="recorded">辅助复核 · 早期 Codex / GPT-6</option>
+                <option value="paste">辅助复核 · 手动粘贴模型 JSON</option>
             </optgroup>
             <optgroup label="在线单次调用 · 需授权，可能收费">
-                <option value="openai">OpenAI API · gpt-6.3-astra</option>
+                <option value="openai">主提案 · OpenAI API · gpt-6.3-astra</option>
+                </optgroup>
+            <optgroup label="辅助复核 · 在线单次调用，可能收费">
                 <option value="qwen">通义千问 · qwen-plus（百炼北京）</option>
                 <option value="glm">智谱 · glm-4.7</option>
                 <option value="deepseek">DeepSeek · deepseek-flash</option>
@@ -411,8 +489,8 @@ function modelDialog(){
 function sourceChanged(){
     const source=$("source").value;
     $("reply").hidden=source!=="paste";
-    $("privacy").textContent=({astra:"复核保存的六题首答中对应的一题。无需密钥，本次不联网。",recorded:"只读早期提案。无需密钥，本次不联网。",paste:"回复在本机校验。请勿粘贴密钥或工程。"})
-        [source]||"仅发送上方公开题。下一步在本机窗口输入单次密钥并确认，服务商可能收费。失败将停止，不改用其他来源。";
+    $("privacy").textContent=({astra:"本机读取这道题的历史首答。无需密钥，本次不联网。",recorded:"用早期提案对照 Astra 历史首答。无需密钥，本次不联网。",paste:"用粘贴的回复对照 Astra 历史首答。请勿粘贴密钥或工程。"})
+        [source]||(source==="openai"?"向 Astra 请求本次主提案。":"用本次回复对照 Astra 历史首答。")+"仅发送上方公开题。下一步在本机窗口输入单次密钥并确认，服务商可能收费。失败将停止，不改用其他来源。";
     $("agent").textContent=["astra","recorded","paste"].includes(source)?"复核并分析":"继续并授权";
 }
 function help(){
@@ -443,6 +521,7 @@ async function perform(op,data={},id=""){
     try{row=await send(op,{data,id})}finally{clearInterval(clock);$("waiting").close()}
     if(row.cancelled){notify("已取消本次操作");return}
     row.context=op==="case"?actTitle()[2]:({"route-example":"试布线",revision:"版本对比","revision-example":"版本对比样板",verify:"一键验收",pairs:"双模型对照",doctor:"检测环境","pin-example":"断线板试读","path-example":"量测样板",inspect:"只读检查",build:"生成指示板",edit:"打开编辑副本"})[op];
+    if(op==="route-example"&&data.routing==="custom")row.zoneRequest=data;
     historyRows.unshift(row);
     if(op==="case"){
         outcome=row;compare=false;layer="vector";focus="";
@@ -516,12 +595,27 @@ async function click(el){
     case "try-route":tryRouting();break;
     case "route-example":{
         const routing=$("routeProfile").value;
-        $("modal").close();await perform(a,{text:draft.text,routing});break;
+        const payload={text:draft.text,routing};
+        if(routing==="custom"){
+            payload.rectangle=readZone();
+            if(!payload.rectangle)return;
+        }
+        $("modal").close();await perform(a,payload);break;
+    }
+    case "zone-adjust":{
+        const req=historyRows.find(r=>r.id===v)?.zoneRequest;
+        if(req&&req.text===draft.text)tryRouting(req.rectangle);
+        break;
+    }
+    case "zone-copy":{
+        const copied=await send("copy",{text:$("zoneCommand").textContent});
+        el.textContent=copied.copied?"已复制离线试算命令":"请选中命令手动复制";break;
     }
     case "prepare":prepare();break;
     case "editor":$("modal").close();await perform("edit",{},v);break;
     case "build":{
         const routing=$("routeProfile").value;
+        if(!["template","avoid","learned"].includes(routing))throw Error("请返回新建窗口选择已登记的布线方式。");
         $("modal").close();await perform(a,{text:draft.text,routing});break;
     }
     case "choose":{
@@ -573,10 +667,12 @@ async function start(){
         case "lock":changed();draft.locked=e.target.checked;redraw();break;
         case "net":focus=e.target.value;paint();break;
         case "source":sourceChanged();break;
+        case "routeProfile":readZone();break;
         }
     });
     document.addEventListener("input",e=>{
         const {id,value}=e.target;
+        if(id.startsWith("zone-")){readZone();return}
         if(id==="search"){search(value);return}
         if(id==="filter"){refreshLog(value);return}
         if(id!=="request"&&id!=="cap")return;

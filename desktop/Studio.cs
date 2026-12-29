@@ -186,6 +186,11 @@ internal sealed partial class Studio : Form
         object value;
         Map data = req.TryGetValue("data",out value) ? value as Map : new Map();
         if (data == null || data.ContainsKey("key") || data.ContainsKey("consent")) throw new InvalidDataException();
+        // 自定义几何永远不进入建板确认，包括在已知方式旁夹带的矩形。
+        if (op == "build" && (!data.ContainsKey("text") || !(data["text"] is string)
+            || data.Count != (data.ContainsKey("routing") ? 2 : 1)
+            || (data.ContainsKey("routing") && Session.Field(data, "routing") == "custom")))
+            throw new InvalidDataException("自定义禁行区仅供离线试布线。");
         var packet = new Map { {"op",op}, {"data",data} };
         if (op == "edit") {
             packet = session.EditRequest(Session.Field(req,"id"));

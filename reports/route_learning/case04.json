@@ -1,0 +1,282 @@
+{
+  "2mA": {
+    "normal": {
+      "geometry": "6c4f0e3d64f75ec862f6abc143ddd4472377f44be06f8135e8ece3eece100467",
+      "reference": [
+        584.3996534,
+        2
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 3,
+          "cost": [
+            584.3996534,
+            2
+          ]
+        },
+        "fixed": {
+          "examined": 3,
+          "cost": [
+            584.3996534,
+            2
+          ]
+        },
+        "trained": {
+          "examined": 3,
+          "cost": [
+            584.3996534,
+            2
+          ]
+        },
+        "fixed24": {
+          "examined": 3,
+          "cost": [
+            584.3996534,
+            2
+          ]
+        },
+        "without_model": {
+          "examined": 6,
+          "cost": [
+            584.3996534,
+            2
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 9,
+          "cost": [
+            584.3996534,
+            2
+          ],
+          "selected": "shortest"
+        }
+      }
+    },
+    "blocked": {
+      "geometry": "2f6a3cf2d7f5c0eb031a478f2ae15a3260a3648249784f03bb37d6ad9d347023",
+      "reference": [
+        624.4367959,
+        6
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 4,
+          "cost": [
+            624.4367959,
+            6
+          ]
+        },
+        "fixed": {
+          "examined": 3,
+          "cost": [
+            624.4367959,
+            6
+          ]
+        },
+        "trained": {
+          "examined": 3,
+          "cost": [
+            624.4367959,
+            6
+          ]
+        },
+        "fixed24": {
+          "examined": 3,
+          "cost": [
+            624.4367959,
+            6
+          ]
+        },
+        "without_model": {
+          "examined": 7,
+          "cost": [
+            624.4367959,
+            6
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 10,
+          "cost": [
+            624.4367959,
+            6
+          ],
+          "selected": "shortest"
+        }
+      }
+    },
+    "wall": {
+      "geometry": "5e9930c3878c004fa6f2877083eeb772a63e94aed74fb6109fd75d48c58e8639",
+      "reference": null,
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 8,
+          "cost": null
+        },
+        "trained": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed24": {
+          "examined": 24,
+          "cost": null
+        },
+        "without_model": {
+          "examined": 16,
+          "cost": null,
+          "selected": null
+        },
+        "combined": {
+          "examined": 24,
+          "cost": null,
+          "selected": null
+        }
+      }
+    }
+  },
+  "4mA": {
+    "normal": {
+      "geometry": "6c4f0e3d64f75ec862f6abc143ddd4472377f44be06f8135e8ece3eece100467",
+      "reference": [
+        584.3996534,
+        2
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 3,
+          "cost": [
+            584.3996534,
+            2
+          ]
+        },
+        "fixed": {
+          "examined": 3,
+          "cost": [
+            584.3996534,
+            2
+          ]
+        },
+        "trained": {
+          "examined": 3,
+          "cost": [
+            584.3996534,
+            2
+          ]
+        },
+        "fixed24": {
+          "examined": 3,
+          "cost": [
+            584.3996534,
+            2
+          ]
+        },
+        "without_model": {
+          "examined": 6,
+          "cost": [
+            584.3996534,
+            2
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 9,
+          "cost": [
+            584.3996534,
+            2
+          ],
+          "selected": "shortest"
+        }
+      }
+    },
+    "blocked": {
+      "geometry": "2f6a3cf2d7f5c0eb031a478f2ae15a3260a3648249784f03bb37d6ad9d347023",
+      "reference": [
+        624.4367959,
+        6
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 4,
+          "cost": [
+            624.4367959,
+            6
+          ]
+        },
+        "fixed": {
+          "examined": 3,
+          "cost": [
+            624.4367959,
+            6
+          ]
+        },
+        "trained": {
+          "examined": 3,
+          "cost": [
+            624.4367959,
+            6
+          ]
+        },
+        "fixed24": {
+          "examined": 3,
+          "cost": [
+            624.4367959,
+            6
+          ]
+        },
+        "without_model": {
+          "examined": 7,
+          "cost": [
+            624.4367959,
+            6
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 10,
+          "cost": [
+            624.4367959,
+            6
+          ],
+          "selected": "shortest"
+        }
+      }
+    },
+    "wall": {
+      "geometry": "5e9930c3878c004fa6f2877083eeb772a63e94aed74fb6109fd75d48c58e8639",
+      "reference": null,
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 8,
+          "cost": null
+        },
+        "trained": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed24": {
+          "examined": 24,
+          "cost": null
+        },
+        "without_model": {
+          "examined": 16,
+          "cost": null,
+          "selected": null
+        },
+        "combined": {
+          "examined": 24,
+          "cost": null,
+          "selected": null
+        }
+      }
+    }
+  }
+}

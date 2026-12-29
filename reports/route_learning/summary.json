@@ -1,0 +1,322 @@
+{
+  "train": [
+    [
+      "one",
+      101,
+      32
+    ],
+    [
+      "parallel",
+      202,
+      32
+    ]
+  ],
+  "test": [
+    [
+      "fan",
+      303,
+      24
+    ],
+    [
+      "turn",
+      404,
+      24
+    ]
+  ],
+  "blind": [
+    [
+      "nested",
+      505,
+      24
+    ],
+    [
+      "split",
+      606,
+      24
+    ]
+  ],
+  "budget": 8,
+  "train_tasks": 64,
+  "comparisons": 1938,
+  "first": {
+    "tasks": 48,
+    "reference_solved": 44,
+    "common": 22,
+    "scores": {
+      "shortest": {
+        "solved": 22,
+        "examined": 295,
+        "optimal": 22,
+        "common_mm": 567.482819,
+        "common_bends": 67
+      },
+      "fixed": {
+        "solved": 41,
+        "examined": 183,
+        "optimal": 39,
+        "common_mm": 567.542335,
+        "common_bends": 66
+      },
+      "trained": {
+        "solved": 40,
+        "examined": 165,
+        "optimal": 20,
+        "common_mm": 585.784866,
+        "common_bends": 97
+      }
+    },
+    "learned_selected": 1
+  },
+  "heldout": {
+    "tasks": 48,
+    "reference_solved": 47,
+    "common": 23,
+    "scores": {
+      "shortest": {
+        "solved": 23,
+        "examined": 275,
+        "optimal": 23,
+        "common_mm": 534.152791,
+        "common_bends": 57
+      },
+      "fixed": {
+        "solved": 46,
+        "examined": 135,
+        "optimal": 41,
+        "common_mm": 534.182549,
+        "common_bends": 56
+      },
+      "trained": {
+        "solved": 47,
+        "examined": 131,
+        "optimal": 17,
+        "common_mm": 560.161784,
+        "common_bends": 88
+      },
+      "fixed24": {
+        "solved": 47,
+        "examined": 154,
+        "optimal": 42,
+        "common_mm": 534.182549,
+        "common_bends": 56
+      },
+      "without_model": {
+        "solved": 46,
+        "examined": 410,
+        "optimal": 42,
+        "common_mm": 534.152791,
+        "common_bends": 57
+      },
+      "combined": {
+        "solved": 47,
+        "examined": 541,
+        "optimal": 43,
+        "common_mm": 534.152791,
+        "common_bends": 57
+      }
+    },
+    "learned_selected": 2
+  },
+  "by_family": {
+    "fan": {
+      "tasks": 24,
+      "reference_solved": 20,
+      "common": 9,
+      "scores": {
+        "shortest": {
+          "solved": 9,
+          "examined": 158,
+          "optimal": 9,
+          "common_mm": 321.574252,
+          "common_bends": 29
+        },
+        "fixed": {
+          "solved": 17,
+          "examined": 124,
+          "optimal": 17,
+          "common_mm": 321.574252,
+          "common_bends": 29
+        },
+        "trained": {
+          "solved": 16,
+          "examined": 117,
+          "optimal": 7,
+          "common_mm": 327.556144,
+          "common_bends": 39
+        },
+        "fixed24": {
+          "solved": 20,
+          "examined": 199,
+          "optimal": 19,
+          "common_mm": 321.574252,
+          "common_bends": 29
+        },
+        "without_model": {
+          "solved": 17,
+          "examined": 282,
+          "optimal": 17,
+          "common_mm": 321.574252,
+          "common_bends": 29
+        },
+        "combined": {
+          "solved": 17,
+          "examined": 399,
+          "optimal": 17,
+          "common_mm": 321.574252,
+          "common_bends": 29
+        }
+      },
+      "learned_selected": 0
+    },
+    "turn": {
+      "tasks": 24,
+      "reference_solved": 24,
+      "common": 13,
+      "scores": {
+        "shortest": {
+          "solved": 13,
+          "examined": 137,
+          "optimal": 13,
+          "common_mm": 245.908568,
+          "common_bends": 38
+        },
+        "fixed": {
+          "solved": 24,
+          "examined": 59,
+          "optimal": 22,
+          "common_mm": 245.968084,
+          "common_bends": 37
+        },
+        "trained": {
+          "solved": 24,
+          "examined": 48,
+          "optimal": 13,
+          "common_mm": 258.228722,
+          "common_bends": 58
+        },
+        "fixed24": {
+          "solved": 24,
+          "examined": 59,
+          "optimal": 22,
+          "common_mm": 245.968084,
+          "common_bends": 37
+        },
+        "without_model": {
+          "solved": 24,
+          "examined": 196,
+          "optimal": 23,
+          "common_mm": 245.908568,
+          "common_bends": 38
+        },
+        "combined": {
+          "solved": 24,
+          "examined": 244,
+          "optimal": 24,
+          "common_mm": 245.908568,
+          "common_bends": 38
+        }
+      },
+      "learned_selected": 1
+    },
+    "nested": {
+      "tasks": 24,
+      "reference_solved": 24,
+      "common": 18,
+      "scores": {
+        "shortest": {
+          "solved": 18,
+          "examined": 102,
+          "optimal": 18,
+          "common_mm": 406.019993,
+          "common_bends": 41
+        },
+        "fixed": {
+          "solved": 24,
+          "examined": 52,
+          "optimal": 19,
+          "common_mm": 406.049751,
+          "common_bends": 40
+        },
+        "trained": {
+          "solved": 24,
+          "examined": 48,
+          "optimal": 12,
+          "common_mm": 425.481693,
+          "common_bends": 61
+        },
+        "fixed24": {
+          "solved": 24,
+          "examined": 52,
+          "optimal": 19,
+          "common_mm": 406.049751,
+          "common_bends": 40
+        },
+        "without_model": {
+          "solved": 24,
+          "examined": 154,
+          "optimal": 20,
+          "common_mm": 406.019993,
+          "common_bends": 41
+        },
+        "combined": {
+          "solved": 24,
+          "examined": 202,
+          "optimal": 21,
+          "common_mm": 406.019993,
+          "common_bends": 41
+        }
+      },
+      "learned_selected": 1
+    },
+    "split": {
+      "tasks": 24,
+      "reference_solved": 23,
+      "common": 5,
+      "scores": {
+        "shortest": {
+          "solved": 5,
+          "examined": 173,
+          "optimal": 5,
+          "common_mm": 128.132798,
+          "common_bends": 16
+        },
+        "fixed": {
+          "solved": 22,
+          "examined": 83,
+          "optimal": 22,
+          "common_mm": 128.132798,
+          "common_bends": 16
+        },
+        "trained": {
+          "solved": 23,
+          "examined": 83,
+          "optimal": 5,
+          "common_mm": 134.680091,
+          "common_bends": 27
+        },
+        "fixed24": {
+          "solved": 23,
+          "examined": 102,
+          "optimal": 23,
+          "common_mm": 128.132798,
+          "common_bends": 16
+        },
+        "without_model": {
+          "solved": 22,
+          "examined": 256,
+          "optimal": 22,
+          "common_mm": 128.132798,
+          "common_bends": 16
+        },
+        "combined": {
+          "solved": 23,
+          "examined": 339,
+          "optimal": 22,
+          "common_mm": 128.132798,
+          "common_bends": 16
+        }
+      },
+      "learned_selected": 1
+    }
+  }
+}

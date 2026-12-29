@@ -1,0 +1,5384 @@
+{
+  "training": [
+    {
+      "name": "one-00",
+      "geometry": "38d1466020575758e68e54cfb5a9f62695c91a6e87410442881210638ff0700a",
+      "comparisons": 17,
+      "best": [
+        500.7106781,
+        1
+      ]
+    },
+    {
+      "name": "one-01",
+      "geometry": "7b838ce71eae2b48982666394b5773859130cf4056414a5d2bb471dc34ebf443",
+      "comparisons": 9,
+      "best": [
+        504.7695526,
+        3
+      ]
+    },
+    {
+      "name": "one-02",
+      "geometry": "99f924d520a84f571a6c4549a4eef121bdfc643e67b29887225873f82ecc0ed7",
+      "comparisons": 21,
+      "best": [
+        520.0832611,
+        3
+      ]
+    },
+    {
+      "name": "one-03",
+      "geometry": "cdc270372cd5e3ffa6365a5ae800d77e14a8fddacb5d7cf5a18f295928aef914",
+      "comparisons": 13,
+      "best": [
+        492.4264069,
+        1
+      ]
+    },
+    {
+      "name": "one-04",
+      "geometry": "b17ad088b30397e36dcd65694bb9924eab1a9444b025a877d5fc085cc97ffa00",
+      "comparisons": 18,
+      "best": [
+        525.9411255,
+        3
+      ]
+    },
+    {
+      "name": "one-05",
+      "geometry": "d1fb1ba19cd358f1fde55bed665b6df691229a32e5e5661b835aaa962a518920",
+      "comparisons": 24,
+      "best": [
+        561.5685425,
+        4
+      ]
+    },
+    {
+      "name": "one-06",
+      "geometry": "30abd00f81bcb425e0507e6380c2c20541088dcd8c6850a9d81252b7b54bebe0",
+      "comparisons": 7,
+      "best": [
+        480.8284271,
+        1
+      ]
+    },
+    {
+      "name": "one-07",
+      "geometry": "8e9edd4b4485f8004ad5ad1d9126b67a76563ec17b03da99ed9356bcf2c88d48",
+      "comparisons": 22,
+      "best": [
+        536.5979797,
+        3
+      ]
+    },
+    {
+      "name": "one-08",
+      "geometry": "cbeed5a73aee1a8cb6731d913ecb824cb34747e718734a15eb9a310e2a0cf0c6",
+      "comparisons": 25,
+      "best": [
+        532.5979797,
+        3
+      ]
+    },
+    {
+      "name": "one-09",
+      "geometry": "d746657bcf5fb317b5812999ae7e2258b169613340d27ccad1d171dd97dab33f",
+      "comparisons": 7,
+      "best": [
+        486.2132034,
+        1
+      ]
+    },
+    {
+      "name": "one-10",
+      "geometry": "c78048ee191c0c8d81a1a9f63e2a5953955c6bb1fe805ad4257bfa14bb0493af",
+      "comparisons": 10,
+      "best": [
+        537.254834,
+        4
+      ]
+    },
+    {
+      "name": "one-11",
+      "geometry": "6d3243077e4ac00c897221ef5fddd8f1832bc8a6a5eb49c16d7851da7619bcb7",
+      "comparisons": 20,
+      "best": [
+        550.882251,
+        4
+      ]
+    },
+    {
+      "name": "one-12",
+      "geometry": "a3c0f91540e6a7355ba007ce323ad7f618017032b602ec4157db7f8eab6068a0",
+      "comparisons": 17,
+      "best": [
+        516.0365799,
+        1
+      ]
+    },
+    {
+      "name": "one-13",
+      "geometry": "17854ffc455fa8f8de669a7f36a81b8efae8de54dcfa73a4671082a77a33359c",
+      "comparisons": 9,
+      "best": [
+        509.882251,
+        4
+      ]
+    },
+    {
+      "name": "one-14",
+      "geometry": "2220c11114b64be47604140fbb0e486ae23c1f637cb95972c631730521ed07b9",
+      "comparisons": 26,
+      "best": [
+        509.4091629,
+        1
+      ]
+    },
+    {
+      "name": "one-15",
+      "geometry": "1404ce80cc57197ee731ad23114efc675be23e6499dceb76d8e4d6ae6fb4347d",
+      "comparisons": 17,
+      "best": [
+        508.5807358,
+        1
+      ]
+    },
+    {
+      "name": "one-16",
+      "geometry": "ca92692e00f57bcba1fc4b7f4cbb3c291424839a7a03b972cb11315d4a4d2b5f",
+      "comparisons": 20,
+      "best": [
+        496.5685425,
+        1
+      ]
+    },
+    {
+      "name": "one-17",
+      "geometry": "4d7731906abc1bce207744b03ae4826fc3208861f97782eb9e09bafff1d00761",
+      "comparisons": 12,
+      "best": [
+        510.882251,
+        4
+      ]
+    },
+    {
+      "name": "one-18",
+      "geometry": "29ca2466659fb8fee07c6a1f2257748ef94fd77c3b9d82c4eb371b7b88e105b8",
+      "comparisons": 7,
+      "best": [
+        486.627417,
+        1
+      ]
+    },
+    {
+      "name": "one-19",
+      "geometry": "f49badf56b77137035699c72e374a041d0c8bd2014da6672fa59c6c12caa1baf",
+      "comparisons": 18,
+      "best": [
+        521.2842712,
+        3
+      ]
+    },
+    {
+      "name": "one-20",
+      "geometry": "08c43f525c64e9580c56d1901e59105b72a4270b86737d4b62102aab10d82185",
+      "comparisons": 24,
+      "best": [
+        499.882251,
+        1
+      ]
+    },
+    {
+      "name": "one-21",
+      "geometry": "4b99bba524cc14d97a885482b740a1c5d1c2a9c985d07b84016b2a9ac207b0bf",
+      "comparisons": 7,
+      "best": [
+        485.3847763,
+        1
+      ]
+    },
+    {
+      "name": "one-22",
+      "geometry": "e1ca0ee2781d1e64f0852df3ba3e21d2b898a6c4640aff4d04b57d03ab9539a6",
+      "comparisons": 17,
+      "best": [
+        489.9411255,
+        1
+      ]
+    },
+    {
+      "name": "one-23",
+      "geometry": "552a44250d31307964cb4fb4adafb98d8440fe1a81b00137d8fc2bde61fe0e22",
+      "comparisons": 10,
+      "best": [
+        529.5685425,
+        4
+      ]
+    },
+    {
+      "name": "one-24",
+      "geometry": "cb90f3af1f8f6874f0599e26dee545c768e834829042488359c8bd22e24b5806",
+      "comparisons": 7,
+      "best": [
+        483.7279221,
+        1
+      ]
+    },
+    {
+      "name": "one-25",
+      "geometry": "f82fd570c2a162a5366857d297713ad3851cec44e377375993d7818ebac6b60e",
+      "comparisons": 8,
+      "best": [
+        481.2426407,
+        1
+      ]
+    },
+    {
+      "name": "one-26",
+      "geometry": "2600d866045b1cdfdbeada9d1c4e6506505bf44f6a2b44c8e4180323e894dde1",
+      "comparisons": 24,
+      "best": [
+        560.882251,
+        3
+      ]
+    },
+    {
+      "name": "one-27",
+      "geometry": "38f8d80a0a701fffb526292493b0dd69b34ae94ef2026b88caae07d524488e68",
+      "comparisons": 7,
+      "best": [
+        480.8284271,
+        1
+      ]
+    },
+    {
+      "name": "one-28",
+      "geometry": "2f8a9c9dc8e677db6791764cfbf938308a8ffcc992ea061bfebb6d2cfc24d312",
+      "comparisons": 21,
+      "best": [
+        499.882251,
+        1
+      ]
+    },
+    {
+      "name": "one-29",
+      "geometry": "c103d8309e834a640dbc4597e756353c52764bc14280a5d18d2ec969b3a24ca8",
+      "comparisons": 20,
+      "best": [
+        535.254834,
+        4
+      ]
+    },
+    {
+      "name": "one-30",
+      "geometry": "d79f188433d1301756fa76e109116cbf25b9aeb25545937cccabc7b260534de0",
+      "comparisons": 13,
+      "best": [
+        494.9116882,
+        1
+      ]
+    },
+    {
+      "name": "one-31",
+      "geometry": "6917337b603c044df04fa441e0d1f8f995aa43ca6b94adb9e5e2eee898f78298",
+      "comparisons": 17,
+      "best": [
+        489.1126984,
+        1
+      ]
+    },
+    {
+      "name": "parallel-00",
+      "geometry": "3c396991494309d17210d585b87a7b94dbb6b1dfb34495f8c34dcd9a946e8db5",
+      "comparisons": 37,
+      "best": [
+        1008.3502884,
+        5
+      ]
+    },
+    {
+      "name": "parallel-01",
+      "geometry": "fc749614f28bf646688500b40693dd13e6cfeca221ed0efe81aa8f8560550528",
+      "comparisons": 41,
+      "best": [
+        1084.137085,
+        8
+      ]
+    },
+    {
+      "name": "parallel-02",
+      "geometry": "61dfdfe34e04c412cde8ed8aafdd5edf9573cee48b437ba831664c6362b04f16",
+      "comparisons": 30,
+      "best": [
+        1069.2964646,
+        5
+      ]
+    },
+    {
+      "name": "parallel-03",
+      "geometry": "2eeed564295e033ee714a35e9f395ab2678c1b629f8cf17de1785646f8174b2f",
+      "comparisons": 37,
+      "best": [
+        986.509668,
+        2
+      ]
+    },
+    {
+      "name": "parallel-04",
+      "geometry": "19be5302185b15ac13fb9e69d49b9e4e12652d73f2bf470dfa3b7f021fdd4499",
+      "comparisons": 57,
+      "best": [
+        1032.9116882,
+        6
+      ]
+    },
+    {
+      "name": "parallel-05",
+      "geometry": "596b55b6d0bf81484475d083aede1d746be3419a73f4d155778a4a5aca7ba8e8",
+      "comparisons": 50,
+      "best": [
+        1021.9238816,
+        5
+      ]
+    },
+    {
+      "name": "parallel-06",
+      "geometry": "91dec67dfaeb51233b965727a635f9d3ce15f7e4ca198da438db17a47f533ad7",
+      "comparisons": 37,
+      "best": [
+        1007.1665222,
+        4
+      ]
+    },
+    {
+      "name": "parallel-07",
+      "geometry": "b39785eedebd3337942d0a6d7f78be383c530c0e554ac8b8bc00da995f4dd75a",
+      "comparisons": 28,
+      "best": [
+        1094.764502,
+        8
+      ]
+    },
+    {
+      "name": "parallel-08",
+      "geometry": "085245ebdf4edaf6c209e00a0f6b688572100d0fc1730a46e11acc32c39f6e0c",
+      "comparisons": 52,
+      "best": [
+        1059.4507935,
+        5
+      ]
+    },
+    {
+      "name": "parallel-09",
+      "geometry": "b4c72429fd6b885d1ba699606709cae22b2fd2b85df891f82e04b77d80fa913c",
+      "comparisons": 33,
+      "best": [
+        980.2964646,
+        2
+      ]
+    },
+    {
+      "name": "parallel-10",
+      "geometry": "93dab0a89a5d63b465e9bf9dd56098aa57ab29910318c2c23e994106b9d13066",
+      "comparisons": 43,
+      "best": [
+        1025.5807358,
+        5
+      ]
+    },
+    {
+      "name": "parallel-11",
+      "geometry": "d32c46e73e7927e8aa3bb6a1e38d214141ffd4bd3a64af527b8e49ee19c502b7",
+      "comparisons": 44,
+      "best": [
+        984.8528137,
+        3
+      ]
+    },
+    {
+      "name": "parallel-12",
+      "geometry": "c269416f060ec8b1f681e8605d6f9ca413a69c4a5d5e50a2d90b0a3ce3f28a85",
+      "comparisons": 38,
+      "best": [
+        981.1248917,
+        2
+      ]
+    },
+    {
+      "name": "parallel-13",
+      "geometry": "919fdece842f98015bafe196b1484df25f1fd53130d55f35fc1b54fcbaa85a7c",
+      "comparisons": 61,
+      "best": [
+        1022.7228714,
+        5
+      ]
+    },
+    {
+      "name": "parallel-14",
+      "geometry": "838cb75612c1f1a807eccd32e45dea0e5e3a5bb3a4f8f9aab10c02102192add3",
+      "comparisons": 52,
+      "best": [
+        988.5807358,
+        2
+      ]
+    },
+    {
+      "name": "parallel-15",
+      "geometry": "71de63f4bc9ef67cbd5a13ca326cbc97396ef77e4f651b041e5dfe052c4561f3",
+      "comparisons": 47,
+      "best": [
+        991.0660172,
+        2
+      ]
+    },
+    {
+      "name": "parallel-16",
+      "geometry": "42db829219562b40eb724e2011d37328f4f358556ed1b6c5e6518896ee6ce362",
+      "comparisons": 46,
+      "best": [
+        1079.8233765,
+        5
+      ]
+    },
+    {
+      "name": "parallel-17",
+      "geometry": "196c6daf7695a175047e647fcc57c1234af7104162f973a7183fdbecda43be6a",
+      "comparisons": 31,
+      "best": [
+        1038.3380951,
+        5
+      ]
+    },
+    {
+      "name": "parallel-18",
+      "geometry": "1adaca537abb479cdd4b1bba07a47d45f8ee1c8148a26847ecd2ffea0954d0fc",
+      "comparisons": 39,
+      "best": [
+        1014.4091629,
+        5
+      ]
+    },
+    {
+      "name": "parallel-19",
+      "geometry": "5259fc214b1f137e643c2759cacfc3e41c4abcfdf978c00ccfc69aa26f150a40",
+      "comparisons": 59,
+      "best": [
+        1050.7228714,
+        5
+      ]
+    },
+    {
+      "name": "parallel-20",
+      "geometry": "d00b7885089ea6d60da3f63ffb19fad519f28b4c42c110442ba5ca12c7cf21b3",
+      "comparisons": 49,
+      "best": [
+        1026.0954544,
+        5
+      ]
+    },
+    {
+      "name": "parallel-21",
+      "geometry": "f6bb5853274dab4a92a4e76b6c2b909c29b75fb0fdfd9f048c740dc9966f7e4b",
+      "comparisons": 46,
+      "best": [
+        1029.0660172,
+        4
+      ]
+    },
+    {
+      "name": "parallel-22",
+      "geometry": "09b3cea50d4e9533d3d310105c06023a0d206d3e26c594242e34e382acb896b3",
+      "comparisons": 57,
+      "best": [
+        1017.8528137,
+        4
+      ]
+    },
+    {
+      "name": "parallel-23",
+      "geometry": "9e24c21649dbda620f42858212a4cdef90f7ef9dba2d3b38e8564256adb32e28",
+      "comparisons": 48,
+      "best": [
+        1038.0954544,
+        5
+      ]
+    },
+    {
+      "name": "parallel-24",
+      "geometry": "69346ce6d3e6f2f98469966f07ebbb3ee1b0547eaf7d54c3b6d196b7fc02463d",
+      "comparisons": 42,
+      "best": [
+        986.509668,
+        2
+      ]
+    },
+    {
+      "name": "parallel-25",
+      "geometry": "463beab6fef55540db0866194411cba2fdda85744c94cd9a5a145f4ac28a2179",
+      "comparisons": 46,
+      "best": [
+        1057.764502,
+        8
+      ]
+    },
+    {
+      "name": "parallel-26",
+      "geometry": "eab29d5ffd69c957ae96fec00066f948d1247da13292cb03e4c6c6941bb95145",
+      "comparisons": 53,
+      "best": [
+        1059.1248917,
+        5
+      ]
+    },
+    {
+      "name": "parallel-27",
+      "geometry": "ba7d489031a2d630df50f761285dcafed7bdf4dfdf7a765fa383c8c09b0ae7aa",
+      "comparisons": 33,
+      "best": [
+        974.9116882,
+        2
+      ]
+    },
+    {
+      "name": "parallel-28",
+      "geometry": "227ffe67b969ac123f156106c8fc5aafe303e1d374f214b25c2ef2a956131eda",
+      "comparisons": 63,
+      "best": [
+        1063.8650071,
+        5
+      ]
+    },
+    {
+      "name": "parallel-29",
+      "geometry": "c685e0ed92113c626f7b2fb1e9c209d64bdf0d03dcb0369b9fd1e86159bc8054",
+      "comparisons": 38,
+      "best": [
+        985.6812409,
+        2
+      ]
+    },
+    {
+      "name": "parallel-30",
+      "geometry": "c08cf6699adf39d901cf62231eb33442fc2939980b24117661537d52d7117bde",
+      "comparisons": 45,
+      "best": [
+        988.9949494,
+        2
+      ]
+    },
+    {
+      "name": "parallel-31",
+      "geometry": "de46c0ebef62382ac41a65b5e643aa3cfba7dfccca4e4f01e558e737dbe228f9",
+      "comparisons": 62,
+      "best": [
+        1093.8233765,
+        7
+      ]
+    }
+  ],
+  "testing": {
+    "fan-00": {
+      "geometry": "1f2df5e599e361d8ebb17ab8e4fe64e2279f5713dde67ea3a913bef1faf2514c",
+      "reference": [
+        1437.6711396,
+        7
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 5,
+          "cost": [
+            1437.6711396,
+            7
+          ]
+        },
+        "trained": {
+          "examined": 5,
+          "cost": [
+            1437.6711396,
+            7
+          ]
+        },
+        "fixed24": {
+          "examined": 5,
+          "cost": [
+            1437.6711396,
+            7
+          ]
+        },
+        "without_model": {
+          "examined": 13,
+          "cost": [
+            1437.6711396,
+            7
+          ],
+          "selected": "fixed"
+        },
+        "combined": {
+          "examined": 18,
+          "cost": [
+            1437.6711396,
+            7
+          ],
+          "selected": "fixed"
+        }
+      }
+    },
+    "fan-01": {
+      "geometry": "52962f4fca945ad75284742f78bc2c74c6539721aa3145b8adba6f6818bf7096",
+      "reference": [
+        1395.0609665,
+        3
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 3,
+          "cost": [
+            1395.0609665,
+            3
+          ]
+        },
+        "fixed": {
+          "examined": 3,
+          "cost": [
+            1395.0609665,
+            3
+          ]
+        },
+        "trained": {
+          "examined": 4,
+          "cost": [
+            1395.0609665,
+            4
+          ]
+        },
+        "fixed24": {
+          "examined": 3,
+          "cost": [
+            1395.0609665,
+            3
+          ]
+        },
+        "without_model": {
+          "examined": 6,
+          "cost": [
+            1395.0609665,
+            3
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 10,
+          "cost": [
+            1395.0609665,
+            3
+          ],
+          "selected": "shortest"
+        }
+      }
+    },
+    "fan-02": {
+      "geometry": "5b72487574912d1e3cd955373073051b386c37869833537ffdf88d14e4515630",
+      "reference": [
+        1400.8599564,
+        3
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 4,
+          "cost": [
+            1400.8599564,
+            3
+          ]
+        },
+        "fixed": {
+          "examined": 3,
+          "cost": [
+            1400.8599564,
+            3
+          ]
+        },
+        "trained": {
+          "examined": 3,
+          "cost": [
+            1485.9066376,
+            6
+          ]
+        },
+        "fixed24": {
+          "examined": 3,
+          "cost": [
+            1400.8599564,
+            3
+          ]
+        },
+        "without_model": {
+          "examined": 7,
+          "cost": [
+            1400.8599564,
+            3
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 10,
+          "cost": [
+            1400.8599564,
+            3
+          ],
+          "selected": "shortest"
+        }
+      }
+    },
+    "fan-03": {
+      "geometry": "03939457981450dcbb3e322ac3d9f996661a77e5881767de5a089e478dd5eef9",
+      "reference": [
+        1536.8010819,
+        8
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 8,
+          "cost": null
+        },
+        "trained": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed24": {
+          "examined": 15,
+          "cost": [
+            1544.9432175,
+            9
+          ]
+        },
+        "without_model": {
+          "examined": 16,
+          "cost": null,
+          "selected": null
+        },
+        "combined": {
+          "examined": 24,
+          "cost": null,
+          "selected": null
+        }
+      }
+    },
+    "fan-04": {
+      "geometry": "0fb084747ae1604a48c1b2041e852766d5011df9080358689ee00a91ed51a3a7",
+      "reference": [
+        1404.1736649,
+        3
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 5,
+          "cost": [
+            1404.1736649,
+            3
+          ]
+        },
+        "fixed": {
+          "examined": 4,
+          "cost": [
+            1404.1736649,
+            3
+          ]
+        },
+        "trained": {
+          "examined": 3,
+          "cost": [
+            1404.1736649,
+            3
+          ]
+        },
+        "fixed24": {
+          "examined": 4,
+          "cost": [
+            1404.1736649,
+            3
+          ]
+        },
+        "without_model": {
+          "examined": 9,
+          "cost": [
+            1404.1736649,
+            3
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 12,
+          "cost": [
+            1404.1736649,
+            3
+          ],
+          "selected": "shortest"
+        }
+      }
+    },
+    "fan-05": {
+      "geometry": "d10a4251f14f781fd580c7563fb5ba61d9515ba49eb31be4c6c510770b2098af",
+      "reference": [
+        1449.9066376,
+        5
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 6,
+          "cost": [
+            1449.9066376,
+            5
+          ]
+        },
+        "trained": {
+          "examined": 3,
+          "cost": [
+            1476.1909089,
+            6
+          ]
+        },
+        "fixed24": {
+          "examined": 6,
+          "cost": [
+            1449.9066376,
+            5
+          ]
+        },
+        "without_model": {
+          "examined": 14,
+          "cost": [
+            1449.9066376,
+            5
+          ],
+          "selected": "fixed"
+        },
+        "combined": {
+          "examined": 17,
+          "cost": [
+            1449.9066376,
+            5
+          ],
+          "selected": "fixed"
+        }
+      }
+    },
+    "fan-06": {
+      "geometry": "182962da14efbb09decddde96bc3223e7802ddd644d6bdd6e614ea9023a5e76b",
+      "reference": [
+        1419.8427125,
+        5
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 3,
+          "cost": [
+            1419.8427125,
+            5
+          ]
+        },
+        "trained": {
+          "examined": 3,
+          "cost": [
+            1513.7005769,
+            9
+          ]
+        },
+        "fixed24": {
+          "examined": 3,
+          "cost": [
+            1419.8427125,
+            5
+          ]
+        },
+        "without_model": {
+          "examined": 11,
+          "cost": [
+            1419.8427125,
+            5
+          ],
+          "selected": "fixed"
+        },
+        "combined": {
+          "examined": 14,
+          "cost": [
+            1419.8427125,
+            5
+          ],
+          "selected": "fixed"
+        }
+      }
+    },
+    "fan-07": {
+      "geometry": "fc13f3b05ce5168ef944f64cd75aed8df86955127f056497af06e7f58848f80a",
+      "reference": [
+        1445.4163056,
+        6
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 8,
+          "cost": null
+        },
+        "trained": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed24": {
+          "examined": 10,
+          "cost": [
+            1445.4163056,
+            6
+          ]
+        },
+        "without_model": {
+          "examined": 16,
+          "cost": null,
+          "selected": null
+        },
+        "combined": {
+          "examined": 24,
+          "cost": null,
+          "selected": null
+        }
+      }
+    },
+    "fan-08": {
+      "geometry": "e977061006b9cd7089be58ad4380c95ef1937d861654d520f28adeed6f16de54",
+      "reference": [
+        1397.9604615,
+        2
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 4,
+          "cost": [
+            1397.9604615,
+            2
+          ]
+        },
+        "fixed": {
+          "examined": 3,
+          "cost": [
+            1397.9604615,
+            2
+          ]
+        },
+        "trained": {
+          "examined": 3,
+          "cost": [
+            1470.6051224,
+            5
+          ]
+        },
+        "fixed24": {
+          "examined": 3,
+          "cost": [
+            1397.9604615,
+            2
+          ]
+        },
+        "without_model": {
+          "examined": 7,
+          "cost": [
+            1397.9604615,
+            2
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 10,
+          "cost": [
+            1397.9604615,
+            2
+          ],
+          "selected": "shortest"
+        }
+      }
+    },
+    "fan-09": {
+      "geometry": "6c76a685d55c9a748ded1ff7060a7b856b09f8f4d57072650e2975b67f626eab",
+      "reference": null,
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 8,
+          "cost": null
+        },
+        "trained": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed24": {
+          "examined": 24,
+          "cost": null
+        },
+        "without_model": {
+          "examined": 16,
+          "cost": null,
+          "selected": null
+        },
+        "combined": {
+          "examined": 24,
+          "cost": null,
+          "selected": null
+        }
+      }
+    },
+    "fan-10": {
+      "geometry": "0cac6c6d20b5577aa2de5df8de548f7c1f675c51d483a2136b28ea1ed0876513",
+      "reference": null,
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 8,
+          "cost": null
+        },
+        "trained": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed24": {
+          "examined": 24,
+          "cost": null
+        },
+        "without_model": {
+          "examined": 16,
+          "cost": null,
+          "selected": null
+        },
+        "combined": {
+          "examined": 24,
+          "cost": null,
+          "selected": null
+        }
+      }
+    },
+    "fan-11": {
+      "geometry": "52baa00cd3f4c3d03d6b84ce4048a9b210af2775d59521c728c14fe14e1ee876",
+      "reference": [
+        1471.492424,
+        5
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 6,
+          "cost": [
+            1471.492424,
+            5
+          ]
+        },
+        "trained": {
+          "examined": 3,
+          "cost": [
+            1495.4335495,
+            6
+          ]
+        },
+        "fixed24": {
+          "examined": 6,
+          "cost": [
+            1471.492424,
+            5
+          ]
+        },
+        "without_model": {
+          "examined": 14,
+          "cost": [
+            1471.492424,
+            5
+          ],
+          "selected": "fixed"
+        },
+        "combined": {
+          "examined": 17,
+          "cost": [
+            1471.492424,
+            5
+          ],
+          "selected": "fixed"
+        }
+      }
+    },
+    "fan-12": {
+      "geometry": "d305cc3c6a5844e083049a5722a94becfcd380500b2dd459016c651477b173cd",
+      "reference": [
+        1435.6711396,
+        6
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 4,
+          "cost": [
+            1435.6711396,
+            6
+          ]
+        },
+        "trained": {
+          "examined": 4,
+          "cost": [
+            1435.6711396,
+            6
+          ]
+        },
+        "fixed24": {
+          "examined": 4,
+          "cost": [
+            1435.6711396,
+            6
+          ]
+        },
+        "without_model": {
+          "examined": 12,
+          "cost": [
+            1435.6711396,
+            6
+          ],
+          "selected": "fixed"
+        },
+        "combined": {
+          "examined": 16,
+          "cost": [
+            1435.6711396,
+            6
+          ],
+          "selected": "fixed"
+        }
+      }
+    },
+    "fan-13": {
+      "geometry": "46e5652e5d49292b72a08644b32d7bd0b0ac380a28e450d38b742a50ffb73997",
+      "reference": [
+        1472.9554108,
+        6
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 8,
+          "cost": null
+        },
+        "trained": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed24": {
+          "examined": 10,
+          "cost": [
+            1472.9554108,
+            6
+          ]
+        },
+        "without_model": {
+          "examined": 16,
+          "cost": null,
+          "selected": null
+        },
+        "combined": {
+          "examined": 24,
+          "cost": null,
+          "selected": null
+        }
+      }
+    },
+    "fan-14": {
+      "geometry": "8dd84403b25117fe22fc2032b1cd72cfc6ce418832337b9f15b48bd5a2d42592",
+      "reference": [
+        1415.3574311,
+        3
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 3,
+          "cost": [
+            1415.3574311,
+            3
+          ]
+        },
+        "fixed": {
+          "examined": 3,
+          "cost": [
+            1415.3574311,
+            3
+          ]
+        },
+        "trained": {
+          "examined": 3,
+          "cost": [
+            1415.3574311,
+            3
+          ]
+        },
+        "fixed24": {
+          "examined": 3,
+          "cost": [
+            1415.3574311,
+            3
+          ]
+        },
+        "without_model": {
+          "examined": 6,
+          "cost": [
+            1415.3574311,
+            3
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 9,
+          "cost": [
+            1415.3574311,
+            3
+          ],
+          "selected": "shortest"
+        }
+      }
+    },
+    "fan-15": {
+      "geometry": "06ef261206c651de2f739817c597caaa5fac572d9cb4850c2d9364cc2152ab47",
+      "reference": [
+        1452.2274888,
+        6
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 3,
+          "cost": [
+            1452.2274888,
+            6
+          ]
+        },
+        "trained": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed24": {
+          "examined": 3,
+          "cost": [
+            1452.2274888,
+            6
+          ]
+        },
+        "without_model": {
+          "examined": 11,
+          "cost": [
+            1452.2274888,
+            6
+          ],
+          "selected": "fixed"
+        },
+        "combined": {
+          "examined": 19,
+          "cost": [
+            1452.2274888,
+            6
+          ],
+          "selected": "fixed"
+        }
+      }
+    },
+    "fan-16": {
+      "geometry": "370d5e43f6bfddc6e90f1a8cb9bc5e1ebe602f3f7622e7d18364d629255a13e6",
+      "reference": [
+        1398.7888886,
+        3
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 4,
+          "cost": [
+            1398.7888886,
+            3
+          ]
+        },
+        "fixed": {
+          "examined": 3,
+          "cost": [
+            1398.7888886,
+            3
+          ]
+        },
+        "trained": {
+          "examined": 3,
+          "cost": [
+            1398.7888886,
+            3
+          ]
+        },
+        "fixed24": {
+          "examined": 3,
+          "cost": [
+            1398.7888886,
+            3
+          ]
+        },
+        "without_model": {
+          "examined": 7,
+          "cost": [
+            1398.7888886,
+            3
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 10,
+          "cost": [
+            1398.7888886,
+            3
+          ],
+          "selected": "shortest"
+        }
+      }
+    },
+    "fan-17": {
+      "geometry": "c1f426d1f742b86f6dd94cd4bbb287d86ea9c4bef0bca44c7afa3f11b5b5d022",
+      "reference": [
+        1411.2152955,
+        3
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 3,
+          "cost": [
+            1411.2152955,
+            3
+          ]
+        },
+        "fixed": {
+          "examined": 3,
+          "cost": [
+            1411.2152955,
+            3
+          ]
+        },
+        "trained": {
+          "examined": 3,
+          "cost": [
+            1411.2152955,
+            3
+          ]
+        },
+        "fixed24": {
+          "examined": 3,
+          "cost": [
+            1411.2152955,
+            3
+          ]
+        },
+        "without_model": {
+          "examined": 6,
+          "cost": [
+            1411.2152955,
+            3
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 9,
+          "cost": [
+            1411.2152955,
+            3
+          ],
+          "selected": "shortest"
+        }
+      }
+    },
+    "fan-18": {
+      "geometry": "7ee9731a91b8008730da68d497c0e77549afe4d784be7cf968aff14eeacf43ab",
+      "reference": null,
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 8,
+          "cost": null
+        },
+        "trained": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed24": {
+          "examined": 24,
+          "cost": null
+        },
+        "without_model": {
+          "examined": 16,
+          "cost": null,
+          "selected": null
+        },
+        "combined": {
+          "examined": 24,
+          "cost": null,
+          "selected": null
+        }
+      }
+    },
+    "fan-19": {
+      "geometry": "4516ddd070ac3382d97b95f833b8a3f0cbba8b87e19c9e465c6d52c162e44c08",
+      "reference": [
+        1431.5706345,
+        6
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": [
+            1431.5706345,
+            6
+          ]
+        },
+        "fixed": {
+          "examined": 3,
+          "cost": [
+            1431.5706345,
+            6
+          ]
+        },
+        "trained": {
+          "examined": 3,
+          "cost": [
+            1509.3868684,
+            9
+          ]
+        },
+        "fixed24": {
+          "examined": 3,
+          "cost": [
+            1431.5706345,
+            6
+          ]
+        },
+        "without_model": {
+          "examined": 11,
+          "cost": [
+            1431.5706345,
+            6
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 14,
+          "cost": [
+            1431.5706345,
+            6
+          ],
+          "selected": "shortest"
+        }
+      }
+    },
+    "fan-20": {
+      "geometry": "1dd43a3789767ad547ed63214441d5fdd8c74e909cbbfc09c5e3db9ef547aec4",
+      "reference": [
+        1470.9777054,
+        5
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 7,
+          "cost": [
+            1470.9777054,
+            5
+          ]
+        },
+        "trained": {
+          "examined": 3,
+          "cost": [
+            1497.119841,
+            6
+          ]
+        },
+        "fixed24": {
+          "examined": 7,
+          "cost": [
+            1470.9777054,
+            5
+          ]
+        },
+        "without_model": {
+          "examined": 15,
+          "cost": [
+            1470.9777054,
+            5
+          ],
+          "selected": "fixed"
+        },
+        "combined": {
+          "examined": 18,
+          "cost": [
+            1470.9777054,
+            5
+          ],
+          "selected": "fixed"
+        }
+      }
+    },
+    "fan-21": {
+      "geometry": "27f576986007bf592ebc86a4381093be09d0df901c8dc0e5237e0c29fde458fc",
+      "reference": [
+        1520.8599564,
+        9
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 6,
+          "cost": [
+            1520.8599564,
+            9
+          ]
+        },
+        "trained": {
+          "examined": 4,
+          "cost": [
+            1532.8599564,
+            9
+          ]
+        },
+        "fixed24": {
+          "examined": 6,
+          "cost": [
+            1520.8599564,
+            9
+          ]
+        },
+        "without_model": {
+          "examined": 14,
+          "cost": [
+            1520.8599564,
+            9
+          ],
+          "selected": "fixed"
+        },
+        "combined": {
+          "examined": 18,
+          "cost": [
+            1520.8599564,
+            9
+          ],
+          "selected": "fixed"
+        }
+      }
+    },
+    "fan-22": {
+      "geometry": "0de637f8f0f0c48caf52150bb96b028c6f6c5afa068469c0964774df8e11264e",
+      "reference": null,
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 8,
+          "cost": null
+        },
+        "trained": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed24": {
+          "examined": 24,
+          "cost": null
+        },
+        "without_model": {
+          "examined": 16,
+          "cost": null,
+          "selected": null
+        },
+        "combined": {
+          "examined": 24,
+          "cost": null,
+          "selected": null
+        }
+      }
+    },
+    "fan-23": {
+      "geometry": "d7242e55e99ec8bac2d8671e9b78af7a9cf3b32cd44f7289356b1f668fd1cdf6",
+      "reference": [
+        1405.4163056,
+        3
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 4,
+          "cost": [
+            1405.4163056,
+            3
+          ]
+        },
+        "fixed": {
+          "examined": 3,
+          "cost": [
+            1405.4163056,
+            3
+          ]
+        },
+        "trained": {
+          "examined": 3,
+          "cost": [
+            1405.4163056,
+            3
+          ]
+        },
+        "fixed24": {
+          "examined": 3,
+          "cost": [
+            1405.4163056,
+            3
+          ]
+        },
+        "without_model": {
+          "examined": 7,
+          "cost": [
+            1405.4163056,
+            3
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 10,
+          "cost": [
+            1405.4163056,
+            3
+          ],
+          "selected": "shortest"
+        }
+      }
+    },
+    "turn-00": {
+      "geometry": "2f742271672dcc073801b940f3517d7110c0ab2028d2f5b17fbe9a94ffb6e326",
+      "reference": [
+        709.5655839,
+        2
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 3,
+          "cost": [
+            709.5655839,
+            2
+          ]
+        },
+        "fixed": {
+          "examined": 2,
+          "cost": [
+            709.5655839,
+            2
+          ]
+        },
+        "trained": {
+          "examined": 2,
+          "cost": [
+            790.4041123,
+            5
+          ]
+        },
+        "fixed24": {
+          "examined": 2,
+          "cost": [
+            709.5655839,
+            2
+          ]
+        },
+        "without_model": {
+          "examined": 5,
+          "cost": [
+            709.5655839,
+            2
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 7,
+          "cost": [
+            709.5655839,
+            2
+          ],
+          "selected": "shortest"
+        }
+      }
+    },
+    "turn-01": {
+      "geometry": "75c102b11fcf8b54a5b6b5cb00db1c797cd0ada895feae5077c7a3abfab8a563",
+      "reference": [
+        745.0904038,
+        5
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 2,
+          "cost": [
+            745.0904038,
+            5
+          ]
+        },
+        "trained": {
+          "examined": 2,
+          "cost": [
+            745.0904038,
+            5
+          ]
+        },
+        "fixed24": {
+          "examined": 2,
+          "cost": [
+            745.0904038,
+            5
+          ]
+        },
+        "without_model": {
+          "examined": 10,
+          "cost": [
+            745.0904038,
+            5
+          ],
+          "selected": "fixed"
+        },
+        "combined": {
+          "examined": 12,
+          "cost": [
+            745.0904038,
+            5
+          ],
+          "selected": "fixed"
+        }
+      }
+    },
+    "turn-02": {
+      "geometry": "ef9902f6b97aa37384999c622155901d34d6ee1b516d4ca6e6d7529ee13b800d",
+      "reference": [
+        673.666089,
+        2
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 3,
+          "cost": [
+            673.666089,
+            2
+          ]
+        },
+        "fixed": {
+          "examined": 2,
+          "cost": [
+            673.666089,
+            2
+          ]
+        },
+        "trained": {
+          "examined": 2,
+          "cost": [
+            746.3036072,
+            4
+          ]
+        },
+        "fixed24": {
+          "examined": 2,
+          "cost": [
+            673.666089,
+            2
+          ]
+        },
+        "without_model": {
+          "examined": 5,
+          "cost": [
+            673.666089,
+            2
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 7,
+          "cost": [
+            673.666089,
+            2
+          ],
+          "selected": "shortest"
+        }
+      }
+    },
+    "turn-03": {
+      "geometry": "d8b806323ea25969a77921b55d28aa024a10b04ba39b695f2c03e04be64f04ea",
+      "reference": [
+        721.5533906,
+        2
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 2,
+          "cost": [
+            721.5533906,
+            2
+          ]
+        },
+        "fixed": {
+          "examined": 2,
+          "cost": [
+            721.5533906,
+            2
+          ]
+        },
+        "trained": {
+          "examined": 2,
+          "cost": [
+            802.391919,
+            5
+          ]
+        },
+        "fixed24": {
+          "examined": 2,
+          "cost": [
+            721.5533906,
+            2
+          ]
+        },
+        "without_model": {
+          "examined": 4,
+          "cost": [
+            721.5533906,
+            2
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 6,
+          "cost": [
+            721.5533906,
+            2
+          ],
+          "selected": "shortest"
+        }
+      }
+    },
+    "turn-04": {
+      "geometry": "457a4c545b9acf2c47d83346c7448cbfa70e36b20a825723fa62dd8dc0aca46d",
+      "reference": [
+        822.1909089,
+        5
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 7,
+          "cost": [
+            822.1909089,
+            5
+          ]
+        },
+        "fixed": {
+          "examined": 2,
+          "cost": [
+            822.1909089,
+            5
+          ]
+        },
+        "trained": {
+          "examined": 2,
+          "cost": [
+            880.1909089,
+            6
+          ]
+        },
+        "fixed24": {
+          "examined": 2,
+          "cost": [
+            822.1909089,
+            5
+          ]
+        },
+        "without_model": {
+          "examined": 9,
+          "cost": [
+            822.1909089,
+            5
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 11,
+          "cost": [
+            822.1909089,
+            5
+          ],
+          "selected": "shortest"
+        }
+      }
+    },
+    "turn-05": {
+      "geometry": "98c30e8503ba7a8329bf326466015c2e02dfa63fb31548fc2dfe3a06b2f5389c",
+      "reference": [
+        741.0092347,
+        2
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 3,
+          "cost": [
+            741.0092347,
+            2
+          ]
+        },
+        "fixed": {
+          "examined": 3,
+          "cost": [
+            741.0092347,
+            2
+          ]
+        },
+        "trained": {
+          "examined": 2,
+          "cost": [
+            741.0092347,
+            2
+          ]
+        },
+        "fixed24": {
+          "examined": 3,
+          "cost": [
+            741.0092347,
+            2
+          ]
+        },
+        "without_model": {
+          "examined": 6,
+          "cost": [
+            741.0092347,
+            2
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 8,
+          "cost": [
+            741.0092347,
+            2
+          ],
+          "selected": "shortest"
+        }
+      }
+    },
+    "turn-06": {
+      "geometry": "97cfbe5366984a1f35654596c299ae018e48137129a7490c1b2b3da9616c9fae",
+      "reference": [
+        721.666089,
+        2
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 2,
+          "cost": [
+            721.666089,
+            2
+          ]
+        },
+        "fixed": {
+          "examined": 2,
+          "cost": [
+            721.666089,
+            2
+          ]
+        },
+        "trained": {
+          "examined": 2,
+          "cost": [
+            721.666089,
+            2
+          ]
+        },
+        "fixed24": {
+          "examined": 2,
+          "cost": [
+            721.666089,
+            2
+          ]
+        },
+        "without_model": {
+          "examined": 4,
+          "cost": [
+            721.666089,
+            2
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 6,
+          "cost": [
+            721.666089,
+            2
+          ],
+          "selected": "shortest"
+        }
+      }
+    },
+    "turn-07": {
+      "geometry": "1e17a9bcf39ab3c4e1382b61b10b5993685a68bd68722a83e7dd13857cb83e39",
+      "reference": [
+        784.0487732,
+        5
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 2,
+          "cost": [
+            784.0487732,
+            5
+          ]
+        },
+        "trained": {
+          "examined": 2,
+          "cost": [
+            868.509668,
+            8
+          ]
+        },
+        "fixed24": {
+          "examined": 2,
+          "cost": [
+            784.0487732,
+            5
+          ]
+        },
+        "without_model": {
+          "examined": 10,
+          "cost": [
+            784.0487732,
+            5
+          ],
+          "selected": "fixed"
+        },
+        "combined": {
+          "examined": 12,
+          "cost": [
+            784.0487732,
+            5
+          ],
+          "selected": "fixed"
+        }
+      }
+    },
+    "turn-08": {
+      "geometry": "7cbc9b392c1972ea75c16fefc7503454cff2dced9e30a32d8d59696e971beb2a",
+      "reference": [
+        736.1808076,
+        2
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 2,
+          "cost": [
+            736.1808076,
+            2
+          ]
+        },
+        "fixed": {
+          "examined": 2,
+          "cost": [
+            736.1808076,
+            2
+          ]
+        },
+        "trained": {
+          "examined": 2,
+          "cost": [
+            773.6711396,
+            5
+          ]
+        },
+        "fixed24": {
+          "examined": 2,
+          "cost": [
+            736.1808076,
+            2
+          ]
+        },
+        "without_model": {
+          "examined": 4,
+          "cost": [
+            736.1808076,
+            2
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 6,
+          "cost": [
+            736.1808076,
+            2
+          ],
+          "selected": "shortest"
+        }
+      }
+    },
+    "turn-09": {
+      "geometry": "7dd590885e4349bd9101cd481566cad05b782f09cad65f19d737389dd5e4cf72",
+      "reference": [
+        737.6051224,
+        5
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 3,
+          "cost": [
+            737.6051224,
+            5
+          ]
+        },
+        "fixed": {
+          "examined": 2,
+          "cost": [
+            739.9482682,
+            4
+          ]
+        },
+        "trained": {
+          "examined": 2,
+          "cost": [
+            737.6051224,
+            5
+          ]
+        },
+        "fixed24": {
+          "examined": 2,
+          "cost": [
+            739.9482682,
+            4
+          ]
+        },
+        "without_model": {
+          "examined": 5,
+          "cost": [
+            737.6051224,
+            5
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 7,
+          "cost": [
+            737.6051224,
+            5
+          ],
+          "selected": "shortest"
+        }
+      }
+    },
+    "turn-10": {
+      "geometry": "dcaf23dd482343ef0470996ed7ca29002f459dff21144401daeb09ebb5e0dc66",
+      "reference": [
+        820.3330445,
+        5
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 7,
+          "cost": [
+            820.3330445,
+            5
+          ]
+        },
+        "fixed": {
+          "examined": 2,
+          "cost": [
+            820.3330445,
+            5
+          ]
+        },
+        "trained": {
+          "examined": 2,
+          "cost": [
+            846.1076477,
+            7
+          ]
+        },
+        "fixed24": {
+          "examined": 2,
+          "cost": [
+            820.3330445,
+            5
+          ]
+        },
+        "without_model": {
+          "examined": 9,
+          "cost": [
+            820.3330445,
+            5
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 11,
+          "cost": [
+            820.3330445,
+            5
+          ],
+          "selected": "shortest"
+        }
+      }
+    },
+    "turn-11": {
+      "geometry": "48006460047bbb2a0b9f41e47effad1c32759332fd05f63fd09b7700d9a54e1a",
+      "reference": [
+        867.2985566,
+        5
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 3,
+          "cost": [
+            867.2985566,
+            5
+          ]
+        },
+        "trained": {
+          "examined": 2,
+          "cost": [
+            867.2985566,
+            5
+          ]
+        },
+        "fixed24": {
+          "examined": 3,
+          "cost": [
+            867.2985566,
+            5
+          ]
+        },
+        "without_model": {
+          "examined": 11,
+          "cost": [
+            867.2985566,
+            5
+          ],
+          "selected": "fixed"
+        },
+        "combined": {
+          "examined": 13,
+          "cost": [
+            867.2985566,
+            5
+          ],
+          "selected": "fixed"
+        }
+      }
+    },
+    "turn-12": {
+      "geometry": "f997f9960d69645f1261946087a4d2e2d6a2e441d8a9d5b67f6ca72c781ffe71",
+      "reference": [
+        780.6761902,
+        5
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 2,
+          "cost": [
+            780.6761902,
+            5
+          ]
+        },
+        "trained": {
+          "examined": 2,
+          "cost": [
+            780.6761902,
+            5
+          ]
+        },
+        "fixed24": {
+          "examined": 2,
+          "cost": [
+            780.6761902,
+            5
+          ]
+        },
+        "without_model": {
+          "examined": 10,
+          "cost": [
+            780.6761902,
+            5
+          ],
+          "selected": "fixed"
+        },
+        "combined": {
+          "examined": 12,
+          "cost": [
+            780.6761902,
+            5
+          ],
+          "selected": "fixed"
+        }
+      }
+    },
+    "turn-13": {
+      "geometry": "597a20683bbc3418f0dd4164ad83cdceffcff6f5e4df4b2e6dae15fc3ae702da",
+      "reference": [
+        778.3624817,
+        5
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 2,
+          "cost": [
+            778.3624817,
+            5
+          ]
+        },
+        "trained": {
+          "examined": 2,
+          "cost": [
+            778.3624817,
+            5
+          ]
+        },
+        "fixed24": {
+          "examined": 2,
+          "cost": [
+            778.3624817,
+            5
+          ]
+        },
+        "without_model": {
+          "examined": 10,
+          "cost": [
+            778.3624817,
+            5
+          ],
+          "selected": "fixed"
+        },
+        "combined": {
+          "examined": 12,
+          "cost": [
+            778.3624817,
+            5
+          ],
+          "selected": "fixed"
+        }
+      }
+    },
+    "turn-14": {
+      "geometry": "d16297ca31f5920e311b7477b3f03af524e90d9276b20340c8520d20c2b597b2",
+      "reference": [
+        773.6711396,
+        5
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": [
+            773.6711396,
+            5
+          ]
+        },
+        "fixed": {
+          "examined": 3,
+          "cost": [
+            773.6711396,
+            5
+          ]
+        },
+        "trained": {
+          "examined": 2,
+          "cost": [
+            773.6711396,
+            5
+          ]
+        },
+        "fixed24": {
+          "examined": 3,
+          "cost": [
+            773.6711396,
+            5
+          ]
+        },
+        "without_model": {
+          "examined": 11,
+          "cost": [
+            773.6711396,
+            5
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 13,
+          "cost": [
+            773.6711396,
+            5
+          ],
+          "selected": "shortest"
+        }
+      }
+    },
+    "turn-15": {
+      "geometry": "8c66b371a2352d098d603a4a5d4d80cd0f0dabb5b13db1715483d9d7718d9f67",
+      "reference": [
+        771.9797975,
+        2
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 5,
+          "cost": [
+            843.4457429,
+            5
+          ]
+        },
+        "trained": {
+          "examined": 2,
+          "cost": [
+            771.9797975,
+            2
+          ]
+        },
+        "fixed24": {
+          "examined": 5,
+          "cost": [
+            843.4457429,
+            5
+          ]
+        },
+        "without_model": {
+          "examined": 13,
+          "cost": [
+            843.4457429,
+            5
+          ],
+          "selected": "fixed"
+        },
+        "combined": {
+          "examined": 15,
+          "cost": [
+            771.9797975,
+            2
+          ],
+          "selected": "trained"
+        }
+      }
+    },
+    "turn-16": {
+      "geometry": "f56c1c75a17ee23c8bcd6fd180d1de768956d447080d51332ed9ad81c805f3b3",
+      "reference": [
+        818.9898987,
+        5
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 2,
+          "cost": [
+            818.9898987,
+            5
+          ]
+        },
+        "trained": {
+          "examined": 2,
+          "cost": [
+            818.9898987,
+            5
+          ]
+        },
+        "fixed24": {
+          "examined": 2,
+          "cost": [
+            818.9898987,
+            5
+          ]
+        },
+        "without_model": {
+          "examined": 10,
+          "cost": [
+            818.9898987,
+            5
+          ],
+          "selected": "fixed"
+        },
+        "combined": {
+          "examined": 12,
+          "cost": [
+            818.9898987,
+            5
+          ],
+          "selected": "fixed"
+        }
+      }
+    },
+    "turn-17": {
+      "geometry": "53dcecd2b18b101e7bb478508b7ce8501636e3e003bccf2b6ad6dcbaceb1075e",
+      "reference": [
+        796.1858582,
+        4
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 2,
+          "cost": [
+            796.1858582,
+            4
+          ]
+        },
+        "trained": {
+          "examined": 2,
+          "cost": [
+            819.2985566,
+            5
+          ]
+        },
+        "fixed24": {
+          "examined": 2,
+          "cost": [
+            796.1858582,
+            4
+          ]
+        },
+        "without_model": {
+          "examined": 10,
+          "cost": [
+            796.1858582,
+            4
+          ],
+          "selected": "fixed"
+        },
+        "combined": {
+          "examined": 12,
+          "cost": [
+            796.1858582,
+            4
+          ],
+          "selected": "fixed"
+        }
+      }
+    },
+    "turn-18": {
+      "geometry": "25a4849ceb9bdf703debd0ce8ad60304d90a306d1495dc12095ef41dbd756ff2",
+      "reference": [
+        811.6761902,
+        5
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 2,
+          "cost": [
+            811.6761902,
+            5
+          ]
+        },
+        "trained": {
+          "examined": 2,
+          "cost": [
+            811.6761902,
+            5
+          ]
+        },
+        "fixed24": {
+          "examined": 2,
+          "cost": [
+            811.6761902,
+            5
+          ]
+        },
+        "without_model": {
+          "examined": 10,
+          "cost": [
+            811.6761902,
+            5
+          ],
+          "selected": "fixed"
+        },
+        "combined": {
+          "examined": 12,
+          "cost": [
+            811.6761902,
+            5
+          ],
+          "selected": "fixed"
+        }
+      }
+    },
+    "turn-19": {
+      "geometry": "fce2ce07b0038246207253b589e07a339b87423d13b142b407699fbceb23984a",
+      "reference": [
+        788.5046174,
+        5
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 3,
+          "cost": [
+            788.5046174,
+            5
+          ]
+        },
+        "trained": {
+          "examined": 2,
+          "cost": [
+            788.5046174,
+            5
+          ]
+        },
+        "fixed24": {
+          "examined": 3,
+          "cost": [
+            788.5046174,
+            5
+          ]
+        },
+        "without_model": {
+          "examined": 11,
+          "cost": [
+            788.5046174,
+            5
+          ],
+          "selected": "fixed"
+        },
+        "combined": {
+          "examined": 13,
+          "cost": [
+            788.5046174,
+            5
+          ],
+          "selected": "fixed"
+        }
+      }
+    },
+    "turn-20": {
+      "geometry": "506bcf9343e3303903be127ae69cee52efdc7a2309d03dcb1c39f19b4957949a",
+      "reference": [
+        735.0803025,
+        2
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 3,
+          "cost": [
+            735.0803025,
+            2
+          ]
+        },
+        "fixed": {
+          "examined": 3,
+          "cost": [
+            735.0803025,
+            2
+          ]
+        },
+        "trained": {
+          "examined": 2,
+          "cost": [
+            829.9848481,
+            5
+          ]
+        },
+        "fixed24": {
+          "examined": 3,
+          "cost": [
+            735.0803025,
+            2
+          ]
+        },
+        "without_model": {
+          "examined": 6,
+          "cost": [
+            735.0803025,
+            2
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 8,
+          "cost": [
+            735.0803025,
+            2
+          ],
+          "selected": "shortest"
+        }
+      }
+    },
+    "turn-21": {
+      "geometry": "02cfe5c738c1e01af427d4e9f9d5f0255137531900672384cfd413eae22d400e",
+      "reference": [
+        755.4945161,
+        2
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 3,
+          "cost": [
+            755.4945161,
+            2
+          ]
+        },
+        "fixed": {
+          "examined": 2,
+          "cost": [
+            755.4945161,
+            2
+          ]
+        },
+        "trained": {
+          "examined": 2,
+          "cost": [
+            755.4945161,
+            2
+          ]
+        },
+        "fixed24": {
+          "examined": 2,
+          "cost": [
+            755.4945161,
+            2
+          ]
+        },
+        "without_model": {
+          "examined": 5,
+          "cost": [
+            755.4945161,
+            2
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 7,
+          "cost": [
+            755.4945161,
+            2
+          ],
+          "selected": "shortest"
+        }
+      }
+    },
+    "turn-22": {
+      "geometry": "73758a348dde449d43d665e0dcc5a8e4e80b097b594d195c2c6e3ac54e50c70a",
+      "reference": [
+        792.0315293,
+        5
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 4,
+          "cost": [
+            792.0315293,
+            5
+          ]
+        },
+        "trained": {
+          "examined": 2,
+          "cost": [
+            889.764502,
+            8
+          ]
+        },
+        "fixed24": {
+          "examined": 4,
+          "cost": [
+            792.0315293,
+            5
+          ]
+        },
+        "without_model": {
+          "examined": 12,
+          "cost": [
+            792.0315293,
+            5
+          ],
+          "selected": "fixed"
+        },
+        "combined": {
+          "examined": 14,
+          "cost": [
+            792.0315293,
+            5
+          ],
+          "selected": "fixed"
+        }
+      }
+    },
+    "turn-23": {
+      "geometry": "10830842bf44667e860e9c6788a2063db45b539b954335f0cd6cea625bf570c7",
+      "reference": [
+        733.4234483,
+        2
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 3,
+          "cost": [
+            733.4234483,
+            2
+          ]
+        },
+        "fixed": {
+          "examined": 3,
+          "cost": [
+            733.4234483,
+            2
+          ]
+        },
+        "trained": {
+          "examined": 2,
+          "cost": [
+            767.9848481,
+            5
+          ]
+        },
+        "fixed24": {
+          "examined": 3,
+          "cost": [
+            733.4234483,
+            2
+          ]
+        },
+        "without_model": {
+          "examined": 6,
+          "cost": [
+            733.4234483,
+            2
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 8,
+          "cost": [
+            733.4234483,
+            2
+          ],
+          "selected": "shortest"
+        }
+      }
+    }
+  },
+  "blind": {
+    "nested-00": {
+      "geometry": "4546bc3d21b3e2bdb62c9baf0870a16a4a7d44a317b1ad95b481c41e09960b84",
+      "reference": [
+        864.058008,
+        2
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 3,
+          "cost": [
+            864.058008,
+            2
+          ]
+        },
+        "fixed": {
+          "examined": 2,
+          "cost": [
+            864.058008,
+            2
+          ]
+        },
+        "trained": {
+          "examined": 2,
+          "cost": [
+            864.058008,
+            2
+          ]
+        },
+        "fixed24": {
+          "examined": 2,
+          "cost": [
+            864.058008,
+            2
+          ]
+        },
+        "without_model": {
+          "examined": 5,
+          "cost": [
+            864.058008,
+            2
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 7,
+          "cost": [
+            864.058008,
+            2
+          ],
+          "selected": "shortest"
+        }
+      }
+    },
+    "nested-01": {
+      "geometry": "a091d6cc5542fdb8582b34ae50d387eafc6f11f838081c3842d3705f935cf5f6",
+      "reference": [
+        913.2640687,
+        5
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 3,
+          "cost": [
+            916.7787873,
+            4
+          ]
+        },
+        "trained": {
+          "examined": 2,
+          "cost": [
+            1042.137085,
+            8
+          ]
+        },
+        "fixed24": {
+          "examined": 3,
+          "cost": [
+            916.7787873,
+            4
+          ]
+        },
+        "without_model": {
+          "examined": 11,
+          "cost": [
+            916.7787873,
+            4
+          ],
+          "selected": "fixed"
+        },
+        "combined": {
+          "examined": 13,
+          "cost": [
+            916.7787873,
+            4
+          ],
+          "selected": "fixed"
+        }
+      }
+    },
+    "nested-02": {
+      "geometry": "1427824d0bc318ed30cba4cfe7658cd8f96e6dd9f322593e860712460444e184",
+      "reference": [
+        874.5138521,
+        2
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 2,
+          "cost": [
+            874.5138521,
+            2
+          ]
+        },
+        "fixed": {
+          "examined": 2,
+          "cost": [
+            874.5138521,
+            2
+          ]
+        },
+        "trained": {
+          "examined": 2,
+          "cost": [
+            874.5138521,
+            2
+          ]
+        },
+        "fixed24": {
+          "examined": 2,
+          "cost": [
+            874.5138521,
+            2
+          ]
+        },
+        "without_model": {
+          "examined": 4,
+          "cost": [
+            874.5138521,
+            2
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 6,
+          "cost": [
+            874.5138521,
+            2
+          ],
+          "selected": "shortest"
+        }
+      }
+    },
+    "nested-03": {
+      "geometry": "ec881d8792ba526fd6c7494bf106ff3ac1a41181521f9d11cef7c20c59fe6f96",
+      "reference": [
+        878.5138521,
+        2
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 3,
+          "cost": [
+            878.5138521,
+            2
+          ]
+        },
+        "fixed": {
+          "examined": 2,
+          "cost": [
+            878.5138521,
+            2
+          ]
+        },
+        "trained": {
+          "examined": 2,
+          "cost": [
+            878.5138521,
+            2
+          ]
+        },
+        "fixed24": {
+          "examined": 2,
+          "cost": [
+            878.5138521,
+            2
+          ]
+        },
+        "without_model": {
+          "examined": 5,
+          "cost": [
+            878.5138521,
+            2
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 7,
+          "cost": [
+            878.5138521,
+            2
+          ],
+          "selected": "shortest"
+        }
+      }
+    },
+    "nested-04": {
+      "geometry": "1ffb52a788d6a475decbb2cb037621936b6331903f2766677a099739e903815f",
+      "reference": [
+        897.5554826,
+        2
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 3,
+          "cost": [
+            897.5554826,
+            2
+          ]
+        },
+        "fixed": {
+          "examined": 2,
+          "cost": [
+            897.5554826,
+            2
+          ]
+        },
+        "trained": {
+          "examined": 2,
+          "cost": [
+            970.7787873,
+            4
+          ]
+        },
+        "fixed24": {
+          "examined": 2,
+          "cost": [
+            897.5554826,
+            2
+          ]
+        },
+        "without_model": {
+          "examined": 5,
+          "cost": [
+            897.5554826,
+            2
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 7,
+          "cost": [
+            897.5554826,
+            2
+          ],
+          "selected": "shortest"
+        }
+      }
+    },
+    "nested-05": {
+      "geometry": "63eaee77639ca90641d06b273c7dbf19542a656293922e8ef7473a280806f9a0",
+      "reference": [
+        920.0996385,
+        2
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 2,
+          "cost": [
+            920.0996385,
+            2
+          ]
+        },
+        "fixed": {
+          "examined": 2,
+          "cost": [
+            920.0996385,
+            2
+          ]
+        },
+        "trained": {
+          "examined": 2,
+          "cost": [
+            920.0996385,
+            2
+          ]
+        },
+        "fixed24": {
+          "examined": 2,
+          "cost": [
+            920.0996385,
+            2
+          ]
+        },
+        "without_model": {
+          "examined": 4,
+          "cost": [
+            920.0996385,
+            2
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 6,
+          "cost": [
+            920.0996385,
+            2
+          ],
+          "selected": "shortest"
+        }
+      }
+    },
+    "nested-06": {
+      "geometry": "476f6d70174d06453ea8563e1c4915b60deff897369ce805818794d4be3f0e37",
+      "reference": [
+        954.2640687,
+        5
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 2,
+          "cost": [
+            958.9503602,
+            4
+          ]
+        },
+        "trained": {
+          "examined": 2,
+          "cost": [
+            954.2640687,
+            5
+          ]
+        },
+        "fixed24": {
+          "examined": 2,
+          "cost": [
+            958.9503602,
+            4
+          ]
+        },
+        "without_model": {
+          "examined": 10,
+          "cost": [
+            958.9503602,
+            4
+          ],
+          "selected": "fixed"
+        },
+        "combined": {
+          "examined": 12,
+          "cost": [
+            954.2640687,
+            5
+          ],
+          "selected": "trained"
+        }
+      }
+    },
+    "nested-07": {
+      "geometry": "6714cc51ebd6607e48ec89ac5c1034a8cab19373413d9c9ae30b6e644e9b40c4",
+      "reference": [
+        998.9503602,
+        4
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 3,
+          "cost": [
+            998.9503602,
+            4
+          ]
+        },
+        "trained": {
+          "examined": 2,
+          "cost": [
+            1149.137085,
+            8
+          ]
+        },
+        "fixed24": {
+          "examined": 3,
+          "cost": [
+            998.9503602,
+            4
+          ]
+        },
+        "without_model": {
+          "examined": 11,
+          "cost": [
+            998.9503602,
+            4
+          ],
+          "selected": "fixed"
+        },
+        "combined": {
+          "examined": 13,
+          "cost": [
+            998.9503602,
+            4
+          ],
+          "selected": "fixed"
+        }
+      }
+    },
+    "nested-08": {
+      "geometry": "753fc8e51fe28f9500d047c196a5bc30748d872fa95a9567585ebc52b6994cf8",
+      "reference": [
+        860.0163774,
+        2
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 2,
+          "cost": [
+            860.0163774,
+            2
+          ]
+        },
+        "fixed": {
+          "examined": 2,
+          "cost": [
+            860.0163774,
+            2
+          ]
+        },
+        "trained": {
+          "examined": 2,
+          "cost": [
+            860.0163774,
+            2
+          ]
+        },
+        "fixed24": {
+          "examined": 2,
+          "cost": [
+            860.0163774,
+            2
+          ]
+        },
+        "without_model": {
+          "examined": 4,
+          "cost": [
+            860.0163774,
+            2
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 6,
+          "cost": [
+            860.0163774,
+            2
+          ],
+          "selected": "shortest"
+        }
+      }
+    },
+    "nested-09": {
+      "geometry": "cd74fdf48dfab79e097c1953a0d5c4c1ccdbdee72663a823e8ca34e29e851452",
+      "reference": [
+        876.5777772,
+        5
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 2,
+          "cost": [
+            876.5777772,
+            5
+          ]
+        },
+        "trained": {
+          "examined": 2,
+          "cost": [
+            876.5777772,
+            5
+          ]
+        },
+        "fixed24": {
+          "examined": 2,
+          "cost": [
+            876.5777772,
+            5
+          ]
+        },
+        "without_model": {
+          "examined": 10,
+          "cost": [
+            876.5777772,
+            5
+          ],
+          "selected": "fixed"
+        },
+        "combined": {
+          "examined": 12,
+          "cost": [
+            876.5777772,
+            5
+          ],
+          "selected": "fixed"
+        }
+      }
+    },
+    "nested-10": {
+      "geometry": "05e04c4c4d3cf7194806df561c123ada95b847907f339d2a1db7476595a11621",
+      "reference": [
+        969.9503602,
+        5
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": [
+            969.9503602,
+            5
+          ]
+        },
+        "fixed": {
+          "examined": 2,
+          "cost": [
+            971.1219331,
+            4
+          ]
+        },
+        "trained": {
+          "examined": 2,
+          "cost": [
+            1104.6812409,
+            7
+          ]
+        },
+        "fixed24": {
+          "examined": 2,
+          "cost": [
+            971.1219331,
+            4
+          ]
+        },
+        "without_model": {
+          "examined": 10,
+          "cost": [
+            969.9503602,
+            5
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 12,
+          "cost": [
+            969.9503602,
+            5
+          ],
+          "selected": "shortest"
+        }
+      }
+    },
+    "nested-11": {
+      "geometry": "158e578873b26f76f81b5bb6a2fb137dce5e9bd58a5130732b8cae3fece9a18b",
+      "reference": [
+        871.3839098,
+        2
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 2,
+          "cost": [
+            871.3839098,
+            2
+          ]
+        },
+        "fixed": {
+          "examined": 2,
+          "cost": [
+            871.3839098,
+            2
+          ]
+        },
+        "trained": {
+          "examined": 2,
+          "cost": [
+            1004.9432175,
+            5
+          ]
+        },
+        "fixed24": {
+          "examined": 2,
+          "cost": [
+            871.3839098,
+            2
+          ]
+        },
+        "without_model": {
+          "examined": 4,
+          "cost": [
+            871.3839098,
+            2
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 6,
+          "cost": [
+            871.3839098,
+            2
+          ],
+          "selected": "shortest"
+        }
+      }
+    },
+    "nested-12": {
+      "geometry": "ac9c256804241b81d9d2f446b9660cb1440e479fe641ef8a12a8a77687eabaf8",
+      "reference": [
+        921.0285707,
+        2
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 3,
+          "cost": [
+            921.0285707,
+            2
+          ]
+        },
+        "fixed": {
+          "examined": 3,
+          "cost": [
+            921.0285707,
+            2
+          ]
+        },
+        "trained": {
+          "examined": 2,
+          "cost": [
+            921.0285707,
+            2
+          ]
+        },
+        "fixed24": {
+          "examined": 3,
+          "cost": [
+            921.0285707,
+            2
+          ]
+        },
+        "without_model": {
+          "examined": 6,
+          "cost": [
+            921.0285707,
+            2
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 8,
+          "cost": [
+            921.0285707,
+            2
+          ],
+          "selected": "shortest"
+        }
+      }
+    },
+    "nested-13": {
+      "geometry": "51a27bff52ebd8a4fcb863a038d145217ed7ee1f3da79a787a186336cb07f02e",
+      "reference": [
+        870.2640687,
+        4
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 7,
+          "cost": [
+            870.2640687,
+            4
+          ]
+        },
+        "fixed": {
+          "examined": 3,
+          "cost": [
+            870.2640687,
+            4
+          ]
+        },
+        "trained": {
+          "examined": 2,
+          "cost": [
+            870.2640687,
+            5
+          ]
+        },
+        "fixed24": {
+          "examined": 3,
+          "cost": [
+            870.2640687,
+            4
+          ]
+        },
+        "without_model": {
+          "examined": 10,
+          "cost": [
+            870.2640687,
+            4
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 12,
+          "cost": [
+            870.2640687,
+            4
+          ],
+          "selected": "shortest"
+        }
+      }
+    },
+    "nested-14": {
+      "geometry": "24299cbd3cbd95dc1cd4c75af3835f8c4ec07dcda7c06181ea286fbf01c92ad2",
+      "reference": [
+        871.9991334,
+        2
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 2,
+          "cost": [
+            871.9991334,
+            2
+          ]
+        },
+        "fixed": {
+          "examined": 2,
+          "cost": [
+            871.9991334,
+            2
+          ]
+        },
+        "trained": {
+          "examined": 2,
+          "cost": [
+            996.1858582,
+            5
+          ]
+        },
+        "fixed24": {
+          "examined": 2,
+          "cost": [
+            871.9991334,
+            2
+          ]
+        },
+        "without_model": {
+          "examined": 4,
+          "cost": [
+            871.9991334,
+            2
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 6,
+          "cost": [
+            871.9991334,
+            2
+          ],
+          "selected": "shortest"
+        }
+      }
+    },
+    "nested-15": {
+      "geometry": "e992efd765350b79cc0ef315de9b98bb2397e393481b19a3e0d65552c42f704d",
+      "reference": [
+        833.8153673,
+        2
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 2,
+          "cost": [
+            833.8153673,
+            2
+          ]
+        },
+        "fixed": {
+          "examined": 2,
+          "cost": [
+            833.8153673,
+            2
+          ]
+        },
+        "trained": {
+          "examined": 2,
+          "cost": [
+            876.5777772,
+            5
+          ]
+        },
+        "fixed24": {
+          "examined": 2,
+          "cost": [
+            833.8153673,
+            2
+          ]
+        },
+        "without_model": {
+          "examined": 4,
+          "cost": [
+            833.8153673,
+            2
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 6,
+          "cost": [
+            833.8153673,
+            2
+          ],
+          "selected": "shortest"
+        }
+      }
+    },
+    "nested-16": {
+      "geometry": "d8eb675c21908c2e6637dbb35c18bc0362b9558a45085320463c59c1f40603d6",
+      "reference": [
+        952.9503602,
+        5
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 2,
+          "cost": [
+            954.1219331,
+            4
+          ]
+        },
+        "trained": {
+          "examined": 2,
+          "cost": [
+            954.1219331,
+            4
+          ]
+        },
+        "fixed24": {
+          "examined": 2,
+          "cost": [
+            954.1219331,
+            4
+          ]
+        },
+        "without_model": {
+          "examined": 10,
+          "cost": [
+            954.1219331,
+            4
+          ],
+          "selected": "fixed"
+        },
+        "combined": {
+          "examined": 12,
+          "cost": [
+            954.1219331,
+            4
+          ],
+          "selected": "fixed"
+        }
+      }
+    },
+    "nested-17": {
+      "geometry": "e7bc6e9870c342d67c16b311427082aa970af6a7651da56938098533d08c5249",
+      "reference": [
+        835.9158723,
+        2
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 2,
+          "cost": [
+            835.9158723,
+            2
+          ]
+        },
+        "fixed": {
+          "examined": 2,
+          "cost": [
+            835.9158723,
+            2
+          ]
+        },
+        "trained": {
+          "examined": 2,
+          "cost": [
+            835.9158723,
+            2
+          ]
+        },
+        "fixed24": {
+          "examined": 2,
+          "cost": [
+            835.9158723,
+            2
+          ]
+        },
+        "without_model": {
+          "examined": 4,
+          "cost": [
+            835.9158723,
+            2
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 6,
+          "cost": [
+            835.9158723,
+            2
+          ],
+          "selected": "shortest"
+        }
+      }
+    },
+    "nested-18": {
+      "geometry": "8058398267f3bfb328d410f690700a91b41d7b1f6418a0be1b8b5ade252162bd",
+      "reference": [
+        918.6976183,
+        2
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 3,
+          "cost": [
+            918.6976183,
+            2
+          ]
+        },
+        "fixed": {
+          "examined": 2,
+          "cost": [
+            918.6976183,
+            2
+          ]
+        },
+        "trained": {
+          "examined": 2,
+          "cost": [
+            918.6976183,
+            2
+          ]
+        },
+        "fixed24": {
+          "examined": 2,
+          "cost": [
+            918.6976183,
+            2
+          ]
+        },
+        "without_model": {
+          "examined": 5,
+          "cost": [
+            918.6976183,
+            2
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 7,
+          "cost": [
+            918.6976183,
+            2
+          ],
+          "selected": "shortest"
+        }
+      }
+    },
+    "nested-19": {
+      "geometry": "328ddf340d609f5477ac8440828c11023364718c273a005a05607bc7573b1bdf",
+      "reference": [
+        882.2640687,
+        5
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 2,
+          "cost": [
+            885.7787873,
+            4
+          ]
+        },
+        "trained": {
+          "examined": 2,
+          "cost": [
+            885.7787873,
+            4
+          ]
+        },
+        "fixed24": {
+          "examined": 2,
+          "cost": [
+            885.7787873,
+            4
+          ]
+        },
+        "without_model": {
+          "examined": 10,
+          "cost": [
+            885.7787873,
+            4
+          ],
+          "selected": "fixed"
+        },
+        "combined": {
+          "examined": 12,
+          "cost": [
+            885.7787873,
+            4
+          ],
+          "selected": "fixed"
+        }
+      }
+    },
+    "nested-20": {
+      "geometry": "4a31aa77e89e3c256afa6ee6dee7c468e467c7b33d1c0da186b4a5e94834de43",
+      "reference": [
+        845.8569978,
+        2
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 2,
+          "cost": [
+            845.8569978,
+            2
+          ]
+        },
+        "fixed": {
+          "examined": 2,
+          "cost": [
+            845.8569978,
+            2
+          ]
+        },
+        "trained": {
+          "examined": 2,
+          "cost": [
+            970.0437226,
+            5
+          ]
+        },
+        "fixed24": {
+          "examined": 2,
+          "cost": [
+            845.8569978,
+            2
+          ]
+        },
+        "without_model": {
+          "examined": 4,
+          "cost": [
+            845.8569978,
+            2
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 6,
+          "cost": [
+            845.8569978,
+            2
+          ],
+          "selected": "shortest"
+        }
+      }
+    },
+    "nested-21": {
+      "geometry": "70c4801b84eeabc290c52d627b547d4b912d0718eec0b4a982e11c2eab1c28c2",
+      "reference": [
+        923.2834047,
+        2
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 3,
+          "cost": [
+            923.2834047,
+            2
+          ]
+        },
+        "fixed": {
+          "examined": 2,
+          "cost": [
+            923.2834047,
+            2
+          ]
+        },
+        "trained": {
+          "examined": 2,
+          "cost": [
+            923.2834047,
+            2
+          ]
+        },
+        "fixed24": {
+          "examined": 2,
+          "cost": [
+            923.2834047,
+            2
+          ]
+        },
+        "without_model": {
+          "examined": 5,
+          "cost": [
+            923.2834047,
+            2
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 7,
+          "cost": [
+            923.2834047,
+            2
+          ],
+          "selected": "shortest"
+        }
+      }
+    },
+    "nested-22": {
+      "geometry": "98a3282951b928ced33a83e57e32a6920978848d110304288bb1a042ed2132e9",
+      "reference": [
+        920.9280656,
+        2
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 3,
+          "cost": [
+            920.9280656,
+            2
+          ]
+        },
+        "fixed": {
+          "examined": 2,
+          "cost": [
+            920.9280656,
+            2
+          ]
+        },
+        "trained": {
+          "examined": 2,
+          "cost": [
+            920.9280656,
+            2
+          ]
+        },
+        "fixed24": {
+          "examined": 2,
+          "cost": [
+            920.9280656,
+            2
+          ]
+        },
+        "without_model": {
+          "examined": 5,
+          "cost": [
+            920.9280656,
+            2
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 7,
+          "cost": [
+            920.9280656,
+            2
+          ],
+          "selected": "shortest"
+        }
+      }
+    },
+    "nested-23": {
+      "geometry": "f0a678f5f62b72732c017fa11e940d1fcad2c69102fc4f31d10330486c060b87",
+      "reference": [
+        907.158513,
+        2
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 2,
+          "cost": [
+            907.158513,
+            2
+          ]
+        },
+        "fixed": {
+          "examined": 2,
+          "cost": [
+            907.158513,
+            2
+          ]
+        },
+        "trained": {
+          "examined": 2,
+          "cost": [
+            1040.7178208,
+            5
+          ]
+        },
+        "fixed24": {
+          "examined": 2,
+          "cost": [
+            907.158513,
+            2
+          ]
+        },
+        "without_model": {
+          "examined": 4,
+          "cost": [
+            907.158513,
+            2
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 6,
+          "cost": [
+            907.158513,
+            2
+          ],
+          "selected": "shortest"
+        }
+      }
+    },
+    "split-00": {
+      "geometry": "a51d63b55c6ddd542eb2f03a265ffe0addb52c163a98bf1b414095614e0b219f",
+      "reference": [
+        998.8427125,
+        6
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 3,
+          "cost": [
+            998.8427125,
+            6
+          ]
+        },
+        "trained": {
+          "examined": 3,
+          "cost": [
+            1004.8427125,
+            6
+          ]
+        },
+        "fixed24": {
+          "examined": 3,
+          "cost": [
+            998.8427125,
+            6
+          ]
+        },
+        "without_model": {
+          "examined": 11,
+          "cost": [
+            998.8427125,
+            6
+          ],
+          "selected": "fixed"
+        },
+        "combined": {
+          "examined": 14,
+          "cost": [
+            998.8427125,
+            6
+          ],
+          "selected": "fixed"
+        }
+      }
+    },
+    "split-01": {
+      "geometry": "d08542c4b4309e1f8172c48220246e80b4e56011a8c980da7eebae5291351228",
+      "reference": [
+        1059.1442277,
+        6
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 3,
+          "cost": [
+            1059.1442277,
+            6
+          ]
+        },
+        "trained": {
+          "examined": 3,
+          "cost": [
+            1059.1442277,
+            6
+          ]
+        },
+        "fixed24": {
+          "examined": 3,
+          "cost": [
+            1059.1442277,
+            6
+          ]
+        },
+        "without_model": {
+          "examined": 11,
+          "cost": [
+            1059.1442277,
+            6
+          ],
+          "selected": "fixed"
+        },
+        "combined": {
+          "examined": 14,
+          "cost": [
+            1059.1442277,
+            6
+          ],
+          "selected": "fixed"
+        }
+      }
+    },
+    "split-02": {
+      "geometry": "dd220697c1ad784843e4e30085936662898d090d6d1962f2259982bc09b52c1f",
+      "reference": [
+        979.0142853,
+        5
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 3,
+          "cost": [
+            979.0142853,
+            5
+          ]
+        },
+        "trained": {
+          "examined": 3,
+          "cost": [
+            997.8427125,
+            6
+          ]
+        },
+        "fixed24": {
+          "examined": 3,
+          "cost": [
+            979.0142853,
+            5
+          ]
+        },
+        "without_model": {
+          "examined": 11,
+          "cost": [
+            979.0142853,
+            5
+          ],
+          "selected": "fixed"
+        },
+        "combined": {
+          "examined": 14,
+          "cost": [
+            979.0142853,
+            5
+          ],
+          "selected": "fixed"
+        }
+      }
+    },
+    "split-03": {
+      "geometry": "4916b0e84a683cf76d268ffc6ea4b6c01d494de27fd792f1a9ceca9defbe2262",
+      "reference": [
+        1006.8427125,
+        6
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 3,
+          "cost": [
+            1006.8427125,
+            6
+          ]
+        },
+        "trained": {
+          "examined": 3,
+          "cost": [
+            1030.27417,
+            8
+          ]
+        },
+        "fixed24": {
+          "examined": 3,
+          "cost": [
+            1006.8427125,
+            6
+          ]
+        },
+        "without_model": {
+          "examined": 11,
+          "cost": [
+            1006.8427125,
+            6
+          ],
+          "selected": "fixed"
+        },
+        "combined": {
+          "examined": 14,
+          "cost": [
+            1006.8427125,
+            6
+          ],
+          "selected": "fixed"
+        }
+      }
+    },
+    "split-04": {
+      "geometry": "b08ca3eefd4f0543be7ff9767ba20ca8160c99e31f7a2a888ad3d71e8d2beb16",
+      "reference": [
+        1045.0264787,
+        4
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 6,
+          "cost": [
+            1045.0264787,
+            4
+          ]
+        },
+        "fixed": {
+          "examined": 3,
+          "cost": [
+            1045.0264787,
+            4
+          ]
+        },
+        "trained": {
+          "examined": 3,
+          "cost": [
+            1073.1442277,
+            6
+          ]
+        },
+        "fixed24": {
+          "examined": 3,
+          "cost": [
+            1045.0264787,
+            4
+          ]
+        },
+        "without_model": {
+          "examined": 9,
+          "cost": [
+            1045.0264787,
+            4
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 12,
+          "cost": [
+            1045.0264787,
+            4
+          ],
+          "selected": "shortest"
+        }
+      }
+    },
+    "split-05": {
+      "geometry": "fb840211864de630e9e1881b623950c20d67683a1f917f2321ffcc921c5faed3",
+      "reference": null,
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 8,
+          "cost": null
+        },
+        "trained": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed24": {
+          "examined": 24,
+          "cost": null
+        },
+        "without_model": {
+          "examined": 16,
+          "cost": null,
+          "selected": null
+        },
+        "combined": {
+          "examined": 24,
+          "cost": null,
+          "selected": null
+        }
+      }
+    },
+    "split-06": {
+      "geometry": "0252e6bb49065106f313345cd3ee4852300d75a5d58b67158b77d9fe849b5096",
+      "reference": [
+        1085.8427125,
+        6
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 3,
+          "cost": [
+            1085.8427125,
+            6
+          ]
+        },
+        "trained": {
+          "examined": 3,
+          "cost": [
+            1089.8427125,
+            6
+          ]
+        },
+        "fixed24": {
+          "examined": 3,
+          "cost": [
+            1085.8427125,
+            6
+          ]
+        },
+        "without_model": {
+          "examined": 11,
+          "cost": [
+            1085.8427125,
+            6
+          ],
+          "selected": "fixed"
+        },
+        "combined": {
+          "examined": 14,
+          "cost": [
+            1085.8427125,
+            6
+          ],
+          "selected": "fixed"
+        }
+      }
+    },
+    "split-07": {
+      "geometry": "19f8c68837b7f34ff04b3c468260c30110c8095c5e2c2b496fc8fda3460ddea6",
+      "reference": [
+        981.1147904,
+        3
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 3,
+          "cost": [
+            981.1147904,
+            3
+          ]
+        },
+        "fixed": {
+          "examined": 3,
+          "cost": [
+            981.1147904,
+            3
+          ]
+        },
+        "trained": {
+          "examined": 3,
+          "cost": [
+            981.1147904,
+            3
+          ]
+        },
+        "fixed24": {
+          "examined": 3,
+          "cost": [
+            981.1147904,
+            3
+          ]
+        },
+        "without_model": {
+          "examined": 6,
+          "cost": [
+            981.1147904,
+            3
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 9,
+          "cost": [
+            981.1147904,
+            3
+          ],
+          "selected": "shortest"
+        }
+      }
+    },
+    "split-08": {
+      "geometry": "c033da315b9657cae0d8f798d93a8b09c46b510f57ad25b64146a8adef8fec45",
+      "reference": [
+        1001.156421,
+        6
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 4,
+          "cost": [
+            1001.156421,
+            6
+          ]
+        },
+        "trained": {
+          "examined": 6,
+          "cost": [
+            1001.156421,
+            6
+          ]
+        },
+        "fixed24": {
+          "examined": 4,
+          "cost": [
+            1001.156421,
+            6
+          ]
+        },
+        "without_model": {
+          "examined": 12,
+          "cost": [
+            1001.156421,
+            6
+          ],
+          "selected": "fixed"
+        },
+        "combined": {
+          "examined": 18,
+          "cost": [
+            1001.156421,
+            6
+          ],
+          "selected": "fixed"
+        }
+      }
+    },
+    "split-09": {
+      "geometry": "5baa9c76fecf55b7cecffaad6f42dd97d8411e5ece73c7e00ec708e5c51d9248",
+      "reference": [
+        1049.8427125,
+        6
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 3,
+          "cost": [
+            1049.8427125,
+            6
+          ]
+        },
+        "trained": {
+          "examined": 3,
+          "cost": [
+            1049.8427125,
+            6
+          ]
+        },
+        "fixed24": {
+          "examined": 3,
+          "cost": [
+            1049.8427125,
+            6
+          ]
+        },
+        "without_model": {
+          "examined": 11,
+          "cost": [
+            1049.8427125,
+            6
+          ],
+          "selected": "fixed"
+        },
+        "combined": {
+          "examined": 14,
+          "cost": [
+            1049.8427125,
+            6
+          ],
+          "selected": "fixed"
+        }
+      }
+    },
+    "split-10": {
+      "geometry": "b3300461e58d9b74ad2a63c1abb2327cad2d04deca8ba6c387ffa98ae9872970",
+      "reference": [
+        1040.3624817,
+        6
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 3,
+          "cost": [
+            1040.3624817,
+            6
+          ]
+        },
+        "trained": {
+          "examined": 4,
+          "cost": [
+            1234.4802307,
+            9
+          ]
+        },
+        "fixed24": {
+          "examined": 3,
+          "cost": [
+            1040.3624817,
+            6
+          ]
+        },
+        "without_model": {
+          "examined": 11,
+          "cost": [
+            1040.3624817,
+            6
+          ],
+          "selected": "fixed"
+        },
+        "combined": {
+          "examined": 15,
+          "cost": [
+            1040.3624817,
+            6
+          ],
+          "selected": "fixed"
+        }
+      }
+    },
+    "split-11": {
+      "geometry": "40996dbb51bebcc3934351a1c604a7916251f29384611c94038917113003616e",
+      "reference": [
+        1043.27417,
+        9
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 3,
+          "cost": [
+            1043.27417,
+            9
+          ]
+        },
+        "trained": {
+          "examined": 5,
+          "cost": [
+            1173.27417,
+            9
+          ]
+        },
+        "fixed24": {
+          "examined": 3,
+          "cost": [
+            1043.27417,
+            9
+          ]
+        },
+        "without_model": {
+          "examined": 11,
+          "cost": [
+            1043.27417,
+            9
+          ],
+          "selected": "fixed"
+        },
+        "combined": {
+          "examined": 16,
+          "cost": [
+            1043.27417,
+            9
+          ],
+          "selected": "fixed"
+        }
+      }
+    },
+    "split-12": {
+      "geometry": "12c20c7c9f2b47e483bf5d2858d1107e629ef231156154aa0032bc701e01c8ed",
+      "reference": [
+        1081.8427125,
+        6
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 3,
+          "cost": [
+            1081.8427125,
+            6
+          ]
+        },
+        "trained": {
+          "examined": 3,
+          "cost": [
+            1087.8427125,
+            6
+          ]
+        },
+        "fixed24": {
+          "examined": 3,
+          "cost": [
+            1081.8427125,
+            6
+          ]
+        },
+        "without_model": {
+          "examined": 11,
+          "cost": [
+            1081.8427125,
+            6
+          ],
+          "selected": "fixed"
+        },
+        "combined": {
+          "examined": 14,
+          "cost": [
+            1081.8427125,
+            6
+          ],
+          "selected": "fixed"
+        }
+      }
+    },
+    "split-13": {
+      "geometry": "0b6426b376db05fa39dbaea8bbe94017ecc198d9b9ecff2e57f6151bfe0e969f",
+      "reference": [
+        1083.0782105,
+        9
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 8,
+          "cost": null
+        },
+        "trained": {
+          "examined": 3,
+          "cost": [
+            1139.0782105,
+            9
+          ]
+        },
+        "fixed24": {
+          "examined": 11,
+          "cost": [
+            1083.0782105,
+            9
+          ]
+        },
+        "without_model": {
+          "examined": 16,
+          "cost": null,
+          "selected": null
+        },
+        "combined": {
+          "examined": 19,
+          "cost": [
+            1139.0782105,
+            9
+          ],
+          "selected": "trained"
+        }
+      }
+    },
+    "split-14": {
+      "geometry": "03d5a1d4e4e81f94b53f445236f7cd2bdb9cc0d2447f358dce45e6853740c4a0",
+      "reference": [
+        1089.8721497,
+        5
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 3,
+          "cost": [
+            1089.8721497,
+            5
+          ]
+        },
+        "trained": {
+          "examined": 3,
+          "cost": [
+            1113.529004,
+            6
+          ]
+        },
+        "fixed24": {
+          "examined": 3,
+          "cost": [
+            1089.8721497,
+            5
+          ]
+        },
+        "without_model": {
+          "examined": 11,
+          "cost": [
+            1089.8721497,
+            5
+          ],
+          "selected": "fixed"
+        },
+        "combined": {
+          "examined": 14,
+          "cost": [
+            1089.8721497,
+            5
+          ],
+          "selected": "fixed"
+        }
+      }
+    },
+    "split-15": {
+      "geometry": "c433ef9156539e5f8182c2ed0670d016367c564dd811de44b3d45185060e4faa",
+      "reference": [
+        1034.8427125,
+        6
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 3,
+          "cost": [
+            1034.8427125,
+            6
+          ]
+        },
+        "trained": {
+          "examined": 3,
+          "cost": [
+            1123.646753,
+            8
+          ]
+        },
+        "fixed24": {
+          "examined": 3,
+          "cost": [
+            1034.8427125,
+            6
+          ]
+        },
+        "without_model": {
+          "examined": 11,
+          "cost": [
+            1034.8427125,
+            6
+          ],
+          "selected": "fixed"
+        },
+        "combined": {
+          "examined": 14,
+          "cost": [
+            1034.8427125,
+            6
+          ],
+          "selected": "fixed"
+        }
+      }
+    },
+    "split-16": {
+      "geometry": "ea1b264b3f2e8528aa4dcc49ae233f66329df3607fdd6b4abaacb0fc86226b8c",
+      "reference": [
+        1040.4163056,
+        3
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 3,
+          "cost": [
+            1040.4163056,
+            3
+          ]
+        },
+        "fixed": {
+          "examined": 3,
+          "cost": [
+            1040.4163056,
+            3
+          ]
+        },
+        "trained": {
+          "examined": 3,
+          "cost": [
+            1121.1614716,
+            6
+          ]
+        },
+        "fixed24": {
+          "examined": 3,
+          "cost": [
+            1040.4163056,
+            3
+          ]
+        },
+        "without_model": {
+          "examined": 6,
+          "cost": [
+            1040.4163056,
+            3
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 9,
+          "cost": [
+            1040.4163056,
+            3
+          ],
+          "selected": "shortest"
+        }
+      }
+    },
+    "split-17": {
+      "geometry": "4a1810c90f853ea0d244f5fae6e33c01457e6a9eb916142f4453181d89366420",
+      "reference": [
+        1094.27417,
+        9
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 3,
+          "cost": [
+            1094.27417,
+            9
+          ]
+        },
+        "trained": {
+          "examined": 3,
+          "cost": [
+            1108.27417,
+            9
+          ]
+        },
+        "fixed24": {
+          "examined": 3,
+          "cost": [
+            1094.27417,
+            9
+          ]
+        },
+        "without_model": {
+          "examined": 11,
+          "cost": [
+            1094.27417,
+            9
+          ],
+          "selected": "fixed"
+        },
+        "combined": {
+          "examined": 14,
+          "cost": [
+            1094.27417,
+            9
+          ],
+          "selected": "fixed"
+        }
+      }
+    },
+    "split-18": {
+      "geometry": "c4390456a0724ea77503b1858d3913bbbd1d3b1588d13f5f18e6c8258659efff",
+      "reference": [
+        1063.529004,
+        6
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 3,
+          "cost": [
+            1063.529004,
+            6
+          ]
+        },
+        "trained": {
+          "examined": 3,
+          "cost": [
+            1075.529004,
+            6
+          ]
+        },
+        "fixed24": {
+          "examined": 3,
+          "cost": [
+            1063.529004,
+            6
+          ]
+        },
+        "without_model": {
+          "examined": 11,
+          "cost": [
+            1063.529004,
+            6
+          ],
+          "selected": "fixed"
+        },
+        "combined": {
+          "examined": 14,
+          "cost": [
+            1063.529004,
+            6
+          ],
+          "selected": "fixed"
+        }
+      }
+    },
+    "split-19": {
+      "geometry": "de29808a247da727c8566a4f034d38327b005b783b0c190aa97cdceb4f0614c0",
+      "reference": [
+        1011.6711396,
+        3
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 5,
+          "cost": [
+            1011.6711396,
+            3
+          ]
+        },
+        "fixed": {
+          "examined": 3,
+          "cost": [
+            1011.6711396,
+            3
+          ]
+        },
+        "trained": {
+          "examined": 3,
+          "cost": [
+            1011.6711396,
+            3
+          ]
+        },
+        "fixed24": {
+          "examined": 3,
+          "cost": [
+            1011.6711396,
+            3
+          ]
+        },
+        "without_model": {
+          "examined": 8,
+          "cost": [
+            1011.6711396,
+            3
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 11,
+          "cost": [
+            1011.6711396,
+            3
+          ],
+          "selected": "shortest"
+        }
+      }
+    },
+    "split-20": {
+      "geometry": "b73022445b1657723ea5ff738274a7bfb25e0ed8e14077d9199e648fc325e1c5",
+      "reference": [
+        971.3574311,
+        5
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 3,
+          "cost": [
+            971.3574311,
+            5
+          ]
+        },
+        "trained": {
+          "examined": 3,
+          "cost": [
+            1073.27417,
+            9
+          ]
+        },
+        "fixed24": {
+          "examined": 3,
+          "cost": [
+            971.3574311,
+            5
+          ]
+        },
+        "without_model": {
+          "examined": 11,
+          "cost": [
+            971.3574311,
+            5
+          ],
+          "selected": "fixed"
+        },
+        "combined": {
+          "examined": 14,
+          "cost": [
+            971.3574311,
+            5
+          ],
+          "selected": "fixed"
+        }
+      }
+    },
+    "split-21": {
+      "geometry": "229905be5a71c9c76e52c2b402d794120e0340ac7a1f74a0e29f47c6a5ef2871",
+      "reference": [
+        1006.529004,
+        6
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 3,
+          "cost": [
+            1006.529004,
+            6
+          ]
+        },
+        "trained": {
+          "examined": 3,
+          "cost": [
+            1156.529004,
+            6
+          ]
+        },
+        "fixed24": {
+          "examined": 3,
+          "cost": [
+            1006.529004,
+            6
+          ]
+        },
+        "without_model": {
+          "examined": 11,
+          "cost": [
+            1006.529004,
+            6
+          ],
+          "selected": "fixed"
+        },
+        "combined": {
+          "examined": 14,
+          "cost": [
+            1006.529004,
+            6
+          ],
+          "selected": "fixed"
+        }
+      }
+    },
+    "split-22": {
+      "geometry": "9f62baadbdd2c62c9fb9dd4fc0c1fc0439a897ca6acf51e3ee46b1a3a5c0df69",
+      "reference": [
+        1056.3158005,
+        6
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 8,
+          "cost": null
+        },
+        "fixed": {
+          "examined": 3,
+          "cost": [
+            1056.3158005,
+            6
+          ]
+        },
+        "trained": {
+          "examined": 3,
+          "cost": [
+            1074.3158005,
+            6
+          ]
+        },
+        "fixed24": {
+          "examined": 3,
+          "cost": [
+            1056.3158005,
+            6
+          ]
+        },
+        "without_model": {
+          "examined": 11,
+          "cost": [
+            1056.3158005,
+            6
+          ],
+          "selected": "fixed"
+        },
+        "combined": {
+          "examined": 14,
+          "cost": [
+            1056.3158005,
+            6
+          ],
+          "selected": "fixed"
+        }
+      }
+    },
+    "split-23": {
+      "geometry": "a3c4c9a22c1438cd0836481545ff5cc2c4b3f5224049f39e9a9f761468f297cd",
+      "reference": [
+        966.3696244,
+        3
+      ],
+      "methods": {
+        "shortest": {
+          "examined": 4,
+          "cost": [
+            966.3696244,
+            3
+          ]
+        },
+        "fixed": {
+          "examined": 3,
+          "cost": [
+            966.3696244,
+            3
+          ]
+        },
+        "trained": {
+          "examined": 3,
+          "cost": [
+            1115.27417,
+            9
+          ]
+        },
+        "fixed24": {
+          "examined": 3,
+          "cost": [
+            966.3696244,
+            3
+          ]
+        },
+        "without_model": {
+          "examined": 7,
+          "cost": [
+            966.3696244,
+            3
+          ],
+          "selected": "shortest"
+        },
+        "combined": {
+          "examined": 10,
+          "cost": [
+            966.3696244,
+            3
+          ],
+          "selected": "shortest"
+        }
+      }
+    }
+  }
+}

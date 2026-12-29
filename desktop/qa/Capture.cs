@@ -222,7 +222,7 @@ internal sealed partial class Studio
         try {
             await WaitFor("document.documentElement.dataset.ready==='true'",20);
             CheckArchive();
-            await Save("00-start");
+            await Expect("$('origin').innerText.includes('默认复核 Astra 历史首答')&&$('result').innerText.includes('不改板')","00-start");
             if (Path.GetFileName(Session.Document(AppDomain.CurrentDomain.BaseDirectory,Book.Find("handbook"))) != "图文使用手册.html") throw new InvalidDataException();
             CheckBinding();
             await Act("lab");
@@ -281,7 +281,8 @@ internal sealed partial class Studio
             await Expect("outcome?.result?.ohms===2000","10-led");
             foreach (string profile in new [] {"avoid","learned"}) {
                 await Act("try-route");
-                await Eval("$('routeProfile').value='"+profile+"'");
+                await Eval("$('routeProfile').value='"+profile+"';$('routeProfile').dispatchEvent(new Event('change',{bubbles:true}))");
+                await Expect("$('routeHint').innerText.includes('"+(profile=="avoid"?"固定矩形":"不加禁区")+"')&&$('modal').innerText.includes('不调用在线模型')&&!$('buildNotice')","10-choice-"+profile);
                 await Act("route-example");
                 await Expect("$('modal').open&&historyRows[0]?.result?.routing&&historyRows[0].result.route_profile==='"+profile+"'&&historyRows[0].result.verdict==='info'&&"+VisibleActions,"10-route-"+profile);
                 string draftId = Session.Serializer().Deserialize<string>(await Eval("historyRows[0].id"));
@@ -312,7 +313,9 @@ internal sealed partial class Studio
             await Act("close");
             await Act("prepare");
             await Expect("$('routeProfile').value==='template'&&$('routeProfile').options.length===3","11-keep-template");
-            await Eval("$('routeProfile').value='avoid'");
+            await WaitFor("$('routeHint').innerText.includes('沿用')&&$('buildNotice').innerText.includes('确认后')&&!$('routeZone')",3);
+            await Eval("$('routeProfile').value='avoid';$('routeProfile').dispatchEvent(new Event('change',{bubbles:true}))");
+            await WaitFor("$('routeHint').innerText.includes('固定矩形')",3);
             await Save("11-confirm");
             await Eval("document.querySelector('button[data-action=build]').scrollIntoView({block:'end'})");
             await Act("close");
@@ -395,7 +398,7 @@ internal sealed partial class Studio
             await Expect("draft.cap===120&&outcome?.result?.measured===false","17-restore");
             await Act("reset");
             await Act("model");
-            await Save("18-model");
+            await Expect("$('modal').innerText.includes('本轮不会写入工程')&&$('source').selectedOptions[0].text.includes('主提案')","18-model");
             await Eval("$('source').scrollIntoView({block:'center'})");
             await Expect("$('source').value==='astra'&&$('privacy').innerText.includes('不联网')","18-default-archive");
             foreach (string mode in new [] {"openai","qwen","glm","gemini","deepseek"}) {
@@ -408,6 +411,7 @@ internal sealed partial class Studio
                 throw new InvalidDataException("非在线来源要求了密钥");
             await Expect("$('reply').hidden && $('agent').textContent.includes('授权')","18-contract");
             await Eval("$('source').value='paste';sourceChanged()");
+            await Expect("!$('reply').hidden&&$('privacy').innerText.includes('对照 Astra')","18-paste");
             await Eval("$('source').value='paste';sourceChanged();$('reply').value='{}'");
             await Act("agent");
             await Expect("outcome?.ok===false","19-bad-proposal");

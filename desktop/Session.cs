@@ -61,6 +61,40 @@ internal sealed class Session
             text, @"[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]");
     }
 
+    // 只以十进制数字核对。提案可能将 320 记作 320.0，但不能交换坐标、调换顺序或暗中舍入。
+    internal static string Obstacles(Map source, string key)
+    {
+        // 未开启高级选项时，旧请求可省略该字段。提案和回执必须明确返回数组。
+        if (!source.ContainsKey(key)) {
+            if (key=="obstacles" && source.ContainsKey("assist")) return "";
+            throw new InvalidDataException();
+        }
+        var rows = source[key] as System.Collections.IList;
+        if (rows == null || rows.Count > 4) throw new InvalidDataException();
+        var labels = new System.Collections.Generic.List<string>();
+        foreach (object value in rows) {
+            var row = value as System.Collections.IList;
+            if (row == null || row.Count != 4) throw new InvalidDataException();
+            var numbers = new decimal[4];
+            for (int i=0;i<4;i++) {
+                object item = row[i];
+                // WebView 普通 JSON 数字由 JavaScriptSerializer 解析为 int 或 decimal。
+                if (!(item is int || item is decimal)) throw new InvalidDataException();
+                decimal n = Convert.ToDecimal(item);
+                if (n < -1000000m || n > 1000000m || decimal.Round(n,4)!=n)
+                    throw new InvalidDataException();
+                numbers[i] = n;
+            }
+            if (numbers[0]>=numbers[2] || numbers[1]>=numbers[3]) throw new InvalidDataException();
+            string label = String.Format(System.Globalization.CultureInfo.InvariantCulture,
+                "({0:0.####}, {1:0.####}) → ({2:0.####}, {3:0.####})",numbers[0],numbers[1],numbers[2],numbers[3]);
+            if (labels.Contains(label)) throw new InvalidDataException();
+            labels.Add(label);
+        }
+        return labels.Count==0 ? "" : "\n\n附加禁行区（工程 mil，左下 → 右上）\n" +
+            String.Join("\n",labels) + "\n仅约束本次新增走线，不写入 EDA 禁布规则。";
+    }
+
     internal void BindWire(string id, Map packet, Map result)
     {
         ClearWire();
@@ -73,6 +107,9 @@ internal sealed class Session
         string folder = Path.Combine(Root,id);
         var js = Serializer();
         Map plan = js.DeserializeObject(ReadWire(folder,hash)) as Map;
+        string zones = Obstacles((Map)packet["data"],"obstacles");
+        if (!plan.ContainsKey("obstacles") || zones!=Obstacles(plan,"obstacles") ||
+            zones!=Obstacles(result,"wire_obstacles")) throw new InvalidDataException();
         var nets = plan["nets"] as object[];
         var summary = plan["summary"] as Map;
         var ops = plan["ops"] as object[];
@@ -95,7 +132,7 @@ internal sealed class Session
             Double.IsInfinity(Convert.ToDouble(mm))) throw new InvalidDataException();
         wireScope = "目标网络 " + names.Count + " 个\n  • " + String.Join("\n  • ",names) +
             "\n新增 " + ops.Length + " 段，共 " + js.Serialize(mm) + " mm\n" +
-            ((bool)summary["assist"] ? "智绘规则 + 本机 AI 辅助排序" : "智绘规则");
+            ((bool)summary["assist"] ? "智绘规则 + 本机 AI 辅助排序" : "智绘规则") + zones;
         wireHash = hash;
         wireFile = Project;
         wireEda = Eda;

@@ -178,6 +178,47 @@ function checkInput(){
 
 // 页面只记录按钮是否仍可用，真实授权保留在本次原生会话中。
 let wireReady="";
+let wireBoxes=[], wireAssist=false;
+function wireChanged(){
+    // 草稿一经修改，哪怕改回原值也要重新请求真实工程预览。
+    if(!wireReady)return;
+    wireReady="";
+    send("wire-clear").catch(()=>notify("请重新预览后再布线。"));
+}
+function wireBoxValues(rows){
+    if(rows.length>4)throw Error("最多添加 4 个矩形。");
+    const seen=new Set();
+    return rows.map((row,index)=>{
+        const fail=message=>{throw Error("第 "+(index+1)+" 个矩形"+message)};
+        if(row.length!==4)fail("需要四个坐标。");
+        const box=row.map(text=>{
+            if(typeof text!=="string"||!/^-?(?:0|[1-9][0-9]{0,6})(?:\.[0-9]{1,4})?$/.test(text)
+                ||Math.abs(Number(text))>1000000)fail("请填 ±1000000 以内的数字，最多四位小数。");
+            return Number(text);
+        });
+        if(box[0]>=box[2]||box[1]>=box[3])fail("应满足 X1 < X2、Y1 < Y2。");
+        if(seen.has(box.join()))fail("与前面的区域重复。");
+        seen.add(box.join());
+        return box;
+    });
+}
+function validateWireBoxes(){
+    const rows=Array.from($("wireRows").children,row=>Array.from(row.querySelectorAll("input"),field=>field.value));
+    wireBoxes=rows;
+    let message="",boxes;
+    try{boxes=wireBoxValues(rows)}catch(ex){message=ex.message}
+    $("wireError").textContent=message;
+    $("wireCount").textContent=message?" · 请检查输入":rows.length?" · "+rows.length+" 个":"";
+    $("wireAdd").disabled=rows.length>=4;
+    document.querySelector('[data-action="wire-plan"]').disabled=!!message;
+    return boxes;
+}
+function drawWireBoxes(){
+    $("wireRows").innerHTML=wireBoxes.map((row,i)=>`<div class="wire-box">
+        ${["X1","Y1","X2","Y2"].map((name,j)=>`<label>${name}<input type="text" autocomplete="off" spellcheck="false" aria-label="第 ${i+1} 区 ${name}（mil）" aria-describedby="wireError" value="${esc(row[j])}"></label>`).join("")}
+        ${button("wire-remove","移除","link",i,`aria-label="移除第 ${i+1} 个矩形"`)}</div>`).join("");
+    validateWireBoxes();
+}
 function wireOptions(example){
     const scope=example?"在 F3 断线样板上重新搜索走线，不打开 EDA，不写工程。":"仅处理简单两层板的未连网络。只添走线，不移动元件、不删原线。";
     return `<p>${scope}</p>
@@ -194,7 +235,10 @@ function wireResult(row){
     if(!d?.wire)return "";
     const ready=row.wire_ready&&wireReady===row.id;
     const net=d.wire_nets?.map(n=>`<bdi>${esc(n)}</bdi>`).join("、");
-    const scope=net?`<p class="wire-summary">${d.wire_ai?"智绘规则 + 本机 AI 排序":"智绘规则"} · ${net} · 新增 ${esc(d.wire_tracks)} 段，共 ${esc(d.wire_mm)} mm</p>`:"";
+    const method=!d.wire_ai?"智绘规则":d.wire_ranked===0?"智绘规则 · 本轮未用到 AI 评分":
+        Number.isInteger(d.wire_ranked)?"本机 AI 评分 "+d.wire_ranked+" 次":"已启用本机 AI 排序";
+    const extra=d.wire_obstacles?.length?" · "+d.wire_obstacles.length+" 个附加禁行区":"";
+    const scope=net?`<p class="wire-summary">${method} · ${net} · 新增 ${esc(d.wire_tracks)} 段，共 ${esc(d.wire_mm)} mm${extra}</p>`:"";
     if(d.wire==="plan"&&d.verdict!=="stop")return scope+(ready?
         `<p>请核对网名、长度和段数。确认后只在新副本中补线。</p>`:
         `<p>这份预览仅供查看。需要布线时，请核对工程并重新预览。</p>`);
@@ -328,6 +372,11 @@ function projectPage(){
         </section>
         <section class="card block"><h2>${I("layers","自动布线")}</h2>
         ${wireOptions(false)}
+        <details id="wireAdvanced"><summary>附加走线禁行区<span id="wireCount"></span></summary>
+        <p>按工程坐标填写，单位 mil。左下角 (X1, Y1)，右上角 (X2, Y2)。最多 4 个矩形，只约束本次新增走线，不写入 EDA 禁布规则。</p>
+        <small>F3 示例　320　-717　340　-699</small>
+        <div id="wireRows"></div><div id="wireError" role="status"></div>
+        ${button("wire-add","＋ 添加矩形","lite","","id='wireAdd'")}</details>
         <div class="row">${button("wire-plan","预览自动布线","primary")}${button("wire-demo","试用 F3 断线样板","lite")}</div>
         <p>先选择工程，再确认读取独立副本。预览不会写入走线。查看对照图后，另行确认在新副本布线。</p>
         <small>还没有工程？试用 F3 样板，无需安装 EDA。</small></section></div>
@@ -337,6 +386,8 @@ function projectPage(){
         ${button("go",I("arrow","前往指示灯设计"),"lite","led")}</section>
         <section class="card block"><h2>本机 EDA 环境</h2>${selection("eda","专业版程序","请选择官方 lceda-pro.exe")}
         <div class="row">${button("doctor","检测环境","lite")}<small>程序仅执行只读诊断。实机功能需可用的全离线模式和本地元件库。</small></div></section></div>`;
+    $("wireAssist").checked=wireAssist;
+    drawWireBoxes();
 }
 const routeHints={
     template:"沿用教学底板的原路线，不重新搜索，也不带入试算禁区。",
@@ -609,12 +660,23 @@ async function click(el){
         const data={assist:$("sampleAssist").checked,detour:$("wireDetour").checked};
         $("modal").close();await perform(a,data);break;
     }
-    case "wire-plan":
+    case "wire-add":
+        if(wireBoxes.length<4){
+            wireChanged();wireBoxes.push(["","","",""]);drawWireBoxes();
+            $("wireRows").lastElementChild.querySelector("input").focus();
+        }
+        break;
+    case "wire-remove":
+        wireChanged();wireBoxes.splice(+v,1);drawWireBoxes();$("wireAdd").focus();break;
+    case "wire-plan":{
+        const boxes=validateWireBoxes();
+        if(!boxes){$("wireAdvanced").open=true;break}
         if(!state.project||!state.eda){
             dialog("准备自动布线",`<p>${!state.project?"请先在「已有工程」选择已关闭的 .eprj3 副本。":"请先在「本机 EDA 环境」选择专业版程序。"}</p>
                 <div class="row">${button("wire-demo","试用 F3 断线样板","primary")}${button("close","返回选择","lite")}</div>`);
-        }else await perform(a,{assist:$("wireAssist").checked});
+        }else await perform(a,{assist:$("wireAssist").checked,...(boxes.length?{obstacles:boxes}:{})});
         break;
+    }
     case "wire-apply":
         if(!v||wireReady!==v)throw Error("请先重新预览所选工程。");
         $("modal").close();await perform(a,{},v);break;
@@ -674,7 +736,14 @@ async function click(el){
     }
     case "choose":{
         const response=await send("choose",{kind:v});
-        if(response.ok){state=response.state;if(!state.wire_ready)wireReady="";if(current==="led")prepare($("routeProfile")?.value||"template");else if(current==="versions")revisionPage();else projectPage()}
+        if(response.ok){
+            if(state.project&&state.project!==response.state.project){wireBoxes=[];wireAssist=false}
+            state=response.state;
+            if(!state.wire_ready)wireReady="";
+            if(current==="led")prepare($("routeProfile")?.value||"template");
+            else if(current==="versions")revisionPage();
+            else projectPage();
+        }
         else dialog("选择文件",`<p>${esc(response.error)}</p>`);
         break;
     }
@@ -722,10 +791,12 @@ async function start(){
         case "net":focus=e.target.value;paint();break;
         case "source":sourceChanged();break;
         case "routeProfile":readZone();break;
+        case "wireAssist":wireChanged();wireAssist=e.target.checked;break;
         }
     });
     document.addEventListener("input",e=>{
         const {id,value}=e.target;
+        if(e.target.closest("#wireRows")){wireChanged();validateWireBoxes();return}
         if(id.startsWith("zone-")){readZone();return}
         if(id==="search"){search(value);return}
         if(id==="filter"){refreshLog(value);return}

@@ -3,7 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from scripts.compare_versions import compare, snapshot
+from scripts.compare_versions import compare, snapshot, verify_samples
 
 
 class CompareVersionsTest(unittest.TestCase):
@@ -28,6 +28,28 @@ class CompareVersionsTest(unittest.TestCase):
 
     def test_missing_case(self):
         self.assertEqual(compare(self.original, {"cli": self.original["cli"]})["changed"], ["reading"])
+
+    def test_only_json_crlf_is_ignored_and_counted(self):
+        with TemporaryDirectory() as folder:
+            a, b = (Path(folder)/name for name in ("a", "b"))
+            for root in (a, b):
+                (root/"examples").mkdir(parents=True)
+            one, two = (root/"examples/part.json" for root in (a, b))
+            one.write_bytes(b'{"v":1.0}\r\n')
+            two.write_bytes(b'{"v":1.0}\n')
+            self.assertEqual(verify_samples(a, b), (1, ["examples/part.json"]))
+            self.assertEqual(verify_samples(a, a), (1, []))
+            for changed in [b'{"v":1}\n', b'{"v": 1.0}\n', b'{"v":1.0}\r', b'{"v":1.1}\n']:
+                two.write_bytes(changed)
+                with self.assertRaises(ValueError):
+                    verify_samples(a, b)
+            two.write_bytes(one.read_bytes())
+            (a/"examples/board.bin").write_bytes(b"\r\n")
+            with self.assertRaises(ValueError):
+                verify_samples(a, b)
+            (b/"examples/board.bin").write_bytes(b"\n")
+            with self.assertRaises(ValueError):
+                verify_samples(a, b)
 
     def test_changed_sample(self):
         with TemporaryDirectory() as folder:

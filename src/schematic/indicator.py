@@ -73,12 +73,14 @@ def selection_note(options):
             "从合格型号中选取阻值最小者。无最低亮度或最低电流保证。")
 
 
+LEGACY_SELECTION = "从满足保守上限的两只电阻中取阻值较小者。无最低亮度或最低电流保证。"
+
+
 def checked_intent(stored):
     """按当前规则重算。只允许历史版本中已核对的那一句选型说明不同。"""
     check(isinstance(stored, dict) and isinstance(stored.get("request"), str), "指示板需求缺失")
     spec = design(dict(load(HOME/"examples/indicator.json"), request=stored["request"]))
-    old = "从满足保守上限的两只电阻中取阻值较小者。无最低亮度或最低电流保证。"
-    check(stored == spec or stored == dict(spec, strategy=old), "输入或物料决策不一致")
+    check(stored == spec or stored == dict(spec, strategy=LEGACY_SELECTION), "输入或物料决策不一致")
     return stored
 
 

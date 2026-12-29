@@ -2,7 +2,7 @@
 import math
 from time import monotonic
 from src.eda.client import Client,check,fresh_dir,load,save
-
+from src.eda.flow import HOME  # 旧版复算工具也从本模块读取样板根目录。
 from src.geometry.drill import manufacture
 from src.geometry.bodies import outlines
 from src.geometry.contact import rectangle,shapes,connectivity

@@ -8,6 +8,9 @@ import tempfile
 from time import perf_counter
 
 HOME=Path(__file__).resolve().parents[1]
+if str(HOME) not in sys.path:
+    sys.path.insert(0, str(HOME))
+from src.agent.replay import recorded_m05
 
 
 def strict(pairs):
@@ -50,6 +53,8 @@ def compare(out):
             row={"exit":result.returncode,"matched":False}
             if result.returncode==0:
                 data=read(path/"result.json")
+                if key=="M05":
+                    data=recorded_m05(path,data)
                 row.update(outcome=data["outcome"],executed=data["executed"],
                            matched=data["executed"] is False and data["outcome"]==expected[key])
             else:

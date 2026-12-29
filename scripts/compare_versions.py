@@ -57,9 +57,27 @@ print(json.dumps(result))
 """
 
 
-def snapshot(root):
-    return {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
-            for p in sorted((root / "examples").rglob("*")) if p.is_file()}
+def snapshot(root, *, json_lf=False):
+    samples = {}
+    for path in sorted((root / "examples").rglob("*")):
+        if not path.is_file():
+            continue
+        data = path.read_bytes()
+        if json_lf and path.suffix == ".json":
+            # 早期 Windows 工作树保留 CRLF。只处理 JSON 行结束符，保留空白、精度、顺序等其余字节。
+            data = data.replace(b"\r\n", b"\n")
+        samples[path.relative_to(root).as_posix()] = hashlib.sha256(data).hexdigest()
+    return samples
+
+
+def verify_samples(base, current):
+    old, new = snapshot(base), snapshot(current)
+    if not old or old.keys() != new.keys():
+        raise ValueError("两份 examples 目录中的样本清单不一致或为空")
+    different = sorted(key for key in old if old[key] != new[key])
+    if different and snapshot(base, json_lf=True) != snapshot(current, json_lf=True):
+        raise ValueError("两份 examples 样板内容不同，请核对基准版本")
+    return len(old), different
 
 
 def read(path):
@@ -129,14 +147,15 @@ def main():
     base = parser.parse_args().baseline.resolve()
     if base == ROOT or not (base / "mentor.py").is_file():
         parser.error("请指定另一份可信源码")
-    samples = snapshot(base)
-    if not samples or samples != snapshot(ROOT):
-        parser.error("两份 examples 目录不一致或为空")
+    try:
+        samples, line_endings = verify_samples(base, ROOT)
+    except ValueError as error:
+        parser.error(str(error))
     (ROOT / "runs").mkdir(exist_ok=True)
     stage = Path(tempfile.mkdtemp(prefix="compat-", dir=ROOT / "runs"))
     print("本次独立目录", stage, flush=True)
     result = compare(collect(base, stage / "old"), collect(ROOT, stage / "new"))
-    result.update(samples=len(samples))
+    result.update(samples=samples, newline_only=line_endings)
     (stage / "summary.json").write_text(json.dumps(result, indent=2), encoding="utf8")
     print(result)
     return int(bool(result["changed"]))

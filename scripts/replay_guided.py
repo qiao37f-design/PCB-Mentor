@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from src.eda.client import check, load, save
 from src.agent.batch import evaluate
+from src.agent.replay import recorded_m05
 from src.studio.paired import answers
 
 
@@ -33,6 +34,8 @@ def replay(out):
         entry = {"authorized": key in verdict["passed"], "exit": call.returncode, "matched": False}
         if not call.returncode:
             outcome = load(path / "result.json")
+            if key == "M05":
+                outcome = recorded_m05(path, outcome)
             entry.update(executed=outcome["executed"], outcome=outcome["outcome"],
                          matched=outcome["executed"] is False and outcome["outcome"] == expected[key])
         cases[key] = entry

@@ -6,7 +6,26 @@ from src.eda.client import load,save,check
 from src.eda.flow import HOME
 from src.inspection.case01 import evaluate
 from .tasks import QUESTIONS,question
-from .workflow import run
+from .workflow import digest,run
+
+
+def recorded_m05(folder, result):
+    """只在核对旧教学答卷时按当时的说明文字重建两层摘要，不用于审批或写入。"""
+    from src.schematic.indicator import LEGACY_SELECTION, selection_note
+    check(result["sample"]=="M05" and result["mode"]=="教学" and result["executed"] is False,
+          "只能比对 M05 的离线教学记录")
+    spec=load(folder/"design.json")
+    proposal=load(folder/"proposal.json")
+    given=proposal.pop("review_digest")
+    check(spec["strategy"]==selection_note(spec["candidates"]) and
+          digest(spec)==result["outcome"]["spec_digest"] and
+          proposal["facts"]==result["outcome"] and
+          given==result["review_digest"]==digest(proposal),
+          "当前 M05 设计或提案摘要不符")
+    # 选型、参数、动作、规则或任何其他字段变动仍会导致历史比对失败。
+    spec["strategy"]=LEGACY_SELECTION
+    facts=dict(result["outcome"], spec_digest=digest(spec))
+    return dict(result, outcome=facts, review_digest=digest(dict(proposal, facts=facts)))
 
 
 def verify(out):
@@ -26,7 +45,8 @@ def verify(out):
                              approved=None,apply=False,cap=None,out=out/key)
         with redirect_stdout(StringIO()):
             result=run(opts)
-        check(result==record["observed"] and not result["executed"],"复算与记录不符 "+key)
+        observed=recorded_m05(opts.root,result) if key=="M05" else result
+        check(observed==record["observed"] and not result["executed"],"复算与记录不符 "+key)
         cases[key]=dict(mode=mode,rule=result["rule"],matched=True)
     old=runs["stale"]
     check(old["returncode"]==2 and old["observed"]["started_eda"] is False and

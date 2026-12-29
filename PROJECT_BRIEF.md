@@ -2,7 +2,7 @@
 
 面向电类学生与小型硬件团队。用户用中文指定要改的器件、网络及保护对象。Agent 先澄清意图，在可复现的工程副本里比较局部改动，给出依据、测量值和还原方法。Codex 负责理解意图，确定性的程序核对范围、连接与工程事实。
 
-2026-12-16 北京时间，报名人明确确认审核通过、可提交作品。按 AI Agent 赛道和已核对的申请目标执行。申报 OpenAI 与 DeepSeek 两个计划厂商，实测以模型运行档案为准。参见[比赛](https://oshwhub.com/activities/ai-hardware-tool-ecosystem)和[常见问题](https://oshwhub.com/article/article_lmhssouw)。12 月 17 日复查提交期截至 2027-02-12。发布另行授权。
+2026-12-16 北京时间，报名人明确确认审核通过、可提交作品。按 AI Agent 赛道和已核对的申请目标执行。申报 OpenAI 与 DeepSeek 两个计划厂商，实测以模型运行档案为准。参见[活动页](https://activity.jlc-bbs.com/activity-detail/26120400562)和[常见问题](https://oshwhub.com/article/article_lmhssouw)。12 月 29 日已按授权公开经核对的 GitHub 源码与项目历史。视频平台发布、向主办方提交作品仍由本人决定。
 
 ## 成功条件
 

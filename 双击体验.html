@@ -1,0 +1,1252 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src about:; style-src 'unsafe-inline'; script-src 'sha256-NEXZq/2shn/mOqCQcyfJJEvlzmcEOoCLSCLlNLBdo7I=' 'sha256-6Efz3f898ff6i1ZCROtFeXS6HT0z0r3CAHAvDmr56Zo=' 'sha256-vlHLrh7xb73lEvwqNXai22SIFlanvCmCvKOoHMLqH7A=' 'sha256-IM+fHtj7WQ6H7SjyMPK7/yli8Mx1350u1KCy645iD10='; base-uri 'none'; form-action 'none'">
+<title>智绘 PCB · 断线补回与量测</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;
+ color:#14344a;background:#f1f5f8;font:14px/1.5 "Segoe UI","Microsoft YaHei UI",sans-serif}
+header{background:white}
+nav{display:flex;align-items:center;gap:clamp(12px,2.5vw,42px);width:min(95%,1370px);margin:auto;padding:10px 0}
+h1{font-size:17px;line-height:1.35;margin:0}
+small,#hint{color:#486476}
+small{font-size:12px}
+[role=tablist]{display:flex;gap:4px;padding:4px;border-radius:10px;background:#edf3f5}
+button{border:0;border-radius:7px;background:transparent;color:inherit;font:inherit;font-weight:600;
+ padding:9px 14px;cursor:pointer;white-space:nowrap}
+button span{margin-right:7px;color:#456677;font-size:12px;font-variant-numeric:tabular-nums}
+button:hover{background:#dae9ec}
+button[aria-selected=true]{color:white;background:#006d60}
+button[aria-selected=true] span{color:#a5f3dc}
+button:focus-visible{outline:3px solid #2369bd;outline-offset:1px}
+#hint{margin:0 0 0 auto;max-width:25em;font-size:13px}
+section{flex:auto;min-height:0}
+iframe{display:block;width:100%;height:100%;border:0}
+@media (max-width:940px){
+ nav{flex-wrap:wrap;justify-content:space-between;gap:6px 10px}
+ #hint{width:100%;max-width:none;margin:0}
+}
+@media (max-width:575px){
+ nav{padding:6px 0;gap:5px}
+ .intro{display:flex;align-items:center;justify-content:space-between;width:100%}
+ h1{font-size:15px}
+ [role=tablist]{width:100%;gap:3px;padding:3px}
+ button{flex:1;padding:9px 0;font-size:13px}
+ button span{margin-right:4px;font-size:11px}
+ #hint{font-size:12px}
+}
+@media (max-width:300px){button span{display:none}.intro{flex-wrap:wrap}}
+@media print{header{display:none}}
+</style>
+</head>
+<body>
+<header>
+<nav aria-label="断线补回练习">
+<div class="intro"><h1>断线补回</h1><small>离线样板 · 保存重开记录</small></div>
+<div role="tablist" aria-label="选择查看步骤">
+<button id="tab-diff" role="tab" aria-selected="true" aria-controls="panel-diff" tabindex="0" data-hint="搜索 BUS_B，找出补回的线段。"><span aria-hidden="true">01</span>改版图</button>
+<button id="tab-before" role="tab" aria-selected="false" aria-controls="panel-before" tabindex="-1" data-hint="看 J1.2 到 R3.2 的断点。无完整路径时，长度未知。"><span aria-hidden="true">02</span>量测改前</button>
+<button id="tab-after" role="tab" aria-selected="false" aria-controls="panel-after" tabindex="-1" data-hint="长度上限先填 16，再改为 15 mm。两者都是练习值。"><span aria-hidden="true">03</span>量测改后</button>
+</div>
+<p id="hint" role="status">搜索 BUS_B，找出补回的线段。</p>
+</nav>
+</header>
+<section id="panel-diff" role="tabpanel" aria-labelledby="tab-diff"><iframe id="view-diff" title="断线补回 · 改版图" sandbox="allow-scripts allow-downloads allow-modals" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;zh-CN&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;meta http-equiv=&quot;Content-Security-Policy&quot; content=&quot;default-src &#x27;none&#x27;;style-src &#x27;unsafe-inline&#x27;;script-src &#x27;sha256-6Efz3f898ff6i1ZCROtFeXS6HT0z0r3CAHAvDmr56Zo=&#x27;;base-uri &#x27;none&#x27;;form-action &#x27;none&#x27;&quot;&gt;
+&lt;title&gt;智绘 PCB · 工程版本对比&lt;/title&gt;
+&lt;style&gt;
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#f2f6f8;color:#15354b;font:15px/1.6 &quot;Segoe UI&quot;,&quot;Microsoft YaHei&quot;,sans-serif;overflow-wrap:anywhere}
+main,.head{width:min(1240px,95%);margin:auto}header{background:#102b40;color:white}.head,.tools,.title,.modes,.keys,#counts{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.head,.title{justify-content:space-between}
+.head{min-height:63px;padding:10px 0}.head strong{font-size:17px;color:#8affdf}.head small{color:#d1e4ed}
+button,input,select{font:inherit;color:inherit;border:1px solid #bfd1da;background:white;border-radius:7px;padding:6px 12px;max-width:100%}button{cursor:pointer;font-weight:600;font-size:14px}button:hover,button:focus-visible{border-color:#037561}button[aria-pressed=true],#print{background:#00745f;border-color:#00745f;color:white}button:focus-visible,input:focus-visible{outline:3px solid #29b794;outline-offset:3px}
+h1,h2,p{margin:0}h1{font-size:clamp(23px,2vw,32px);line-height:1.4;margin:2px 0 4px}h2{font-size:18px}.case{color:#067561;font-size:13px;font-weight:700}
+.title{margin:20px 0 8px}.title&gt;p{color:#4a6476;font-size:14px}#stats,.split{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
+#stats div,section{background:white;border:1px solid #d2e1e8;border-radius:12px;padding:16px 20px}
+#stats span{font-size:14px;color:#4c6476}#stats strong{display:block;font-size:27px;font-weight:670}
+.split{grid-template-columns:1.32fr 1fr;align-items:stretch}
+#drawing{background:#0d263a;border-radius:9px;overflow:hidden;min-height:132px;display:grid;place-items:center;margin-top:13px;position:relative}
+#drawing svg{width:100%;max-height:350px}
+svg polyline{fill:none}svg .piece{stroke:#84afc5;stroke-width:2;fill:#97bbcc;opacity:.58}
+svg .fills polyline{fill:currentColor;fill-opacity:.13}svg .fills.same{color:#84afc5}
+svg .old{color:#ffae6b;fill:#ffae6b;stroke:#ffae6b;stroke-dasharray:7 3;stroke-width:5;opacity:1}
+svg .new{color:#43e8b0;fill:#43e8b0;stroke:#43e8b0;stroke-width:3.2;opacity:1}
+svg .part.focus{opacity:1;stroke-width:2.5;stroke-dasharray:none}
+svg .part.focus.same{fill:#fff2a6;stroke:#fff2a6}
+svg text{paint-order:stroke;stroke:#102a40;stroke-width:4px;font-size:20px;font-weight:bold;fill:#fff7d2}
+#drawing[data-side=old] .new,#drawing[data-side=new] .old{display:none}
+svg .dim{opacity:.08!important}svg .hit{opacity:1;stroke-width:4}
+.keys{font-size:13px;color:#406078;margin-top:9px}.keys span:before{display:inline-block;content:&quot;&quot;;width:11px;height:11px;margin-right:5px;background:#b96423;border-radius:3px}.keys span+span:before{background:#00755c}
+.help{font-size:13px;color:#51687b;margin-top:9px}
+.summary p{padding:12px 0;border-bottom:1px solid #dce5e9;font-size:14px}
+.summary p:last-child{border:0;padding-bottom:0}
+.notice{margin-top:13px;background:#e6f5f1;border-left:3px solid #00745f;padding:9px 12px;font-size:14px}
+.tools{margin:12px 0}.tools input{flex:1;min-width:180px}.tools #clear{font-weight:400}
+#counts{font-size:13px;margin-bottom:10px;color:#4c6678}
+table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:left;font-size:14px}
+th{background:#143349;color:white;font-weight:600;position:sticky;top:0}
+td,th{padding:10px;border-bottom:1px solid #dee9ed;vertical-align:top}
+tbody tr:nth-child(even){background:#f3f7fa}
+td b{display:inline-block;font-size:13px;border-radius:6px;padding:2px 7px}.stop{background:#ffe6df;color:#a53617}.review{background:#fff0d7;color:#85500a}.change{background:#e8f3ff;color:#254e80}.cleared{background:#e1f4ec;color:#00634c}
+footer{padding:17px 2px 30px;font-size:13px;color:#4a6276}
+@media screen and (max-width:940px){.split{grid-template-columns:1fr}td,th{padding:7px}#stats div{padding:12px}}
+@media screen and (max-width:745px){#stats{grid-template-columns:1fr 1fr;gap:8px}section{padding:12px}#stats strong{font-size:23px}.head small{font-size:12px}.tools input{flex-basis:100%}
+table,tbody,tr,td{display:block}thead,colgroup{display:none}tr{border:1px solid #d6e3e9;background:#fff;margin:10px 0;border-radius:8px}
+td{border:0;display:grid;grid-template-columns:72px minmax(0,1fr);justify-items:start}td:before{content:attr(data-name);color:#547086;font-size:13px}td+td{padding-top:0}.modes{gap:5px}.modes button{padding:6px 10px}}
+@media print{body{background:white;font-size:11pt}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+button,.tools,.modes{display:none}.head,main{width:100%}.head{padding:8px}
+tr,.split,#stats,section&gt;h2{break-inside:avoid}thead{display:table-header-group}th{position:static}section{border:0;padding:0}
+.split{grid-template-columns:1.1fr 1fr}.summary p,.help{font-size:9pt}.summary p{padding:7px 0}#stats div{padding:8px}
+#stats span{font-size:10pt}#stats strong{font-size:14pt}#drawing svg{height:220px}td,th{font-size:9pt;padding:7px}}
+@page{size:A4 landscape;margin:12mm}
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;
+&lt;header&gt;&lt;div class=&quot;head&quot;&gt;&lt;strong&gt;智绘 PCB　/　工程版本对比&lt;/strong&gt;&lt;small&gt;只读检查　·　请在本机保管&lt;/small&gt;&lt;/div&gt;&lt;/header&gt;
+&lt;main&gt;
+&lt;div class=&quot;title&quot;&gt;&lt;div&gt;&lt;div class=&quot;case&quot;&gt;断线补回&lt;/div&gt;&lt;h1&gt;逐项核对改版范围&lt;/h1&gt;&lt;/div&gt;&lt;button id=&quot;print&quot;&gt;打印全部差异&lt;/button&gt;&lt;/div&gt;
+&lt;p&gt;复算已保存的编辑器重开记录。本次未连接编辑器。&lt;/p&gt;
+&lt;div id=&quot;stats&quot;&gt;&lt;div&gt;&lt;span&gt;改前 → 改后 DRC&lt;/span&gt;&lt;strong&gt;2 → 0&lt;/strong&gt;&lt;/div&gt;&lt;div&gt;&lt;span&gt;位置或朝向变动&lt;/span&gt;&lt;strong&gt;0&lt;/strong&gt;&lt;/div&gt;&lt;div&gt;&lt;span&gt;PCB 物料或封装&lt;/span&gt;&lt;strong&gt;0&lt;/strong&gt;&lt;/div&gt;&lt;div&gt;&lt;span&gt;直线移除 / 增加&lt;/span&gt;&lt;strong&gt;1 / 1&lt;/strong&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;div class=&quot;split&quot;&gt;
+&lt;section&gt;&lt;div class=&quot;title&quot; style=&quot;margin:0&quot;&gt;&lt;h2&gt;改动位置&lt;/h2&gt;&lt;div class=&quot;modes&quot; aria-label=&quot;选择版本&quot;&gt;
+&lt;button data-mode=&quot;both&quot; aria-pressed=&quot;true&quot;&gt;叠加&lt;/button&gt;&lt;button data-mode=&quot;old&quot; aria-pressed=&quot;false&quot;&gt;改前&lt;/button&gt;&lt;button data-mode=&quot;new&quot; aria-pressed=&quot;false&quot;&gt;改后&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;div id=&quot;drawing&quot; data-side=&quot;both&quot;&gt;&lt;svg viewBox=&quot;0 0 900 405&quot; role=&quot;img&quot; aria-label=&quot;改前改后在同一坐标系中的简化投影&quot;&gt;&lt;g class=&quot;piece frames same&quot; data-key=&quot;板框&quot;&gt;&lt;title&gt;板框&lt;/title&gt;&lt;polyline points=&quot;335.000,374.500 335.000,29.500 565.000,29.500 565.000,374.500 335.000,374.500&quot;/&gt;&lt;/g&gt;&lt;g class=&quot;piece part same&quot; data-key=&quot;J1&quot;&gt;&lt;title&gt;J1&lt;/title&gt;&lt;circle cx=&quot;450.000&quot; cy=&quot;81.250&quot; r=&quot;4&quot;/&gt;&lt;/g&gt;&lt;g class=&quot;piece part same&quot; data-key=&quot;R1&quot;&gt;&lt;title&gt;R1&lt;/title&gt;&lt;circle cx=&quot;450.000&quot; cy=&quot;161.750&quot; r=&quot;4&quot;/&gt;&lt;/g&gt;&lt;g class=&quot;piece part same&quot; data-key=&quot;R2&quot;&gt;&lt;title&gt;R2&lt;/title&gt;&lt;circle cx=&quot;450.000&quot; cy=&quot;240.333&quot; r=&quot;4&quot;/&gt;&lt;/g&gt;&lt;g class=&quot;piece part same&quot; data-key=&quot;R3&quot;&gt;&lt;title&gt;R3&lt;/title&gt;&lt;circle cx=&quot;450.000&quot; cy=&quot;318.917&quot; r=&quot;4&quot;/&gt;&lt;/g&gt;&lt;g class=&quot;piece line same&quot; data-key=&quot;BUS_A&quot;&gt;&lt;title&gt;BUS_A&lt;/title&gt;&lt;polyline points=&quot;430.833,114.983 430.833,81.250&quot;/&gt;&lt;/g&gt;&lt;g class=&quot;piece line same&quot; data-key=&quot;BUS_A&quot;&gt;&lt;title&gt;BUS_A&lt;/title&gt;&lt;polyline points=&quot;430.833,114.983 438.615,122.765&quot;/&gt;&lt;/g&gt;&lt;g class=&quot;piece line same&quot; data-key=&quot;BUS_A&quot;&gt;&lt;title&gt;BUS_A&lt;/title&gt;&lt;polyline points=&quot;438.615,161.750 438.615,122.765&quot;/&gt;&lt;/g&gt;&lt;g class=&quot;piece line same&quot; data-key=&quot;BUS_A&quot;&gt;&lt;title&gt;BUS_A&lt;/title&gt;&lt;polyline points=&quot;438.615,240.333 438.615,161.750&quot;/&gt;&lt;/g&gt;&lt;g class=&quot;piece line same&quot; data-key=&quot;BUS_A&quot;&gt;&lt;title&gt;BUS_A&lt;/title&gt;&lt;polyline points=&quot;438.615,318.917 438.615,240.333&quot;/&gt;&lt;/g&gt;&lt;g class=&quot;piece line same&quot; data-key=&quot;BUS_B&quot;&gt;&lt;title&gt;BUS_B&lt;/title&gt;&lt;polyline points=&quot;469.167,114.983 469.167,81.250&quot;/&gt;&lt;/g&gt;&lt;g class=&quot;piece line same&quot; data-key=&quot;BUS_B&quot;&gt;&lt;title&gt;BUS_B&lt;/title&gt;&lt;polyline points=&quot;461.385,122.765 469.167,114.983&quot;/&gt;&lt;/g&gt;&lt;g class=&quot;piece line same&quot; data-key=&quot;BUS_B&quot;&gt;&lt;title&gt;BUS_B&lt;/title&gt;&lt;polyline points=&quot;461.385,161.750 461.385,122.765&quot;/&gt;&lt;/g&gt;&lt;g class=&quot;piece line same&quot; data-key=&quot;BUS_B&quot;&gt;&lt;title&gt;BUS_B&lt;/title&gt;&lt;polyline points=&quot;461.385,240.333 461.385,161.750&quot;/&gt;&lt;/g&gt;&lt;g class=&quot;piece line old&quot; data-key=&quot;BUS_B&quot;&gt;&lt;title&gt;BUS_B&lt;/title&gt;&lt;polyline points=&quot;461.385,286.333 461.385,240.333&quot;/&gt;&lt;/g&gt;&lt;g class=&quot;piece line new&quot; data-key=&quot;BUS_B&quot;&gt;&lt;title&gt;BUS_B&lt;/title&gt;&lt;polyline points=&quot;461.385,318.917 461.385,240.333&quot;/&gt;&lt;/g&gt;&lt;/svg&gt;&lt;/div&gt;
+&lt;div class=&quot;keys&quot;&gt;&lt;span&gt;改前独有&lt;/span&gt;&lt;span&gt;改后独有&lt;/span&gt; 浅黄标出相关器件&lt;/div&gt;
+&lt;p class=&quot;help&quot;&gt;各层投影到同一坐标系。器件只标中心，走线只画直线。板框和填充区只画可解析的闭合直线形状。重叠处可切换版本查看。图上点击任意线或点，可按网络或位号查表。&lt;/p&gt;
+&lt;/section&gt;
+&lt;section class=&quot;summary&quot;&gt;&lt;h2&gt;两版概况&lt;/h2&gt;&lt;p&gt;&lt;strong&gt;改前&lt;/strong&gt;　2 层 · 4 个器件 · 2 个网 · 10 条直线 · 0 个过孔&lt;br&gt;端子网名一致 8，不同 0，待确认 0，两侧未分网 0&lt;/p&gt;&lt;p&gt;&lt;strong&gt;改后&lt;/strong&gt;　2 层 · 4 个器件 · 2 个网 · 10 条直线 · 0 个过孔&lt;br&gt;端子网名一致 8，不同 0，待确认 0，两侧未分网 0&lt;/p&gt;
+&lt;p&gt;按位号可比 4 个器件。按规则、网络和位置等字段，改后多出 0 条未匹配的 PCB 违规明细。位置变化也可能导致重新计数。&lt;/p&gt;
+&lt;div class=&quot;notice&quot;&gt;本次未指定最小线宽，未执行用户线宽下限检查。&lt;/div&gt;&lt;p&gt;位移参考编辑器原点，坐标与线宽已换算为 mm。原生违规位置按原始字段显示。图层 ID 是编辑器标识，与层序不同。未检测到差异也不能据此放行。&lt;/p&gt;&lt;/section&gt;
+&lt;/div&gt;
+&lt;section&gt;&lt;h2&gt;变动与处理建议&lt;/h2&gt;
+&lt;div class=&quot;tools&quot;&gt;&lt;input type=&quot;search&quot; placeholder=&quot;输入位号、网络名、料号或关键词&quot; aria-label=&quot;搜索差异&quot; id=&quot;q&quot;&gt;
+&lt;button data-group=&quot;all&quot; aria-pressed=&quot;true&quot;&gt;全部 5&lt;/button&gt;&lt;button data-group=&quot;stop&quot; aria-pressed=&quot;false&quot;&gt;先处理 0&lt;/button&gt;&lt;button data-group=&quot;review&quot; aria-pressed=&quot;false&quot;&gt;需确认 0&lt;/button&gt;&lt;button data-group=&quot;change&quot; aria-pressed=&quot;false&quot;&gt;变动 3&lt;/button&gt;&lt;button data-group=&quot;cleared&quot; aria-pressed=&quot;false&quot;&gt;改后未见 2&lt;/button&gt;&lt;button id=&quot;clear&quot;&gt;重置&lt;/button&gt;&lt;/div&gt;
+&lt;p id=&quot;counts&quot; role=&quot;status&quot;&gt;共 5 条。按原生结果、位号与几何核对。新增和移除分别计数。&lt;/p&gt;
+&lt;table&gt;&lt;colgroup&gt;&lt;col style=&quot;width:10%&quot;&gt;&lt;col style=&quot;width:12%&quot;&gt;&lt;col style=&quot;width:16%&quot;&gt;&lt;col style=&quot;width:18%&quot;&gt;&lt;col style=&quot;width:18%&quot;&gt;&lt;col style=&quot;width:26%&quot;&gt;&lt;/colgroup&gt;
+&lt;thead&gt;&lt;tr&gt;&lt;th&gt;处理顺序&lt;/th&gt;&lt;th&gt;类别&lt;/th&gt;&lt;th&gt;对象&lt;/th&gt;&lt;th&gt;改前&lt;/th&gt;&lt;th&gt;改后&lt;/th&gt;&lt;th&gt;下一步&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+&lt;tbody&gt;&lt;tr data-level=&quot;change&quot;&gt;&lt;td&gt;&lt;b class=&quot;change&quot;&gt;变动&lt;/b&gt;&lt;/td&gt;&lt;td&gt;直线增加&lt;/td&gt;&lt;td&gt;BUS_B&lt;/td&gt;&lt;td&gt;—&lt;/td&gt;&lt;td&gt;图层 ID 1 · (8.37438, -19.177) mm → (8.37438, -13.97) mm · 宽 0.254 mm&lt;/td&gt;&lt;td&gt;检查分段、宽度、图层和接入点。请结合另一侧记录与 DRC 判断。&lt;/td&gt;&lt;/tr&gt;&lt;tr data-level=&quot;change&quot;&gt;&lt;td&gt;&lt;b class=&quot;change&quot;&gt;变动&lt;/b&gt;&lt;/td&gt;&lt;td&gt;直线移除&lt;/td&gt;&lt;td&gt;BUS_B&lt;/td&gt;&lt;td&gt;图层 ID 1 · (8.37438, -17.018) mm → (8.37438, -13.97) mm · 宽 0.254 mm&lt;/td&gt;&lt;td&gt;—&lt;/td&gt;&lt;td&gt;检查分段、宽度、图层和接入点。请结合另一侧记录与 DRC 判断。&lt;/td&gt;&lt;/tr&gt;&lt;tr data-level=&quot;change&quot;&gt;&lt;td&gt;&lt;b class=&quot;change&quot;&gt;变动&lt;/b&gt;&lt;/td&gt;&lt;td&gt;网络汇总&lt;/td&gt;&lt;td&gt;BUS_B&lt;/td&gt;&lt;td&gt;4 焊盘 · 0 个过孔 · 5 段直线 · 13.802577 mm&lt;/td&gt;&lt;td&gt;4 焊盘 · 0 个过孔 · 5 段直线 · 15.961577 mm&lt;/td&gt;&lt;td&gt;长度只累计直线。请核对改名、增删或重新分段，不能推断延时与电气连通。&lt;/td&gt;&lt;/tr&gt;&lt;tr data-level=&quot;cleared&quot;&gt;&lt;td&gt;&lt;b class=&quot;cleared&quot;&gt;改后未见&lt;/b&gt;&lt;/td&gt;&lt;td&gt;原生 DRC&lt;/td&gt;&lt;td&gt;Connection Error · BUS_B · No Connection · Common · (BUS_B): R3_2 · 原生位置 (32.966, -75.5) · BUS_B · [1]&lt;/td&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;0&lt;/td&gt;&lt;td&gt;改后未见原明细。依据类型、网络、引用和可用坐标匹配。需在专业版定位，不能据总数推断修复。&lt;/td&gt;&lt;/tr&gt;&lt;tr data-level=&quot;cleared&quot;&gt;&lt;td&gt;&lt;b class=&quot;cleared&quot;&gt;改后未见&lt;/b&gt;&lt;/td&gt;&lt;td&gt;原生 DRC&lt;/td&gt;&lt;td&gt;Connection Error · BUS_B · No Connection · Common · (BUS_B): e9 · 原生位置 (32.97, -61) · BUS_B · [1]&lt;/td&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;0&lt;/td&gt;&lt;td&gt;改后未见原明细。依据类型、网络、引用和可用坐标匹配。需在专业版定位，不能据总数推断修复。&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;
+&lt;/table&gt;&lt;/section&gt;
+&lt;footer&gt;DRC 指设计规则检查。变更表不验证整板电气功能、全部铜连接、阻抗、回流路径或可制造性。请保留来源工程，逐项核对授权范围及改版目的。报告包含本机工程数据，请勿直接公开。&lt;/footer&gt;
+&lt;/main&gt;
+&lt;script&gt;
+&quot;use strict&quot;;
+const q=document.getElementById(&quot;q&quot;), drawing=document.getElementById(&quot;drawing&quot;);
+const pieces=[...drawing.querySelectorAll(&quot;.piece&quot;)];
+const rows=Array.from(document.querySelectorAll(&quot;tbody tr&quot;));
+const names=Array.from(document.querySelectorAll(&quot;th&quot;),el=&gt;el.textContent);
+rows.forEach(row=&gt;Array.from(row.cells).forEach((c,i)=&gt;c.dataset.name=names[i]));
+let group=&quot;all&quot;,side=&quot;both&quot;;
+function changeSide(next){
+    drawing.dataset.side=next;
+    document.querySelectorAll(&quot;[data-mode]&quot;).forEach(el=&gt;el.setAttribute(&quot;aria-pressed&quot;,String(el.dataset.mode===next)));
+}
+function apply(all=false){
+    const search=all?&quot;&quot;:q.value.trim().toLowerCase();
+    let seen=0;
+    rows.forEach(row=&gt;{
+        const use=all||((group===&quot;all&quot;||row.dataset.level===group)&amp;&amp;row.textContent.toLowerCase().includes(search));
+        row.hidden=!use;
+        if(use)seen++;
+    });
+    document.getElementById(&quot;counts&quot;).textContent=rows.length?
+        &quot;显示 &quot;+seen+&quot; / &quot;+rows.length+&quot; 条。新增和移除分别计数。&quot;+(!seen?&quot;可重置筛选。&quot;:&quot;&quot;):
+        &quot;在当前可比范围内未发现差异。两版相同的问题仍需单独检查。&quot;;
+    document.querySelectorAll(&quot;[data-group]&quot;).forEach(el=&gt;el.setAttribute(&quot;aria-pressed&quot;,String(el.dataset.group===group)));
+    const hit=search&amp;&amp;pieces.some(el=&gt;el.dataset.key.toLowerCase().includes(search));
+    pieces.forEach(el=&gt;{
+        const yes=el.dataset.key.toLowerCase().includes(search);
+        el.classList.toggle(&quot;hit&quot;,Boolean(hit&amp;&amp;yes));
+        el.classList.toggle(&quot;dim&quot;,Boolean(hit&amp;&amp;!yes));
+    });
+}
+q.addEventListener(&quot;input&quot;,()=&gt;apply());
+drawing.addEventListener(&quot;click&quot;,event=&gt;{
+    const t=event.target.closest(&quot;[data-key]&quot;);
+    if(t){q.value=t.dataset.key;group=&quot;all&quot;;apply();q.focus()}
+});
+document.querySelectorAll(&quot;[data-group]&quot;).forEach(el=&gt;el.onclick=()=&gt;{group=el.dataset.group;apply()});
+document.querySelectorAll(&quot;[data-mode]&quot;).forEach(el=&gt;el.onclick=()=&gt;{side=el.dataset.mode;changeSide(side)});
+document.getElementById(&quot;clear&quot;).onclick=()=&gt;{group=&quot;all&quot;;q.value=&quot;&quot;;side=&quot;both&quot;;changeSide(side);apply()};
+document.getElementById(&quot;print&quot;).onclick=()=&gt;window.print();
+window.addEventListener(&quot;beforeprint&quot;,()=&gt;{changeSide(&quot;both&quot;);apply(true)});
+window.addEventListener(&quot;afterprint&quot;,()=&gt;{changeSide(side);apply()});
+apply();
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;
+"></iframe></section>
+<section id="panel-before" role="tabpanel" aria-labelledby="tab-before" hidden><iframe id="view-before" title="断线补回 · 量测改前" sandbox="allow-scripts allow-downloads allow-modals" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;zh-CN&quot;&gt;&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;meta name=&quot;referrer&quot; content=&quot;no-referrer&quot;&gt;
+&lt;meta http-equiv=&quot;Content-Security-Policy&quot; content=&quot;default-src &#x27;none&#x27;;style-src &#x27;unsafe-inline&#x27;;script-src &#x27;sha256-vlHLrh7xb73lEvwqNXai22SIFlanvCmCvKOoHMLqH7A=&#x27;;base-uri &#x27;none&#x27;;form-action &#x27;none&#x27;&quot;&gt;
+&lt;title&gt;智绘 PCB · 焊盘间走线&lt;/title&gt;
+&lt;style&gt;
+:root{--ink:#132f44;--note:#4c697c;--line:#d4e0e7;--paper:white;--teal:#006d60}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:#f1f5f8;font:15px/1.55 &quot;Segoe UI&quot;,&quot;Microsoft YaHei UI&quot;,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+button,input,select{font:inherit;color:inherit;background:white;border-radius:7px;border:1px solid #bccfd9;padding:8px 11px;min-width:0;max-width:100%}
+button{font-size:14px;font-weight:600;cursor:pointer}button:hover{border-color:var(--teal);color:var(--teal)}button:disabled{opacity:.55;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #44b9ae;outline-offset:2px}
+header{background:#0e293d;color:white}
+header&gt;div,main{width:min(1370px,95%);margin:auto}
+header&gt;div,.row,.tools,.key,.cap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header&gt;div,.row,.cap{justify-content:space-between}
+header&gt;div{min-height:59px}header b{font-size:17px;color:#96f2da}header small{color:#d3e7ef}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(23px,2.3vw,31px);letter-spacing:.02em}h2{font-size:18px}h3{font-size:15px}
+main{padding:20px 0 32px}
+#title,#meta,.minor,footer,.key{font-size:13px;color:var(--note)}
+#title{margin-top:3px}
+#save{background:var(--teal);color:white;border-color:var(--teal)}
+.workspace{display:grid;grid-template-columns:306px minmax(0,1fr);gap:16px;align-items:start;margin-top:17px}
+.panel,.stats div{border-radius:12px;background:white;border:1px solid var(--line);padding:17px 19px;min-width:0}
+aside h2{margin-bottom:13px}aside label{display:block;font-size:14px;font-weight:600}
+.pick{min-width:0;grid-template-columns:minmax(0,1fr);margin-top:12px;display:grid;gap:5px}
+.pick input,.pick select{width:100%;font-size:14px;min-height:39px;font-weight:400}
+#search{margin-bottom:2px;background:#f5f9fa}
+#counter{color:var(--note);font-size:12px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}.pair label{margin-top:4px}
+#swap{border:0;background:#eaf4f2;color:var(--teal);padding:4px 10px;font-size:13px}
+hr{margin:18px 0;border:none;border-top:1px solid var(--line)}
+.limits{display:grid;gap:8px;margin:10px 0}
+.limits label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:500}
+.limits input{width:105px;padding:6px 9px;font-size:14px}
+input[aria-invalid=true]{border-color:#b94320;background:#fff2ea}
+#invalid{color:#a0391b;font-size:13px;margin-top:8px}
+#restore{padding:4px 8px;font-size:13px}
+#result{min-width:0}
+.banner{border:1px solid #b3e2d6;background:#e5f6f1;color:#07584e;border-radius:12px;padding:13px 17px}
+.banner[data-status=stop]{background:#fff0eb;border-color:#f5c6b7;color:#922e1b}
+.banner[data-status=review]{background:#fff6de;border-color:#f5d492;color:#704508}
+.banner p{font-size:14px;margin-top:3px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+.stats div{padding:12px 15px}
+.stats span{display:block;color:var(--note);font-size:13px}
+.stats strong{display:block;font-size:clamp(18px,1.65vw,26px);font-weight:650;margin-top:3px;line-height:1.25}
+.stats .over strong{color:#b03218}
+.stats small{font-size:13px;margin-left:4px;font-weight:500}
+.plot{padding:15px 16px}
+.key{gap:7px 14px}.key i{display:inline-block;border-radius:2px;width:16px;height:4px;vertical-align:middle;background:#088777;margin-right:5px}
+.key i.alt{background:#bb6112}.key i.other{background:#92aab9}.key i.jump{height:11px;width:11px;border-radius:50%;background:white;border:2px solid #6149a2}
+svg{border-radius:9px;background-color:#f5f9fb;background-image:radial-gradient(#d5e2e9 .8px,transparent .9px);background-size:17px 17px;width:100%;height:clamp(230px,32vh,365px);display:block;margin:11px 0 9px}
+svg text{font:600 13px &quot;Segoe UI&quot;,&quot;Microsoft YaHei UI&quot;,sans-serif;fill:#153449;stroke:#fff;stroke-width:4px;paint-order:stroke;stroke-linejoin:round;pointer-events:none}
+svg .pad{cursor:pointer}svg .pad:hover circle{stroke:#d57924;stroke-width:3px}
+#picked{font-weight:600;color:var(--teal)}
+#hint{font-size:13px;margin-top:6px;color:var(--note)}
+#review{margin-top:12px;padding:12px 17px;font-size:14px}
+ul{margin:5px 0;padding-left:20px}li{margin-top:3px}
+#details{margin-top:14px}#details p{margin:4px 0 11px}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:9px;border-bottom:1px solid var(--line)}
+th{font-size:13px;background:#eaf2f6;position:sticky;top:0}
+td button{padding:3px 10px}
+tr.active td{background:#e0f4ef}
+tr.active button{background:var(--teal);border-color:var(--teal);color:white}
+footer{margin-top:16px}
+@media screen and (max-width:1060px){
+.workspace{grid-template-columns:269px minmax(0,1fr);gap:11px}
+.panel{padding:14px}.stats div{padding:10px}.stats{gap:7px}
+.stats strong{font-size:18px}
+}
+@media screen and (max-width:850px){
+.workspace{grid-template-columns:1fr}
+.pair{display:grid;grid-template-columns:1fr 1fr}
+.limits{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.limits label{display:grid;gap:4px}.limits input{width:100%}aside h2{margin-bottom:5px}
+.pick{margin-top:5px}hr{margin:12px 0}header&gt;div{padding:9px 0;gap:3px}
+svg{height:240px}
+}
+@media screen and (max-width:660px){
+.stats{grid-template-columns:1fr 1fr}
+table,tbody,tr,td{display:block}colgroup,thead{display:none}
+td{display:grid;grid-template-columns:35% 1fr;align-items:center;padding:5px;border:0}
+td:before{content:attr(data-col);color:var(--note);font-size:13px}
+tr{border-bottom:1px solid var(--line);padding:6px 0}
+td button{justify-self:start}
+h2{font-size:16px}.pair label{min-width:0}.limits label{font-size:12px}
+.tools button{font-size:13px;padding:6px 9px}
+}
+@page{size:A4 landscape;margin:10mm}
+@media print{
+*{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+header,button,input,select,aside,.tools,#hint{display:none!important}
+body{background:white;font-size:11pt}main{width:100%;padding:0}h1{font-size:19pt}
+.workspace{display:block;margin-top:7px}
+#result,.stats,.plot,#review,.banner,tr{break-inside:avoid}
+.stats,.plot,.stats div,#review,.banner{padding:6px;margin:4px 0}
+#details{padding:5px;border:none}th{position:static}td,th{font-size:9pt;padding:6px}
+td button{display:inline!important;background:none!important;color:inherit!important;border:0;padding:0}
+svg{height:196px}.stats strong{font-size:16pt}thead{display:table-header-group}
+}
+&lt;/style&gt;&lt;/head&gt;
+&lt;body&gt;
+&lt;header&gt;&lt;div&gt;&lt;b&gt;智绘 PCB　/　走线量测&lt;/b&gt;&lt;small&gt;本机只读　·　中心线示意&lt;/small&gt;&lt;/div&gt;&lt;/header&gt;
+&lt;main&gt;
+&lt;div class=&quot;row&quot;&gt;&lt;div&gt;&lt;h1&gt;两个焊盘之间，线走了多远&lt;/h1&gt;&lt;p id=&quot;title&quot;&gt;&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;tools&quot;&gt;&lt;button id=&quot;print&quot;&gt;打印当前路径&lt;/button&gt;&lt;button id=&quot;save&quot;&gt;保存量测记录&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;noscript&gt;请启用本地脚本后进行量测。&lt;/noscript&gt;
+&lt;div class=&quot;workspace&quot;&gt;
+&lt;aside class=&quot;panel&quot;&gt;
+&lt;h2&gt;选择网络和两端&lt;/h2&gt;
+&lt;div class=&quot;pick&quot;&gt;&lt;label for=&quot;search&quot;&gt;网络或位号&lt;/label&gt;&lt;input id=&quot;search&quot; type=&quot;search&quot; placeholder=&quot;搜索，如 C1 或 VDD33&quot;&gt;&lt;select id=&quot;net&quot; aria-label=&quot;选择网络&quot;&gt;&lt;/select&gt;&lt;/div&gt;
+&lt;p id=&quot;counter&quot;&gt;&lt;/p&gt;
+&lt;div class=&quot;cap&quot;&gt;&lt;h3&gt;焊盘&lt;/h3&gt;&lt;button id=&quot;swap&quot;&gt;交换起终点&lt;/button&gt;&lt;/div&gt;
+&lt;div class=&quot;pair&quot;&gt;&lt;label class=&quot;pick&quot;&gt;起点&lt;select id=&quot;from&quot;&gt;&lt;/select&gt;&lt;/label&gt;&lt;label class=&quot;pick&quot;&gt;终点&lt;select id=&quot;to&quot;&gt;&lt;/select&gt;&lt;/label&gt;&lt;/div&gt;
+&lt;hr&gt;
+&lt;div class=&quot;cap&quot;&gt;&lt;h3&gt;路径条件 · 可选&lt;/h3&gt;&lt;button id=&quot;restore&quot;&gt;重置&lt;/button&gt;&lt;/div&gt;
+&lt;div class=&quot;limits&quot;&gt;
+&lt;label&gt;长度上限 mm&lt;input type=&quot;text&quot; id=&quot;length&quot; maxlength=&quot;14&quot; inputmode=&quot;decimal&quot; placeholder=&quot;不限&quot;&gt;&lt;/label&gt;
+&lt;label&gt;最小线宽 mm&lt;input type=&quot;text&quot; id=&quot;width&quot; maxlength=&quot;16&quot; inputmode=&quot;decimal&quot; placeholder=&quot;不限&quot;&gt;&lt;/label&gt;
+&lt;label&gt;跨层过孔上限&lt;input type=&quot;text&quot; id=&quot;vias&quot; maxlength=&quot;6&quot; inputmode=&quot;numeric&quot; placeholder=&quot;不限&quot;&gt;&lt;/label&gt;
+&lt;/div&gt;
+&lt;p class=&quot;minor&quot;&gt;只填项目明确要求。条件随网络切换保留，重置可恢复初始选项。&lt;/p&gt;
+&lt;p id=&quot;invalid&quot; role=&quot;alert&quot; hidden&gt;&lt;/p&gt;
+&lt;/aside&gt;
+&lt;div id=&quot;result&quot;&gt;
+&lt;section class=&quot;banner&quot; id=&quot;summary&quot; aria-live=&quot;polite&quot;&gt;&lt;h2 id=&quot;headline&quot;&gt;&lt;/h2&gt;&lt;p id=&quot;detail&quot;&gt;&lt;/p&gt;&lt;/section&gt;
+&lt;div class=&quot;stats&quot; id=&quot;stats&quot;&gt;&lt;/div&gt;
+&lt;section class=&quot;panel plot&quot;&gt;
+&lt;div class=&quot;cap&quot;&gt;&lt;h2 id=&quot;netTitle&quot; style=&quot;min-width:0&quot;&gt;&lt;/h2&gt;&lt;div class=&quot;key&quot;&gt;&lt;span&gt;&lt;i&gt;&lt;/i&gt;选中路径&lt;/span&gt;&lt;span&gt;&lt;i class=&quot;alt&quot;&gt;&lt;/i&gt;换层后或定位&lt;/span&gt;&lt;span&gt;&lt;i class=&quot;other&quot;&gt;&lt;/i&gt;其他直线&lt;/span&gt;&lt;span&gt;&lt;i class=&quot;jump&quot;&gt;&lt;/i&gt;通孔&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;svg id=&quot;map&quot; role=&quot;img&quot; aria-label=&quot;网络投影与测量路径&quot;&gt;&lt;/svg&gt;
+&lt;div id=&quot;picked&quot;&gt;&lt;/div&gt;
+&lt;p id=&quot;meta&quot;&gt;&lt;/p&gt;
+&lt;p id=&quot;hint&quot;&gt;选起点后，可点图上其他焊盘换终点。各层投影可能重叠，线宽、焊盘与孔径仅为标记。&lt;/p&gt;
+&lt;/section&gt;
+&lt;section id=&quot;review&quot; class=&quot;panel&quot;&gt;&lt;h3&gt;需要核对的内容&lt;/h3&gt;&lt;ul id=&quot;notes&quot;&gt;&lt;/ul&gt;&lt;/section&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;section id=&quot;details&quot; class=&quot;panel&quot; hidden&gt;&lt;h2&gt;沿线明细&lt;/h2&gt;&lt;p class=&quot;minor&quot;&gt;点序号在图上定位。坐标与长度以 mm 显示，图层 ID 为编辑器编号。分支和交点会把一根直线拆成多行。&lt;/p&gt;
+&lt;table&gt;&lt;colgroup&gt;&lt;col style=&quot;width:8%&quot;&gt;&lt;col style=&quot;width:11%&quot;&gt;&lt;col style=&quot;width:22%&quot;&gt;&lt;col style=&quot;width:22%&quot;&gt;&lt;col style=&quot;width:12%&quot;&gt;&lt;col style=&quot;width:12%&quot;&gt;&lt;col style=&quot;width:13%&quot;&gt;&lt;/colgroup&gt;
+&lt;thead&gt;&lt;tr&gt;&lt;th&gt;定位&lt;/th&gt;&lt;th&gt;图层 ID&lt;/th&gt;&lt;th&gt;起点&lt;/th&gt;&lt;th&gt;终点&lt;/th&gt;&lt;th&gt;长度&lt;/th&gt;&lt;th&gt;线宽&lt;/th&gt;&lt;th&gt;起点标记&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/section&gt;
+&lt;footer&gt;先累计各段，再按 0.000001 mm 舍入总长并比较长度条件。显示精度不代表测量准确度。长度仅累计可识别的直线中心线，不包括过孔纵深、圆弧和铜面。端点取焊盘中心，接在线边或焊盘边缘可能无法识别。实际连通性请回编辑器核实。不能由此推断电气功能、时延、阻抗或生产适用性。报告和下载的记录可能含本机工程资料，请自行保管。&lt;/footer&gt;
+&lt;/main&gt;
+&lt;script&gt;&quot;use strict&quot;;
+const snapshot=JSON.parse(&quot;{\&quot;schema\&quot;:1,\&quot;nets\&quot;:[{\&quot;name\&quot;:\&quot;BUS_A\&quot;,\&quot;nodes\&quot;:[{\&quot;x\&quot;:250.0,\&quot;y\&quot;:-135.0,\&quot;layer\&quot;:null,\&quot;kind\&quot;:\&quot;pad\&quot;,\&quot;degree\&quot;:1},{\&quot;x\&quot;:270.3,\&quot;y\&quot;:-345.0,\&quot;layer\&quot;:1,\&quot;kind\&quot;:\&quot;point\&quot;,\&quot;degree\&quot;:2},{\&quot;x\&quot;:270.3,\&quot;y\&quot;:-550.0,\&quot;layer\&quot;:1,\&quot;kind\&quot;:\&quot;point\&quot;,\&quot;degree\&quot;:2},{\&quot;x\&quot;:270.3,\&quot;y\&quot;:-755.0,\&quot;layer\&quot;:1,\&quot;kind\&quot;:\&quot;point\&quot;,\&quot;degree\&quot;:1},{\&quot;x\&quot;:250.0,\&quot;y\&quot;:-223.0,\&quot;layer\&quot;:1,\&quot;kind\&quot;:\&quot;point\&quot;,\&quot;degree\&quot;:2},{\&quot;x\&quot;:270.3,\&quot;y\&quot;:-243.3,\&quot;layer\&quot;:1,\&quot;kind\&quot;:\&quot;point\&quot;,\&quot;degree\&quot;:2}],\&quot;edges\&quot;:[{\&quot;a\&quot;:4,\&quot;b\&quot;:0,\&quot;layer\&quot;:1,\&quot;width\&quot;:0.254,\&quot;length_pm\&quot;:2235200000,\&quot;bridge\&quot;:true},{\&quot;a\&quot;:4,\&quot;b\&quot;:5,\&quot;layer\&quot;:1,\&quot;width\&quot;:0.254,\&quot;length_pm\&quot;:729196797,\&quot;bridge\&quot;:true},{\&quot;a\&quot;:1,\&quot;b\&quot;:5,\&quot;layer\&quot;:1,\&quot;width\&quot;:0.254,\&quot;length_pm\&quot;:2583180000,\&quot;bridge\&quot;:true},{\&quot;a\&quot;:2,\&quot;b\&quot;:1,\&quot;layer\&quot;:1,\&quot;width\&quot;:0.254,\&quot;length_pm\&quot;:5207000000,\&quot;bridge\&quot;:true},{\&quot;a\&quot;:3,\&quot;b\&quot;:2,\&quot;layer\&quot;:1,\&quot;width\&quot;:0.254,\&quot;length_pm\&quot;:5207000000,\&quot;bridge\&quot;:true}],\&quot;pins\&quot;:[{\&quot;ref\&quot;:\&quot;J1\&quot;,\&quot;pin\&quot;:\&quot;1\&quot;,\&quot;node\&quot;:0,\&quot;layer\&quot;:null,\&quot;state\&quot;:\&quot;same\&quot;},{\&quot;ref\&quot;:\&quot;R1\&quot;,\&quot;pin\&quot;:\&quot;1\&quot;,\&quot;node\&quot;:1,\&quot;layer\&quot;:1,\&quot;state\&quot;:\&quot;same\&quot;},{\&quot;ref\&quot;:\&quot;R2\&quot;,\&quot;pin\&quot;:\&quot;1\&quot;,\&quot;node\&quot;:2,\&quot;layer\&quot;:1,\&quot;state\&quot;:\&quot;same\&quot;},{\&quot;ref\&quot;:\&quot;R3\&quot;,\&quot;pin\&quot;:\&quot;1\&quot;,\&quot;node\&quot;:3,\&quot;layer\&quot;:1,\&quot;state\&quot;:\&quot;same\&quot;}],\&quot;reasons\&quot;:[],\&quot;limited\&quot;:false,\&quot;issues\&quot;:[],\&quot;tracks\&quot;:5},{\&quot;name\&quot;:\&quot;BUS_B\&quot;,\&quot;nodes\&quot;:[{\&quot;x\&quot;:350.0,\&quot;y\&quot;:-135.0,\&quot;layer\&quot;:null,\&quot;kind\&quot;:\&quot;pad\&quot;,\&quot;degree\&quot;:1},{\&quot;x\&quot;:329.7,\&quot;y\&quot;:-345.0,\&quot;layer\&quot;:1,\&quot;kind\&quot;:\&quot;point\&quot;,\&quot;degree\&quot;:2},{\&quot;x\&quot;:329.7,\&quot;y\&quot;:-550.0,\&quot;layer\&quot;:1,\&quot;kind\&quot;:\&quot;point\&quot;,\&quot;degree\&quot;:2},{\&quot;x\&quot;:329.7,\&quot;y\&quot;:-755.0,\&quot;layer\&quot;:1,\&quot;kind\&quot;:\&quot;point\&quot;,\&quot;degree\&quot;:0},{\&quot;x\&quot;:350.0,\&quot;y\&quot;:-223.0,\&quot;layer\&quot;:1,\&quot;kind\&quot;:\&quot;point\&quot;,\&quot;degree\&quot;:2},{\&quot;x\&quot;:329.7,\&quot;y\&quot;:-243.3,\&quot;layer\&quot;:1,\&quot;kind\&quot;:\&quot;point\&quot;,\&quot;degree\&quot;:2},{\&quot;x\&quot;:329.7,\&quot;y\&quot;:-670.0,\&quot;layer\&quot;:1,\&quot;kind\&quot;:\&quot;point\&quot;,\&quot;degree\&quot;:1}],\&quot;edges\&quot;:[{\&quot;a\&quot;:4,\&quot;b\&quot;:0,\&quot;layer\&quot;:1,\&quot;width\&quot;:0.254,\&quot;length_pm\&quot;:2235200000,\&quot;bridge\&quot;:true},{\&quot;a\&quot;:5,\&quot;b\&quot;:4,\&quot;layer\&quot;:1,\&quot;width\&quot;:0.254,\&quot;length_pm\&quot;:729196797,\&quot;bridge\&quot;:true},{\&quot;a\&quot;:1,\&quot;b\&quot;:5,\&quot;layer\&quot;:1,\&quot;width\&quot;:0.254,\&quot;length_pm\&quot;:2583180000,\&quot;bridge\&quot;:true},{\&quot;a\&quot;:2,\&quot;b\&quot;:1,\&quot;layer\&quot;:1,\&quot;width\&quot;:0.254,\&quot;length_pm\&quot;:5207000000,\&quot;bridge\&quot;:true},{\&quot;a\&quot;:6,\&quot;b\&quot;:2,\&quot;layer\&quot;:1,\&quot;width\&quot;:0.254,\&quot;length_pm\&quot;:3048000000,\&quot;bridge\&quot;:true}],\&quot;pins\&quot;:[{\&quot;ref\&quot;:\&quot;J1\&quot;,\&quot;pin\&quot;:\&quot;2\&quot;,\&quot;node\&quot;:0,\&quot;layer\&quot;:null,\&quot;state\&quot;:\&quot;same\&quot;},{\&quot;ref\&quot;:\&quot;R1\&quot;,\&quot;pin\&quot;:\&quot;2\&quot;,\&quot;node\&quot;:1,\&quot;layer\&quot;:1,\&quot;state\&quot;:\&quot;same\&quot;},{\&quot;ref\&quot;:\&quot;R2\&quot;,\&quot;pin\&quot;:\&quot;2\&quot;,\&quot;node\&quot;:2,\&quot;layer\&quot;:1,\&quot;state\&quot;:\&quot;same\&quot;},{\&quot;ref\&quot;:\&quot;R3\&quot;,\&quot;pin\&quot;:\&quot;2\&quot;,\&quot;node\&quot;:3,\&quot;layer\&quot;:1,\&quot;state\&quot;:\&quot;same\&quot;}],\&quot;reasons\&quot;:[],\&quot;limited\&quot;:false,\&quot;issues\&quot;:[\&quot;Connection Error \\u00b7 No Connection \\u00b7 (BUS_B): R3_2\&quot;,\&quot;Connection Error \\u00b7 No Connection \\u00b7 (BUS_B): e9\&quot;],\&quot;tracks\&quot;:5}],\&quot;drc\&quot;:2,\&quot;layers\&quot;:[1,2],\&quot;notes\&quot;:[],\&quot;unit\&quot;:\&quot;mil\&quot;,\&quot;scope\&quot;:\&quot;\\u4ec5\\u9650\\u53ef\\u89c1\\u76f4\\u7ebf\\u7684\\u5e73\\u9762\\u4e2d\\u5fc3\\u7ebf\\uff0c\\u4e0d\\u9a8c\\u8bc1\\u94dc\\u8fde\\u63a5\\u3001\\u5ef6\\u65f6\\u3001\\u963b\\u6297\\u6216\\u751f\\u4ea7\\u9002\\u7528\\u6027\&quot;,\&quot;title\&quot;:\&quot;\\u6539\\u524d \\u00b7 \\u6559\\u5b66\\u6837\\u677f \\u00b7 case03/F3\&quot;,\&quot;initial\&quot;:[1,0,3],\&quot;limits\&quot;:{\&quot;length\&quot;:null,\&quot;width\&quot;:null,\&quot;vias\&quot;:null}}&quot;);
+const $=id=&gt;document.getElementById(id);
+const nets=snapshot.nets;
+const value=(id,text)=&gt;$(id).textContent=text;
+const label=p=&gt;p.ref+&quot; · &quot;+p.pin;
+const num=(x,places=6)=&gt;Number(x.toFixed(places)).toString();
+// 小于 0.0000001 的合法线宽也按普通小数回填，避免重置时变成不接受的科学计数法。
+const widthText=x=&gt;x.toFixed(8).replace(/0+$/,&quot;&quot;).replace(/\.$/,&quot;&quot;);
+const pt=p=&gt;&quot;(&quot;+num(p.x*.0254)+&quot;, &quot;+num(p.y*.0254)+&quot;)&quot;;
+const option=(select,text,key)=&gt;select.add(new Option(text,String(key)));
+const names={length:&quot;长度上限&quot;,width:&quot;最小线宽&quot;,vias:&quot;跨层过孔上限&quot;};
+const fields=Object.keys(names);
+let net=null,reading=null,focused=-1;
+const byQuery=nets.map(g=&gt;[g.name,...g.pins.map(p=&gt;p.ref)].join(&quot;\n&quot;).toLowerCase());
+
+function inputLimits(){
+    const limits={},errors=[];
+    for(const k of fields){
+        const s=$(k).value.trim();
+        const mm=k===&quot;width&quot;?/^(?:[0-9]{1,6}(?:\.[0-9]{1,8})?|\.[0-9]{1,8})$/:/^(?:[0-9]{1,6}(?:\.[0-9]{1,6})?|\.[0-9]{1,6})$/;
+        const valid=!s||(k===&quot;vias&quot;?/^[0-9]{1,6}$/.test(s):mm.test(s)&amp;&amp;Number(s)&gt;0);
+        $(k).setAttribute(&quot;aria-invalid&quot;,String(!valid));
+        if(!valid)errors.push(names[k]);
+        limits[k]=s?Number(s):null;
+    }
+    $(&quot;invalid&quot;).hidden=!errors.length;
+    value(&quot;invalid&quot;,errors.length?errors.join(&quot;、&quot;)+&quot;格式有误。毫米数填正数，长度最多六位小数，线宽最多八位。孔数填非负整数。&quot;:&quot;&quot;);
+    return errors.length?null:limits;
+}
+function chooseNet(preferred,a,b){
+    const q=$(&quot;search&quot;).value.trim().toLowerCase();
+    $(&quot;net&quot;).replaceChildren();
+    for(let i=0;i&lt;nets.length;i++){
+        if(!byQuery[i].includes(q))continue;
+        const g=nets[i];
+        option($(&quot;net&quot;),g.name+&quot;　·　&quot;+g.pins.length+&quot; 个焊盘&quot;+(g.issues.length?&quot;　有违规&quot;:&quot;&quot;),i);
+    }
+    const sel=$(&quot;net&quot;);
+    if([...sel.options].some(o=&gt;o.value===String(preferred)))sel.value=String(preferred);
+    value(&quot;counter&quot;,&quot;显示 &quot;+sel.length+&quot; / &quot;+nets.length+&quot; 个网络&quot;);
+    sel.disabled=!sel.length;
+    if(a===undefined&amp;&amp;net&amp;&amp;sel.value!==&quot;&quot;&amp;&amp;nets[Number(sel.value)]===net){
+        a=$(&quot;from&quot;).selectedIndex;
+        b=$(&quot;to&quot;).selectedIndex;
+    }
+    choosePair(a,b);
+}
+function choosePair(a,b){
+    net=$(&quot;net&quot;).value===&quot;&quot;?null:nets[Number($(&quot;net&quot;).value)];
+    for(const k of [&quot;from&quot;,&quot;to&quot;]){
+        const sel=$(k);
+        sel.replaceChildren();
+        if(net)net.pins.forEach((p,i)=&gt;option(sel,label(p)+(p.state===&quot;same&quot;?&quot;&quot;:&quot;　待核对&quot;),i));
+        sel.disabled=sel.length&lt;2;
+    }
+    $(&quot;swap&quot;).disabled=$(&quot;from&quot;).disabled;
+    $(&quot;from&quot;).selectedIndex=a??0;
+    $(&quot;to&quot;).selectedIndex=b??$(&quot;to&quot;).length-1;
+    refresh();
+}
+function reset(){
+    $(&quot;search&quot;).value=&quot;&quot;;
+    for(const k of fields){
+        const x=snapshot.limits[k];
+        $(k).value=x===null?&quot;&quot;:k===&quot;width&quot;?widthText(x):x;
+    }
+    chooseNet(...(snapshot.initial||[]));
+}
+function walk(adj,start){
+    const queue=[start],prev=new Map([[start,null]]);
+    for(let head=0;head&lt;queue.length;head++){
+        const u=queue[head];
+        for(const [v,k] of adj[u])if(!prev.has(v)){
+            prev.set(v,[u,k]);
+            queue.push(v);
+        }
+    }
+    return prev;
+}
+function nearest(nodes,adj,first,second){
+    const right=walk(adj,second);
+    if(first.size*right.size&gt;1e5)return null;
+    const ordered=m=&gt;[...m.keys()].sort((a,b)=&gt;a-b);
+    const dest=ordered(right);
+    let best=null;
+    for(const a of ordered(first))for(const b of dest){
+        const u=nodes[a],v=nodes[b];
+        if(u.layer!==null&amp;&amp;v.layer!==null&amp;&amp;u.layer!==v.layer)continue;
+        const distance=Math.round(Math.hypot(u.x-v.x,u.y-v.y)*25400);
+        if(!distance)return null;
+        if(!best||distance&lt;best.distance)best={a,b,distance};
+    }
+    return best;
+}
+function solve(g,a,b,limits){
+    const {nodes,pins,edges,issues,reasons}=g;
+    const r={net:g.name,kind:&quot;unknown&quot;,status:issues.length?&quot;stop&quot;:&quot;review&quot;,limits,over:[],steps:[],
+        length_mm:null,minimum_mm:null,via_count:null,changes:null,branches:null,hint:null,reasons,issues};
+    if(a&lt;0||b&lt;0||a===b||g.limited)return r;
+    const endpoints=[pins[a],pins[b]];
+    r.endpoints=endpoints;
+    if(endpoints.some(p=&gt;p.state!==&quot;same&quot;)){
+        if(endpoints.some(p=&gt;p.state===&quot;different&quot;))r.status=&quot;stop&quot;;
+        r.kind=&quot;pin&quot;;
+        return r;
+    }
+    const u=pins[a].node,v=pins[b].node;
+    if(u===v){r.kind=&quot;coincident&quot;;return r}
+    const adj=nodes.map(()=&gt;[]);
+    edges.forEach((edge,k)=&gt;{
+        adj[edge.a].push([edge.b,k]);
+        adj[edge.b].push([edge.a,k]);
+    });
+    const prev=walk(adj,u);
+    if(!prev.has(v)){
+        r.kind=&quot;missing&quot;;
+        r.hint=nearest(nodes,adj,prev,v);
+        return r;
+    }
+    const vertices=[v],steps=[];
+    let here=v;
+    while(here!==u){
+        const [last,k]=prev.get(here);
+        if(!edges[k].bridge){r.kind=&quot;ambiguous&quot;;return r}
+        vertices.push(last);
+        steps.push(k);
+        here=last;
+    }
+    r.steps=steps.reverse();
+    r.vertices=vertices.reverse();
+    r.kind=&quot;unique&quot;;
+    const path=steps.map(i=&gt;edges[i]);
+    r.length_mm=Number((path.reduce((x,e)=&gt;x+BigInt(e.length_pm),0n)+500n)/1000n)/1e6;
+    r.minimum_mm=path.every(e=&gt;e.width!==null)?Math.min(...path.map(e=&gt;e.width)):null;
+    r.via_count=0;
+    r.changes=0;
+    r.branches=vertices.filter(i=&gt;nodes[i].degree&gt;2).length;
+    for(let i=1;i&lt;path.length;i++){
+        if(path[i].layer!==path[i-1].layer){
+            r.changes++;
+            if(nodes[vertices[i]].kind===&quot;via&quot;)r.via_count++;
+        }
+    }
+    for(const [p,e] of [[pins[a],path[0]],[pins[b],path.at(-1)]]){
+        if(p.layer!==null&amp;&amp;p.layer!==e.layer){
+            r.changes++;
+            if(nodes[p.node].kind===&quot;via&quot;)r.via_count++;
+        }
+    }
+    const knownWidth=Math.min(...path.filter(e=&gt;e.width!==null).map(e=&gt;e.width));
+    for(const [k,v] of [[&quot;length&quot;,r.length_mm],[&quot;width&quot;,knownWidth],[&quot;vias&quot;,r.via_count]]){
+        if(v!==null&amp;&amp;limits[k]!==null&amp;&amp;(k===&quot;width&quot;?v&lt;limits[k]:v&gt;limits[k]))r.over.push(k);
+    }
+    if(r.over.length)r.status=&quot;stop&quot;;
+    else if(!issues.length&amp;&amp;!reasons.length)r.status=&quot;info&quot;;
+    return r;
+}
+
+function explain(r){
+    const k=r.kind;
+    let main=&quot;&quot;,detail=&quot;&quot;;
+    if(k===&quot;missing&quot;){
+        main=&quot;两端之间没有找到完整的直线中心线&quot;;
+        detail=r.hint?&quot;橙色虚线标出两侧已读顶点的最近位置。顶点间直线距离 &quot;+num(r.hint.distance/1e6)+&quot; mm。线宽和焊盘外缘未计入，不能当作铜边间隙。&quot;:
+            &quot;请回到编辑器检查换层、弧线、焊盘边缘、铜面和原生报错。&quot;;
+    }else if(k===&quot;pin&quot;){
+        main=&quot;两端的原理图与焊盘对应关系需核实&quot;;
+        detail=&quot;请先核对端子编号、同号焊盘和网名，再判断走线。&quot;;
+    }else if(k===&quot;ambiguous&quot;){
+        main=&quot;两端间存在多条路线&quot;;
+        detail=&quot;环路或重叠线可产生多种读数。请缩小到不含歧义的两端，未取最短路径作结论。&quot;;
+    }else if(k===&quot;coincident&quot;){
+        main=&quot;两端落在同一读数点&quot;;
+        detail=&quot;请查重叠焊盘、叠放器件和孔结构，不能据此报告零长度。&quot;;
+    }else if(k===&quot;unique&quot;){
+        main=r.over.length?&quot;选中路径超出本次条件&quot;:r.status===&quot;info&quot;?&quot;找到一条可复核的中心线路径&quot;:&quot;找到一条中心线路径，仍需回图确认&quot;;
+        detail=r.over.length?&quot;不满足 &quot;+r.over.map(k=&gt;names[k]).join(&quot;、&quot;)+&quot;。请核对本次输入、层序和实际工艺。&quot;:
+            r.steps.length+&quot; 段直线，路径经过 &quot;+r.branches+&quot; 个分支点。未把旁支加入长度，也未计入过孔纵深。&quot;;
+    }else{
+        main=net.limited?&quot;当前网络规模超出量测范围&quot;:&quot;请选择两个不同的焊盘&quot;;
+        detail=net.pins.length&lt;2?&quot;本网络没有两个可选的器件焊盘，可换一个网络。&quot;:&quot;没有足够依据时不提供数值。&quot;;
+    }
+    if(r.issues.length)main=&quot;原生违规 &quot;+r.issues.length+&quot; 条　·　&quot;+main;
+    $(&quot;summary&quot;).dataset.status=r.status;
+    value(&quot;headline&quot;,main);
+    value(&quot;detail&quot;,detail);
+    const notes=[...r.issues,...r.reasons];
+    if(r.kind===&quot;unique&quot;&amp;&amp;r.minimum_mm===null&amp;&amp;r.limits.width!==null)notes.push(&quot;部分宽度缺失，已知窄段仍计入超限。请逐段复核最小线宽。&quot;);
+    if(snapshot.drc&gt;r.issues.length)notes.push(&quot;整板共 &quot;+snapshot.drc+&quot; 条 PCB 违规，当前网络仅列可明确关联的明细。&quot;);
+    if(r.kind===&quot;missing&quot;)notes.push(&quot;中心线未接上不能单独证明物理断线。请查看编辑器中的原生违规和实际铜连接。&quot;);
+    if(r.changes)notes.push(&quot;换层次数包括多层焊盘换层。跨层过孔数只统计在通孔处发生的换层。&quot;);
+    if(!notes.length&amp;&amp;r.kind===&quot;unique&quot;)notes.push(&quot;可见直线满足唯一性检查。请独立复核原理图、铜连接、约束来源与实际制造文件。&quot;);
+    if(!notes.length)notes.push(&quot;当前条件无法得到唯一读数，请核实所选端点和网络。&quot;);
+    $(&quot;notes&quot;).replaceChildren();
+    for(const t of notes){
+        const x=document.createElement(&quot;li&quot;);x.textContent=t;$(&quot;notes&quot;).append(x);
+    }
+}
+
+function html(tag,s,parent){
+    const el=document.createElement(tag);
+    el.textContent=s;
+    parent.append(el);
+    return el;
+}
+function draw(){
+    const svg=$(&quot;map&quot;);
+    svg.replaceChildren();
+    if(!net||!reading||net.limited)return;
+    const {nodes,pins,edges}=net,r=reading;
+    const a=$(&quot;from&quot;).selectedIndex,b=$(&quot;to&quot;).selectedIndex;
+    const w=svg.clientWidth,h=svg.clientHeight;
+    if(!w||!h||!nodes.length)return;
+    const selected=new Set(r.steps);
+    svg.setAttribute(&quot;viewBox&quot;,&quot;0 0 &quot;+w+&quot; &quot;+h);
+    function shape(name,attrs,parent=svg){
+        const e=document.createElementNS(&quot;http://www.w3.org/2000/svg&quot;,name);
+        for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);
+        parent.append(e);
+        return e;
+    }
+    // 用同一比例保留转角，所有图层从顶面观察。屏幕纵坐标朝下。
+    let x1=Infinity,y1=Infinity,x2=-Infinity,y2=-Infinity;
+    for(const p of nodes){
+        x1=Math.min(x1,p.x);x2=Math.max(x2,p.x);
+        y1=Math.min(y1,p.y);y2=Math.max(y2,p.y);
+    }
+    const scale=Math.min((w-54)/Math.max(x2-x1,1e-9),(h-68)/Math.max(y2-y1,1e-9));
+    const xy=nodes.map(p=&gt;({x:w/2+(p.x-(x1+x2)/2)*scale,y:h/2-(p.y-(y1+y2)/2)*scale}));
+    function line(edge,color,size,dash=&quot;none&quot;){
+        const s=xy[edge.a],t=xy[edge.b];
+        shape(&quot;line&quot;,{x1:s.x,y1:s.y,x2:t.x,y2:t.y,stroke:color,
+            &quot;stroke-width&quot;:size,&quot;stroke-linecap&quot;:&quot;round&quot;,&quot;stroke-dasharray&quot;:dash});
+    }
+    edges.forEach((e,i)=&gt;{if(!selected.has(i))line(e,&quot;#92aab9&quot;,3)});
+    let alt=false;
+    r.steps.forEach((k,i)=&gt;{
+        const e=edges[k];
+        if(i&amp;&amp;e.layer!==edges[r.steps[i-1]].layer)alt=!alt;
+        line(e,alt?&quot;#bb6112&quot;:&quot;#008474&quot;,5);
+    });
+    if(focused&gt;=0)line(edges[r.steps[focused]],&quot;#ea6720&quot;,8);
+    if(r.hint){
+        line(r.hint,&quot;#b65400&quot;,3,&quot;6 7&quot;);
+        for(const i of [r.hint.a,r.hint.b]){
+            shape(&quot;circle&quot;,{cx:xy[i].x,cy:xy[i].y,r:10,fill:&quot;none&quot;,stroke:&quot;#b65400&quot;,&quot;stroke-width&quot;:2});
+        }
+    }
+    nodes.forEach((p,i)=&gt;{
+        if(p.kind===&quot;via&quot;)shape(&quot;circle&quot;,{cx:xy[i].x,cy:xy[i].y,r:5,fill:&quot;white&quot;,stroke:&quot;#6149a2&quot;,&quot;stroke-width&quot;:3});
+    });
+    function pad(i){
+        if(i&lt;0)return;
+        const p=pins[i],{x,y}=xy[p.node],main=i===a||i===b;
+        const group=shape(&quot;g&quot;,{class:&quot;pad&quot;});
+        shape(&quot;title&quot;,{},group).textContent=label(p)+&quot; &quot;+pt(nodes[p.node])+&quot; mm&quot;;
+        shape(&quot;circle&quot;,{cx:x,cy:y,r:main?7:5,fill:main?&quot;#11374b&quot;:&quot;white&quot;,
+            stroke:main?&quot;white&quot;:&quot;#305a72&quot;,&quot;stroke-width&quot;:2},group);
+        if(main){
+            const caption=shape(&quot;text&quot;,{x,y:y+(i===a?-14:24),
+                &quot;text-anchor&quot;:x&lt;w*.35?&quot;start&quot;:x&gt;w*.65?&quot;end&quot;:&quot;middle&quot;},group);
+            caption.textContent=(i===a?&quot;起 &quot;:&quot;终 &quot;)+label(p);
+            if(caption.getComputedTextLength()&gt;w*.32)caption.textContent=i===a?&quot;起&quot;:&quot;终&quot;;
+        }
+        group.onclick=()=&gt;{
+            if(i===a)return;
+            $(&quot;to&quot;).selectedIndex=i;
+            refresh();
+        };
+    }
+    pins.forEach((p,i)=&gt;{if(i!==a&amp;&amp;i!==b)pad(i)});
+    pad(a);if(a!==b)pad(b);
+}
+
+function steps(r){
+    const cols=[...document.querySelectorAll(&quot;th&quot;)].map(t=&gt;t.textContent);
+    const body=document.querySelector(&quot;tbody&quot;);
+    body.replaceChildren();
+    $(&quot;details&quot;).hidden=!r?.steps.length;
+    if(!r)return;
+    r.steps.forEach((k,i)=&gt;{
+        const edge=net.edges[k],p=net.nodes[r.vertices[i]],q=net.nodes[r.vertices[i+1]];
+        const tags=[];
+        if(!i){
+            tags.push(&quot;起点&quot;);
+            const l=r.endpoints[0].layer;
+            if(l!==null&amp;&amp;l!==edge.layer)tags.push(&quot;起点换层&quot;);
+        }
+        const endLayer=r.endpoints[1].layer;
+        if(i===r.steps.length-1&amp;&amp;endLayer!==null&amp;&amp;endLayer!==edge.layer)tags.push(&quot;终点换层&quot;);
+        if(i&amp;&amp;net.edges[r.steps[i-1]].layer!==edge.layer)tags.push(p.kind===&quot;via&quot;?&quot;过孔换层&quot;:&quot;焊盘换层&quot;);
+        if(p.degree&gt;2)tags.push(&quot;分支&quot;);
+        const tr=body.insertRow();
+        const row=[&quot;&quot;,edge.layer,pt(p),pt(q),num(edge.length_pm/1e9),edge.width===null?&quot;待确认&quot;:widthText(edge.width),tags.join(&quot; · &quot;)||&quot;—&quot;];
+        row.forEach((t,j)=&gt;{
+            const td=tr.insertCell();td.dataset.col=cols[j];td.textContent=t;
+            if(j)return;
+            const button=html(&quot;button&quot;,i+1,td);
+            button.onclick=()=&gt;{
+                if(focused&gt;=0)body.rows[focused].classList.remove(&quot;active&quot;);
+                focused=i;
+                tr.classList.add(&quot;active&quot;);
+                value(&quot;picked&quot;,&quot;第 &quot;+(i+1)+&quot; 段 · 图层 &quot;+edge.layer+&quot; · &quot;+pt(p)+&quot; → &quot;+pt(q)+&quot; mm&quot;);
+                draw();
+                $(&quot;map&quot;).scrollIntoView({block:&quot;center&quot;});
+            };
+        });
+    });
+}
+function refresh(){
+    const a=$(&quot;from&quot;).selectedIndex,b=$(&quot;to&quot;).selectedIndex,limits=inputLimits();
+    focused=-1;
+    reading=net&amp;&amp;limits?solve(net,a,b,limits):null;
+    const r=reading;
+    $(&quot;save&quot;).disabled=$(&quot;print&quot;).disabled=!r;
+    const who=i=&gt;i&gt;=0?label(net.pins[i]):&quot;未选&quot;;
+    value(&quot;netTitle&quot;,net?net.name+&quot;　&quot;+who(a)+&quot; → &quot;+who(b):&quot;没有匹配的网络&quot;);
+    $(&quot;stats&quot;).replaceChildren();
+    value(&quot;picked&quot;,&quot;&quot;);value(&quot;meta&quot;,&quot;&quot;);
+    $(&quot;notes&quot;).replaceChildren();
+    $(&quot;review&quot;).hidden=!r;
+    $(&quot;map&quot;).hidden=!r||net.limited||!net.nodes.length;
+    steps(r);draw();
+    if(!r){
+        $(&quot;summary&quot;).dataset.status=&quot;review&quot;;
+        value(&quot;headline&quot;,!net?&quot;没有匹配的网络&quot;:&quot;请先修正量测条件&quot;);
+        value(&quot;detail&quot;,!net?&quot;试试其他网名、位号，或重置选择。&quot;:&quot;检查标红的输入框。未保留上一次量测值。&quot;);
+        return;
+    }
+    explain(r);
+    for(const [title,x,unit,key] of [[&quot;平面长度&quot;,r.length_mm,&quot;mm&quot;,&quot;length&quot;],[&quot;最窄线宽&quot;,r.minimum_mm,&quot;mm&quot;,&quot;width&quot;],
+        [&quot;跨层过孔&quot;,r.via_count,&quot;个&quot;,&quot;vias&quot;],[&quot;换层次数&quot;,r.changes,&quot;次&quot;,null]]){
+        const card=html(&quot;div&quot;,&quot;&quot;,$(&quot;stats&quot;));
+        html(&quot;span&quot;,title,card);
+        if(r.over.includes(key))card.className=&quot;over&quot;;
+        const strong=html(&quot;strong&quot;,x===null?&quot;—&quot;:key===&quot;width&quot;?widthText(x):num(x),card);
+        if(x!==null)html(&quot;small&quot;,unit,strong);
+    }
+    if(r.hint)value(&quot;picked&quot;,&quot;定位 &quot;+pt(net.nodes[r.hint.a])+&quot; → &quot;+pt(net.nodes[r.hint.b])+&quot; mm&quot;);
+    else if(r.endpoints)value(&quot;picked&quot;,r.endpoints.map(p=&gt;pt(net.nodes[p.node])).join(&quot; → &quot;)+&quot; mm&quot;);
+    const checks=fields.filter(k=&gt;limits[k]!==null).map(k=&gt;names[k]+&quot; &quot;+(k===&quot;width&quot;?widthText(limits[k]):limits[k])+(k===&quot;vias&quot;?&quot; 个&quot;:&quot; mm&quot;));
+    value(&quot;meta&quot;,&quot;本次条件　&quot;+(checks.join(&quot;　&quot;)||&quot;未设限制&quot;)+&quot;　·　全网 &quot;+net.tracks+&quot; 段原始直线&quot;);
+}
+function exportRecord(){
+    if(!reading)return;
+    // 只导出当前路径引用的读数，避免导出其它网络。
+    const r=reading,ids=new Set([...r.vertices||[],...(r.endpoints||[]).map(p=&gt;p.node)]);
+    if(r.hint){ids.add(r.hint.a);ids.add(r.hint.b)}
+    const record={schema:1,title:snapshot.title,scope:snapshot.scope,board_drc:snapshot.drc,reading:r,
+        units:{x:&quot;mil&quot;,y:&quot;mil&quot;,length_pm:&quot;pm&quot;,distance:&quot;nm&quot;,width:&quot;mm&quot;},
+        nodes:Object.fromEntries([...ids].map(i=&gt;[i,net.nodes[i]])),
+        edges:Object.fromEntries(r.steps.map(i=&gt;[i,net.edges[i]]))};
+    const a=document.createElement(&quot;a&quot;);
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(record,null,2)],{type:&quot;application/json&quot;}));
+    a.download=&quot;走线量测.json&quot;;a.click();setTimeout(()=&gt;URL.revokeObjectURL(a.href),3000);
+}
+value(&quot;title&quot;,snapshot.title+&quot;　·　&quot;+snapshot.layers.length+&quot; 个可读铜层　·　整板违规 &quot;+snapshot.drc+&quot; 条&quot;);
+$(&quot;search&quot;).oninput=()=&gt;chooseNet($(&quot;net&quot;).value);
+$(&quot;net&quot;).onchange=()=&gt;choosePair();
+$(&quot;from&quot;).onchange=$(&quot;to&quot;).onchange=refresh;
+for(const k of fields)$(k).oninput=refresh;
+$(&quot;restore&quot;).onclick=reset;
+$(&quot;swap&quot;).onclick=()=&gt;{
+    const a=$(&quot;from&quot;).selectedIndex;
+    $(&quot;from&quot;).selectedIndex=$(&quot;to&quot;).selectedIndex;
+    $(&quot;to&quot;).selectedIndex=a;
+    refresh();
+};
+$(&quot;save&quot;).onclick=exportRecord;
+$(&quot;print&quot;).onclick=()=&gt;window.print();
+new ResizeObserver(draw).observe($(&quot;map&quot;));
+window.addEventListener(&quot;beforeprint&quot;,draw);
+reset();
+&lt;/script&gt;
+&lt;/body&gt;&lt;/html&gt;
+"></iframe></section>
+<section id="panel-after" role="tabpanel" aria-labelledby="tab-after" hidden><iframe id="view-after" title="断线补回 · 量测改后" sandbox="allow-scripts allow-downloads allow-modals" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;zh-CN&quot;&gt;&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;meta name=&quot;referrer&quot; content=&quot;no-referrer&quot;&gt;
+&lt;meta http-equiv=&quot;Content-Security-Policy&quot; content=&quot;default-src &#x27;none&#x27;;style-src &#x27;unsafe-inline&#x27;;script-src &#x27;sha256-IM+fHtj7WQ6H7SjyMPK7/yli8Mx1350u1KCy645iD10=&#x27;;base-uri &#x27;none&#x27;;form-action &#x27;none&#x27;&quot;&gt;
+&lt;title&gt;智绘 PCB · 焊盘间走线&lt;/title&gt;
+&lt;style&gt;
+:root{--ink:#132f44;--note:#4c697c;--line:#d4e0e7;--paper:white;--teal:#006d60}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:#f1f5f8;font:15px/1.55 &quot;Segoe UI&quot;,&quot;Microsoft YaHei UI&quot;,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+button,input,select{font:inherit;color:inherit;background:white;border-radius:7px;border:1px solid #bccfd9;padding:8px 11px;min-width:0;max-width:100%}
+button{font-size:14px;font-weight:600;cursor:pointer}button:hover{border-color:var(--teal);color:var(--teal)}button:disabled{opacity:.55;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #44b9ae;outline-offset:2px}
+header{background:#0e293d;color:white}
+header&gt;div,main{width:min(1370px,95%);margin:auto}
+header&gt;div,.row,.tools,.key,.cap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header&gt;div,.row,.cap{justify-content:space-between}
+header&gt;div{min-height:59px}header b{font-size:17px;color:#96f2da}header small{color:#d3e7ef}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(23px,2.3vw,31px);letter-spacing:.02em}h2{font-size:18px}h3{font-size:15px}
+main{padding:20px 0 32px}
+#title,#meta,.minor,footer,.key{font-size:13px;color:var(--note)}
+#title{margin-top:3px}
+#save{background:var(--teal);color:white;border-color:var(--teal)}
+.workspace{display:grid;grid-template-columns:306px minmax(0,1fr);gap:16px;align-items:start;margin-top:17px}
+.panel,.stats div{border-radius:12px;background:white;border:1px solid var(--line);padding:17px 19px;min-width:0}
+aside h2{margin-bottom:13px}aside label{display:block;font-size:14px;font-weight:600}
+.pick{min-width:0;grid-template-columns:minmax(0,1fr);margin-top:12px;display:grid;gap:5px}
+.pick input,.pick select{width:100%;font-size:14px;min-height:39px;font-weight:400}
+#search{margin-bottom:2px;background:#f5f9fa}
+#counter{color:var(--note);font-size:12px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}.pair label{margin-top:4px}
+#swap{border:0;background:#eaf4f2;color:var(--teal);padding:4px 10px;font-size:13px}
+hr{margin:18px 0;border:none;border-top:1px solid var(--line)}
+.limits{display:grid;gap:8px;margin:10px 0}
+.limits label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:500}
+.limits input{width:105px;padding:6px 9px;font-size:14px}
+input[aria-invalid=true]{border-color:#b94320;background:#fff2ea}
+#invalid{color:#a0391b;font-size:13px;margin-top:8px}
+#restore{padding:4px 8px;font-size:13px}
+#result{min-width:0}
+.banner{border:1px solid #b3e2d6;background:#e5f6f1;color:#07584e;border-radius:12px;padding:13px 17px}
+.banner[data-status=stop]{background:#fff0eb;border-color:#f5c6b7;color:#922e1b}
+.banner[data-status=review]{background:#fff6de;border-color:#f5d492;color:#704508}
+.banner p{font-size:14px;margin-top:3px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+.stats div{padding:12px 15px}
+.stats span{display:block;color:var(--note);font-size:13px}
+.stats strong{display:block;font-size:clamp(18px,1.65vw,26px);font-weight:650;margin-top:3px;line-height:1.25}
+.stats .over strong{color:#b03218}
+.stats small{font-size:13px;margin-left:4px;font-weight:500}
+.plot{padding:15px 16px}
+.key{gap:7px 14px}.key i{display:inline-block;border-radius:2px;width:16px;height:4px;vertical-align:middle;background:#088777;margin-right:5px}
+.key i.alt{background:#bb6112}.key i.other{background:#92aab9}.key i.jump{height:11px;width:11px;border-radius:50%;background:white;border:2px solid #6149a2}
+svg{border-radius:9px;background-color:#f5f9fb;background-image:radial-gradient(#d5e2e9 .8px,transparent .9px);background-size:17px 17px;width:100%;height:clamp(230px,32vh,365px);display:block;margin:11px 0 9px}
+svg text{font:600 13px &quot;Segoe UI&quot;,&quot;Microsoft YaHei UI&quot;,sans-serif;fill:#153449;stroke:#fff;stroke-width:4px;paint-order:stroke;stroke-linejoin:round;pointer-events:none}
+svg .pad{cursor:pointer}svg .pad:hover circle{stroke:#d57924;stroke-width:3px}
+#picked{font-weight:600;color:var(--teal)}
+#hint{font-size:13px;margin-top:6px;color:var(--note)}
+#review{margin-top:12px;padding:12px 17px;font-size:14px}
+ul{margin:5px 0;padding-left:20px}li{margin-top:3px}
+#details{margin-top:14px}#details p{margin:4px 0 11px}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:9px;border-bottom:1px solid var(--line)}
+th{font-size:13px;background:#eaf2f6;position:sticky;top:0}
+td button{padding:3px 10px}
+tr.active td{background:#e0f4ef}
+tr.active button{background:var(--teal);border-color:var(--teal);color:white}
+footer{margin-top:16px}
+@media screen and (max-width:1060px){
+.workspace{grid-template-columns:269px minmax(0,1fr);gap:11px}
+.panel{padding:14px}.stats div{padding:10px}.stats{gap:7px}
+.stats strong{font-size:18px}
+}
+@media screen and (max-width:850px){
+.workspace{grid-template-columns:1fr}
+.pair{display:grid;grid-template-columns:1fr 1fr}
+.limits{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.limits label{display:grid;gap:4px}.limits input{width:100%}aside h2{margin-bottom:5px}
+.pick{margin-top:5px}hr{margin:12px 0}header&gt;div{padding:9px 0;gap:3px}
+svg{height:240px}
+}
+@media screen and (max-width:660px){
+.stats{grid-template-columns:1fr 1fr}
+table,tbody,tr,td{display:block}colgroup,thead{display:none}
+td{display:grid;grid-template-columns:35% 1fr;align-items:center;padding:5px;border:0}
+td:before{content:attr(data-col);color:var(--note);font-size:13px}
+tr{border-bottom:1px solid var(--line);padding:6px 0}
+td button{justify-self:start}
+h2{font-size:16px}.pair label{min-width:0}.limits label{font-size:12px}
+.tools button{font-size:13px;padding:6px 9px}
+}
+@page{size:A4 landscape;margin:10mm}
+@media print{
+*{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+header,button,input,select,aside,.tools,#hint{display:none!important}
+body{background:white;font-size:11pt}main{width:100%;padding:0}h1{font-size:19pt}
+.workspace{display:block;margin-top:7px}
+#result,.stats,.plot,#review,.banner,tr{break-inside:avoid}
+.stats,.plot,.stats div,#review,.banner{padding:6px;margin:4px 0}
+#details{padding:5px;border:none}th{position:static}td,th{font-size:9pt;padding:6px}
+td button{display:inline!important;background:none!important;color:inherit!important;border:0;padding:0}
+svg{height:196px}.stats strong{font-size:16pt}thead{display:table-header-group}
+}
+&lt;/style&gt;&lt;/head&gt;
+&lt;body&gt;
+&lt;header&gt;&lt;div&gt;&lt;b&gt;智绘 PCB　/　走线量测&lt;/b&gt;&lt;small&gt;本机只读　·　中心线示意&lt;/small&gt;&lt;/div&gt;&lt;/header&gt;
+&lt;main&gt;
+&lt;div class=&quot;row&quot;&gt;&lt;div&gt;&lt;h1&gt;两个焊盘之间，线走了多远&lt;/h1&gt;&lt;p id=&quot;title&quot;&gt;&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;tools&quot;&gt;&lt;button id=&quot;print&quot;&gt;打印当前路径&lt;/button&gt;&lt;button id=&quot;save&quot;&gt;保存量测记录&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;noscript&gt;请启用本地脚本后进行量测。&lt;/noscript&gt;
+&lt;div class=&quot;workspace&quot;&gt;
+&lt;aside class=&quot;panel&quot;&gt;
+&lt;h2&gt;选择网络和两端&lt;/h2&gt;
+&lt;div class=&quot;pick&quot;&gt;&lt;label for=&quot;search&quot;&gt;网络或位号&lt;/label&gt;&lt;input id=&quot;search&quot; type=&quot;search&quot; placeholder=&quot;搜索，如 C1 或 VDD33&quot;&gt;&lt;select id=&quot;net&quot; aria-label=&quot;选择网络&quot;&gt;&lt;/select&gt;&lt;/div&gt;
+&lt;p id=&quot;counter&quot;&gt;&lt;/p&gt;
+&lt;div class=&quot;cap&quot;&gt;&lt;h3&gt;焊盘&lt;/h3&gt;&lt;button id=&quot;swap&quot;&gt;交换起终点&lt;/button&gt;&lt;/div&gt;
+&lt;div class=&quot;pair&quot;&gt;&lt;label class=&quot;pick&quot;&gt;起点&lt;select id=&quot;from&quot;&gt;&lt;/select&gt;&lt;/label&gt;&lt;label class=&quot;pick&quot;&gt;终点&lt;select id=&quot;to&quot;&gt;&lt;/select&gt;&lt;/label&gt;&lt;/div&gt;
+&lt;hr&gt;
+&lt;div class=&quot;cap&quot;&gt;&lt;h3&gt;路径条件 · 可选&lt;/h3&gt;&lt;button id=&quot;restore&quot;&gt;重置&lt;/button&gt;&lt;/div&gt;
+&lt;div class=&quot;limits&quot;&gt;
+&lt;label&gt;长度上限 mm&lt;input type=&quot;text&quot; id=&quot;length&quot; maxlength=&quot;14&quot; inputmode=&quot;decimal&quot; placeholder=&quot;不限&quot;&gt;&lt;/label&gt;
+&lt;label&gt;最小线宽 mm&lt;input type=&quot;text&quot; id=&quot;width&quot; maxlength=&quot;16&quot; inputmode=&quot;decimal&quot; placeholder=&quot;不限&quot;&gt;&lt;/label&gt;
+&lt;label&gt;跨层过孔上限&lt;input type=&quot;text&quot; id=&quot;vias&quot; maxlength=&quot;6&quot; inputmode=&quot;numeric&quot; placeholder=&quot;不限&quot;&gt;&lt;/label&gt;
+&lt;/div&gt;
+&lt;p class=&quot;minor&quot;&gt;只填项目明确要求。条件随网络切换保留，重置可恢复初始选项。&lt;/p&gt;
+&lt;p id=&quot;invalid&quot; role=&quot;alert&quot; hidden&gt;&lt;/p&gt;
+&lt;/aside&gt;
+&lt;div id=&quot;result&quot;&gt;
+&lt;section class=&quot;banner&quot; id=&quot;summary&quot; aria-live=&quot;polite&quot;&gt;&lt;h2 id=&quot;headline&quot;&gt;&lt;/h2&gt;&lt;p id=&quot;detail&quot;&gt;&lt;/p&gt;&lt;/section&gt;
+&lt;div class=&quot;stats&quot; id=&quot;stats&quot;&gt;&lt;/div&gt;
+&lt;section class=&quot;panel plot&quot;&gt;
+&lt;div class=&quot;cap&quot;&gt;&lt;h2 id=&quot;netTitle&quot; style=&quot;min-width:0&quot;&gt;&lt;/h2&gt;&lt;div class=&quot;key&quot;&gt;&lt;span&gt;&lt;i&gt;&lt;/i&gt;选中路径&lt;/span&gt;&lt;span&gt;&lt;i class=&quot;alt&quot;&gt;&lt;/i&gt;换层后或定位&lt;/span&gt;&lt;span&gt;&lt;i class=&quot;other&quot;&gt;&lt;/i&gt;其他直线&lt;/span&gt;&lt;span&gt;&lt;i class=&quot;jump&quot;&gt;&lt;/i&gt;通孔&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;svg id=&quot;map&quot; role=&quot;img&quot; aria-label=&quot;网络投影与测量路径&quot;&gt;&lt;/svg&gt;
+&lt;div id=&quot;picked&quot;&gt;&lt;/div&gt;
+&lt;p id=&quot;meta&quot;&gt;&lt;/p&gt;
+&lt;p id=&quot;hint&quot;&gt;选起点后，可点图上其他焊盘换终点。各层投影可能重叠，线宽、焊盘与孔径仅为标记。&lt;/p&gt;
+&lt;/section&gt;
+&lt;section id=&quot;review&quot; class=&quot;panel&quot;&gt;&lt;h3&gt;需要核对的内容&lt;/h3&gt;&lt;ul id=&quot;notes&quot;&gt;&lt;/ul&gt;&lt;/section&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;section id=&quot;details&quot; class=&quot;panel&quot; hidden&gt;&lt;h2&gt;沿线明细&lt;/h2&gt;&lt;p class=&quot;minor&quot;&gt;点序号在图上定位。坐标与长度以 mm 显示，图层 ID 为编辑器编号。分支和交点会把一根直线拆成多行。&lt;/p&gt;
+&lt;table&gt;&lt;colgroup&gt;&lt;col style=&quot;width:8%&quot;&gt;&lt;col style=&quot;width:11%&quot;&gt;&lt;col style=&quot;width:22%&quot;&gt;&lt;col style=&quot;width:22%&quot;&gt;&lt;col style=&quot;width:12%&quot;&gt;&lt;col style=&quot;width:12%&quot;&gt;&lt;col style=&quot;width:13%&quot;&gt;&lt;/colgroup&gt;
+&lt;thead&gt;&lt;tr&gt;&lt;th&gt;定位&lt;/th&gt;&lt;th&gt;图层 ID&lt;/th&gt;&lt;th&gt;起点&lt;/th&gt;&lt;th&gt;终点&lt;/th&gt;&lt;th&gt;长度&lt;/th&gt;&lt;th&gt;线宽&lt;/th&gt;&lt;th&gt;起点标记&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/section&gt;
+&lt;footer&gt;先累计各段，再按 0.000001 mm 舍入总长并比较长度条件。显示精度不代表测量准确度。长度仅累计可识别的直线中心线，不包括过孔纵深、圆弧和铜面。端点取焊盘中心，接在线边或焊盘边缘可能无法识别。实际连通性请回编辑器核实。不能由此推断电气功能、时延、阻抗或生产适用性。报告和下载的记录可能含本机工程资料，请自行保管。&lt;/footer&gt;
+&lt;/main&gt;
+&lt;script&gt;&quot;use strict&quot;;
+const snapshot=JSON.parse(&quot;{\&quot;schema\&quot;:1,\&quot;nets\&quot;:[{\&quot;name\&quot;:\&quot;BUS_A\&quot;,\&quot;nodes\&quot;:[{\&quot;x\&quot;:250.0,\&quot;y\&quot;:-135.0,\&quot;layer\&quot;:null,\&quot;kind\&quot;:\&quot;pad\&quot;,\&quot;degree\&quot;:1},{\&quot;x\&quot;:270.3,\&quot;y\&quot;:-345.0,\&quot;layer\&quot;:1,\&quot;kind\&quot;:\&quot;point\&quot;,\&quot;degree\&quot;:2},{\&quot;x\&quot;:270.3,\&quot;y\&quot;:-550.0,\&quot;layer\&quot;:1,\&quot;kind\&quot;:\&quot;point\&quot;,\&quot;degree\&quot;:2},{\&quot;x\&quot;:270.3,\&quot;y\&quot;:-755.0,\&quot;layer\&quot;:1,\&quot;kind\&quot;:\&quot;point\&quot;,\&quot;degree\&quot;:1},{\&quot;x\&quot;:250.0,\&quot;y\&quot;:-223.0,\&quot;layer\&quot;:1,\&quot;kind\&quot;:\&quot;point\&quot;,\&quot;degree\&quot;:2},{\&quot;x\&quot;:270.3,\&quot;y\&quot;:-243.3,\&quot;layer\&quot;:1,\&quot;kind\&quot;:\&quot;point\&quot;,\&quot;degree\&quot;:2}],\&quot;edges\&quot;:[{\&quot;a\&quot;:4,\&quot;b\&quot;:0,\&quot;layer\&quot;:1,\&quot;width\&quot;:0.254,\&quot;length_pm\&quot;:2235200000,\&quot;bridge\&quot;:true},{\&quot;a\&quot;:4,\&quot;b\&quot;:5,\&quot;layer\&quot;:1,\&quot;width\&quot;:0.254,\&quot;length_pm\&quot;:729196797,\&quot;bridge\&quot;:true},{\&quot;a\&quot;:1,\&quot;b\&quot;:5,\&quot;layer\&quot;:1,\&quot;width\&quot;:0.254,\&quot;length_pm\&quot;:2583180000,\&quot;bridge\&quot;:true},{\&quot;a\&quot;:2,\&quot;b\&quot;:1,\&quot;layer\&quot;:1,\&quot;width\&quot;:0.254,\&quot;length_pm\&quot;:5207000000,\&quot;bridge\&quot;:true},{\&quot;a\&quot;:3,\&quot;b\&quot;:2,\&quot;layer\&quot;:1,\&quot;width\&quot;:0.254,\&quot;length_pm\&quot;:5207000000,\&quot;bridge\&quot;:true}],\&quot;pins\&quot;:[{\&quot;ref\&quot;:\&quot;J1\&quot;,\&quot;pin\&quot;:\&quot;1\&quot;,\&quot;node\&quot;:0,\&quot;layer\&quot;:null,\&quot;state\&quot;:\&quot;same\&quot;},{\&quot;ref\&quot;:\&quot;R1\&quot;,\&quot;pin\&quot;:\&quot;1\&quot;,\&quot;node\&quot;:1,\&quot;layer\&quot;:1,\&quot;state\&quot;:\&quot;same\&quot;},{\&quot;ref\&quot;:\&quot;R2\&quot;,\&quot;pin\&quot;:\&quot;1\&quot;,\&quot;node\&quot;:2,\&quot;layer\&quot;:1,\&quot;state\&quot;:\&quot;same\&quot;},{\&quot;ref\&quot;:\&quot;R3\&quot;,\&quot;pin\&quot;:\&quot;1\&quot;,\&quot;node\&quot;:3,\&quot;layer\&quot;:1,\&quot;state\&quot;:\&quot;same\&quot;}],\&quot;reasons\&quot;:[],\&quot;limited\&quot;:false,\&quot;issues\&quot;:[],\&quot;tracks\&quot;:5},{\&quot;name\&quot;:\&quot;BUS_B\&quot;,\&quot;nodes\&quot;:[{\&quot;x\&quot;:350.0,\&quot;y\&quot;:-135.0,\&quot;layer\&quot;:null,\&quot;kind\&quot;:\&quot;pad\&quot;,\&quot;degree\&quot;:1},{\&quot;x\&quot;:329.7,\&quot;y\&quot;:-345.0,\&quot;layer\&quot;:1,\&quot;kind\&quot;:\&quot;point\&quot;,\&quot;degree\&quot;:2},{\&quot;x\&quot;:329.7,\&quot;y\&quot;:-550.0,\&quot;layer\&quot;:1,\&quot;kind\&quot;:\&quot;point\&quot;,\&quot;degree\&quot;:2},{\&quot;x\&quot;:329.7,\&quot;y\&quot;:-755.0,\&quot;layer\&quot;:1,\&quot;kind\&quot;:\&quot;point\&quot;,\&quot;degree\&quot;:1},{\&quot;x\&quot;:350.0,\&quot;y\&quot;:-223.0,\&quot;layer\&quot;:1,\&quot;kind\&quot;:\&quot;point\&quot;,\&quot;degree\&quot;:2},{\&quot;x\&quot;:329.7,\&quot;y\&quot;:-243.3,\&quot;layer\&quot;:1,\&quot;kind\&quot;:\&quot;point\&quot;,\&quot;degree\&quot;:2}],\&quot;edges\&quot;:[{\&quot;a\&quot;:4,\&quot;b\&quot;:0,\&quot;layer\&quot;:1,\&quot;width\&quot;:0.254,\&quot;length_pm\&quot;:2235200000,\&quot;bridge\&quot;:true},{\&quot;a\&quot;:5,\&quot;b\&quot;:4,\&quot;layer\&quot;:1,\&quot;width\&quot;:0.254,\&quot;length_pm\&quot;:729196797,\&quot;bridge\&quot;:true},{\&quot;a\&quot;:1,\&quot;b\&quot;:5,\&quot;layer\&quot;:1,\&quot;width\&quot;:0.254,\&quot;length_pm\&quot;:2583180000,\&quot;bridge\&quot;:true},{\&quot;a\&quot;:2,\&quot;b\&quot;:1,\&quot;layer\&quot;:1,\&quot;width\&quot;:0.254,\&quot;length_pm\&quot;:5207000000,\&quot;bridge\&quot;:true},{\&quot;a\&quot;:3,\&quot;b\&quot;:2,\&quot;layer\&quot;:1,\&quot;width\&quot;:0.254,\&quot;length_pm\&quot;:5207000000,\&quot;bridge\&quot;:true}],\&quot;pins\&quot;:[{\&quot;ref\&quot;:\&quot;J1\&quot;,\&quot;pin\&quot;:\&quot;2\&quot;,\&quot;node\&quot;:0,\&quot;layer\&quot;:null,\&quot;state\&quot;:\&quot;same\&quot;},{\&quot;ref\&quot;:\&quot;R1\&quot;,\&quot;pin\&quot;:\&quot;2\&quot;,\&quot;node\&quot;:1,\&quot;layer\&quot;:1,\&quot;state\&quot;:\&quot;same\&quot;},{\&quot;ref\&quot;:\&quot;R2\&quot;,\&quot;pin\&quot;:\&quot;2\&quot;,\&quot;node\&quot;:2,\&quot;layer\&quot;:1,\&quot;state\&quot;:\&quot;same\&quot;},{\&quot;ref\&quot;:\&quot;R3\&quot;,\&quot;pin\&quot;:\&quot;2\&quot;,\&quot;node\&quot;:3,\&quot;layer\&quot;:1,\&quot;state\&quot;:\&quot;same\&quot;}],\&quot;reasons\&quot;:[],\&quot;limited\&quot;:false,\&quot;issues\&quot;:[],\&quot;tracks\&quot;:5}],\&quot;drc\&quot;:0,\&quot;layers\&quot;:[1,2],\&quot;notes\&quot;:[],\&quot;unit\&quot;:\&quot;mil\&quot;,\&quot;scope\&quot;:\&quot;\\u4ec5\\u9650\\u53ef\\u89c1\\u76f4\\u7ebf\\u7684\\u5e73\\u9762\\u4e2d\\u5fc3\\u7ebf\\uff0c\\u4e0d\\u9a8c\\u8bc1\\u94dc\\u8fde\\u63a5\\u3001\\u5ef6\\u65f6\\u3001\\u963b\\u6297\\u6216\\u751f\\u4ea7\\u9002\\u7528\\u6027\&quot;,\&quot;title\&quot;:\&quot;\\u6539\\u540e \\u00b7 \\u6559\\u5b66\\u6837\\u677f \\u00b7 case03/repair\&quot;,\&quot;initial\&quot;:[1,0,3],\&quot;limits\&quot;:{\&quot;length\&quot;:null,\&quot;width\&quot;:null,\&quot;vias\&quot;:null}}&quot;);
+const $=id=&gt;document.getElementById(id);
+const nets=snapshot.nets;
+const value=(id,text)=&gt;$(id).textContent=text;
+const label=p=&gt;p.ref+&quot; · &quot;+p.pin;
+const num=(x,places=6)=&gt;Number(x.toFixed(places)).toString();
+// 小于 0.0000001 的合法线宽也按普通小数回填，避免重置时变成不接受的科学计数法。
+const widthText=x=&gt;x.toFixed(8).replace(/0+$/,&quot;&quot;).replace(/\.$/,&quot;&quot;);
+const pt=p=&gt;&quot;(&quot;+num(p.x*.0254)+&quot;, &quot;+num(p.y*.0254)+&quot;)&quot;;
+const option=(select,text,key)=&gt;select.add(new Option(text,String(key)));
+const names={length:&quot;长度上限&quot;,width:&quot;最小线宽&quot;,vias:&quot;跨层过孔上限&quot;};
+const fields=Object.keys(names);
+let net=null,reading=null,focused=-1;
+const byQuery=nets.map(g=&gt;[g.name,...g.pins.map(p=&gt;p.ref)].join(&quot;\n&quot;).toLowerCase());
+
+function inputLimits(){
+    const limits={},errors=[];
+    for(const k of fields){
+        const s=$(k).value.trim();
+        const mm=k===&quot;width&quot;?/^(?:[0-9]{1,6}(?:\.[0-9]{1,8})?|\.[0-9]{1,8})$/:/^(?:[0-9]{1,6}(?:\.[0-9]{1,6})?|\.[0-9]{1,6})$/;
+        const valid=!s||(k===&quot;vias&quot;?/^[0-9]{1,6}$/.test(s):mm.test(s)&amp;&amp;Number(s)&gt;0);
+        $(k).setAttribute(&quot;aria-invalid&quot;,String(!valid));
+        if(!valid)errors.push(names[k]);
+        limits[k]=s?Number(s):null;
+    }
+    $(&quot;invalid&quot;).hidden=!errors.length;
+    value(&quot;invalid&quot;,errors.length?errors.join(&quot;、&quot;)+&quot;格式有误。毫米数填正数，长度最多六位小数，线宽最多八位。孔数填非负整数。&quot;:&quot;&quot;);
+    return errors.length?null:limits;
+}
+function chooseNet(preferred,a,b){
+    const q=$(&quot;search&quot;).value.trim().toLowerCase();
+    $(&quot;net&quot;).replaceChildren();
+    for(let i=0;i&lt;nets.length;i++){
+        if(!byQuery[i].includes(q))continue;
+        const g=nets[i];
+        option($(&quot;net&quot;),g.name+&quot;　·　&quot;+g.pins.length+&quot; 个焊盘&quot;+(g.issues.length?&quot;　有违规&quot;:&quot;&quot;),i);
+    }
+    const sel=$(&quot;net&quot;);
+    if([...sel.options].some(o=&gt;o.value===String(preferred)))sel.value=String(preferred);
+    value(&quot;counter&quot;,&quot;显示 &quot;+sel.length+&quot; / &quot;+nets.length+&quot; 个网络&quot;);
+    sel.disabled=!sel.length;
+    if(a===undefined&amp;&amp;net&amp;&amp;sel.value!==&quot;&quot;&amp;&amp;nets[Number(sel.value)]===net){
+        a=$(&quot;from&quot;).selectedIndex;
+        b=$(&quot;to&quot;).selectedIndex;
+    }
+    choosePair(a,b);
+}
+function choosePair(a,b){
+    net=$(&quot;net&quot;).value===&quot;&quot;?null:nets[Number($(&quot;net&quot;).value)];
+    for(const k of [&quot;from&quot;,&quot;to&quot;]){
+        const sel=$(k);
+        sel.replaceChildren();
+        if(net)net.pins.forEach((p,i)=&gt;option(sel,label(p)+(p.state===&quot;same&quot;?&quot;&quot;:&quot;　待核对&quot;),i));
+        sel.disabled=sel.length&lt;2;
+    }
+    $(&quot;swap&quot;).disabled=$(&quot;from&quot;).disabled;
+    $(&quot;from&quot;).selectedIndex=a??0;
+    $(&quot;to&quot;).selectedIndex=b??$(&quot;to&quot;).length-1;
+    refresh();
+}
+function reset(){
+    $(&quot;search&quot;).value=&quot;&quot;;
+    for(const k of fields){
+        const x=snapshot.limits[k];
+        $(k).value=x===null?&quot;&quot;:k===&quot;width&quot;?widthText(x):x;
+    }
+    chooseNet(...(snapshot.initial||[]));
+}
+function walk(adj,start){
+    const queue=[start],prev=new Map([[start,null]]);
+    for(let head=0;head&lt;queue.length;head++){
+        const u=queue[head];
+        for(const [v,k] of adj[u])if(!prev.has(v)){
+            prev.set(v,[u,k]);
+            queue.push(v);
+        }
+    }
+    return prev;
+}
+function nearest(nodes,adj,first,second){
+    const right=walk(adj,second);
+    if(first.size*right.size&gt;1e5)return null;
+    const ordered=m=&gt;[...m.keys()].sort((a,b)=&gt;a-b);
+    const dest=ordered(right);
+    let best=null;
+    for(const a of ordered(first))for(const b of dest){
+        const u=nodes[a],v=nodes[b];
+        if(u.layer!==null&amp;&amp;v.layer!==null&amp;&amp;u.layer!==v.layer)continue;
+        const distance=Math.round(Math.hypot(u.x-v.x,u.y-v.y)*25400);
+        if(!distance)return null;
+        if(!best||distance&lt;best.distance)best={a,b,distance};
+    }
+    return best;
+}
+function solve(g,a,b,limits){
+    const {nodes,pins,edges,issues,reasons}=g;
+    const r={net:g.name,kind:&quot;unknown&quot;,status:issues.length?&quot;stop&quot;:&quot;review&quot;,limits,over:[],steps:[],
+        length_mm:null,minimum_mm:null,via_count:null,changes:null,branches:null,hint:null,reasons,issues};
+    if(a&lt;0||b&lt;0||a===b||g.limited)return r;
+    const endpoints=[pins[a],pins[b]];
+    r.endpoints=endpoints;
+    if(endpoints.some(p=&gt;p.state!==&quot;same&quot;)){
+        if(endpoints.some(p=&gt;p.state===&quot;different&quot;))r.status=&quot;stop&quot;;
+        r.kind=&quot;pin&quot;;
+        return r;
+    }
+    const u=pins[a].node,v=pins[b].node;
+    if(u===v){r.kind=&quot;coincident&quot;;return r}
+    const adj=nodes.map(()=&gt;[]);
+    edges.forEach((edge,k)=&gt;{
+        adj[edge.a].push([edge.b,k]);
+        adj[edge.b].push([edge.a,k]);
+    });
+    const prev=walk(adj,u);
+    if(!prev.has(v)){
+        r.kind=&quot;missing&quot;;
+        r.hint=nearest(nodes,adj,prev,v);
+        return r;
+    }
+    const vertices=[v],steps=[];
+    let here=v;
+    while(here!==u){
+        const [last,k]=prev.get(here);
+        if(!edges[k].bridge){r.kind=&quot;ambiguous&quot;;return r}
+        vertices.push(last);
+        steps.push(k);
+        here=last;
+    }
+    r.steps=steps.reverse();
+    r.vertices=vertices.reverse();
+    r.kind=&quot;unique&quot;;
+    const path=steps.map(i=&gt;edges[i]);
+    r.length_mm=Number((path.reduce((x,e)=&gt;x+BigInt(e.length_pm),0n)+500n)/1000n)/1e6;
+    r.minimum_mm=path.every(e=&gt;e.width!==null)?Math.min(...path.map(e=&gt;e.width)):null;
+    r.via_count=0;
+    r.changes=0;
+    r.branches=vertices.filter(i=&gt;nodes[i].degree&gt;2).length;
+    for(let i=1;i&lt;path.length;i++){
+        if(path[i].layer!==path[i-1].layer){
+            r.changes++;
+            if(nodes[vertices[i]].kind===&quot;via&quot;)r.via_count++;
+        }
+    }
+    for(const [p,e] of [[pins[a],path[0]],[pins[b],path.at(-1)]]){
+        if(p.layer!==null&amp;&amp;p.layer!==e.layer){
+            r.changes++;
+            if(nodes[p.node].kind===&quot;via&quot;)r.via_count++;
+        }
+    }
+    const knownWidth=Math.min(...path.filter(e=&gt;e.width!==null).map(e=&gt;e.width));
+    for(const [k,v] of [[&quot;length&quot;,r.length_mm],[&quot;width&quot;,knownWidth],[&quot;vias&quot;,r.via_count]]){
+        if(v!==null&amp;&amp;limits[k]!==null&amp;&amp;(k===&quot;width&quot;?v&lt;limits[k]:v&gt;limits[k]))r.over.push(k);
+    }
+    if(r.over.length)r.status=&quot;stop&quot;;
+    else if(!issues.length&amp;&amp;!reasons.length)r.status=&quot;info&quot;;
+    return r;
+}
+
+function explain(r){
+    const k=r.kind;
+    let main=&quot;&quot;,detail=&quot;&quot;;
+    if(k===&quot;missing&quot;){
+        main=&quot;两端之间没有找到完整的直线中心线&quot;;
+        detail=r.hint?&quot;橙色虚线标出两侧已读顶点的最近位置。顶点间直线距离 &quot;+num(r.hint.distance/1e6)+&quot; mm。线宽和焊盘外缘未计入，不能当作铜边间隙。&quot;:
+            &quot;请回到编辑器检查换层、弧线、焊盘边缘、铜面和原生报错。&quot;;
+    }else if(k===&quot;pin&quot;){
+        main=&quot;两端的原理图与焊盘对应关系需核实&quot;;
+        detail=&quot;请先核对端子编号、同号焊盘和网名，再判断走线。&quot;;
+    }else if(k===&quot;ambiguous&quot;){
+        main=&quot;两端间存在多条路线&quot;;
+        detail=&quot;环路或重叠线可产生多种读数。请缩小到不含歧义的两端，未取最短路径作结论。&quot;;
+    }else if(k===&quot;coincident&quot;){
+        main=&quot;两端落在同一读数点&quot;;
+        detail=&quot;请查重叠焊盘、叠放器件和孔结构，不能据此报告零长度。&quot;;
+    }else if(k===&quot;unique&quot;){
+        main=r.over.length?&quot;选中路径超出本次条件&quot;:r.status===&quot;info&quot;?&quot;找到一条可复核的中心线路径&quot;:&quot;找到一条中心线路径，仍需回图确认&quot;;
+        detail=r.over.length?&quot;不满足 &quot;+r.over.map(k=&gt;names[k]).join(&quot;、&quot;)+&quot;。请核对本次输入、层序和实际工艺。&quot;:
+            r.steps.length+&quot; 段直线，路径经过 &quot;+r.branches+&quot; 个分支点。未把旁支加入长度，也未计入过孔纵深。&quot;;
+    }else{
+        main=net.limited?&quot;当前网络规模超出量测范围&quot;:&quot;请选择两个不同的焊盘&quot;;
+        detail=net.pins.length&lt;2?&quot;本网络没有两个可选的器件焊盘，可换一个网络。&quot;:&quot;没有足够依据时不提供数值。&quot;;
+    }
+    if(r.issues.length)main=&quot;原生违规 &quot;+r.issues.length+&quot; 条　·　&quot;+main;
+    $(&quot;summary&quot;).dataset.status=r.status;
+    value(&quot;headline&quot;,main);
+    value(&quot;detail&quot;,detail);
+    const notes=[...r.issues,...r.reasons];
+    if(r.kind===&quot;unique&quot;&amp;&amp;r.minimum_mm===null&amp;&amp;r.limits.width!==null)notes.push(&quot;部分宽度缺失，已知窄段仍计入超限。请逐段复核最小线宽。&quot;);
+    if(snapshot.drc&gt;r.issues.length)notes.push(&quot;整板共 &quot;+snapshot.drc+&quot; 条 PCB 违规，当前网络仅列可明确关联的明细。&quot;);
+    if(r.kind===&quot;missing&quot;)notes.push(&quot;中心线未接上不能单独证明物理断线。请查看编辑器中的原生违规和实际铜连接。&quot;);
+    if(r.changes)notes.push(&quot;换层次数包括多层焊盘换层。跨层过孔数只统计在通孔处发生的换层。&quot;);
+    if(!notes.length&amp;&amp;r.kind===&quot;unique&quot;)notes.push(&quot;可见直线满足唯一性检查。请独立复核原理图、铜连接、约束来源与实际制造文件。&quot;);
+    if(!notes.length)notes.push(&quot;当前条件无法得到唯一读数，请核实所选端点和网络。&quot;);
+    $(&quot;notes&quot;).replaceChildren();
+    for(const t of notes){
+        const x=document.createElement(&quot;li&quot;);x.textContent=t;$(&quot;notes&quot;).append(x);
+    }
+}
+
+function html(tag,s,parent){
+    const el=document.createElement(tag);
+    el.textContent=s;
+    parent.append(el);
+    return el;
+}
+function draw(){
+    const svg=$(&quot;map&quot;);
+    svg.replaceChildren();
+    if(!net||!reading||net.limited)return;
+    const {nodes,pins,edges}=net,r=reading;
+    const a=$(&quot;from&quot;).selectedIndex,b=$(&quot;to&quot;).selectedIndex;
+    const w=svg.clientWidth,h=svg.clientHeight;
+    if(!w||!h||!nodes.length)return;
+    const selected=new Set(r.steps);
+    svg.setAttribute(&quot;viewBox&quot;,&quot;0 0 &quot;+w+&quot; &quot;+h);
+    function shape(name,attrs,parent=svg){
+        const e=document.createElementNS(&quot;http://www.w3.org/2000/svg&quot;,name);
+        for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);
+        parent.append(e);
+        return e;
+    }
+    // 用同一比例保留转角，所有图层从顶面观察。屏幕纵坐标朝下。
+    let x1=Infinity,y1=Infinity,x2=-Infinity,y2=-Infinity;
+    for(const p of nodes){
+        x1=Math.min(x1,p.x);x2=Math.max(x2,p.x);
+        y1=Math.min(y1,p.y);y2=Math.max(y2,p.y);
+    }
+    const scale=Math.min((w-54)/Math.max(x2-x1,1e-9),(h-68)/Math.max(y2-y1,1e-9));
+    const xy=nodes.map(p=&gt;({x:w/2+(p.x-(x1+x2)/2)*scale,y:h/2-(p.y-(y1+y2)/2)*scale}));
+    function line(edge,color,size,dash=&quot;none&quot;){
+        const s=xy[edge.a],t=xy[edge.b];
+        shape(&quot;line&quot;,{x1:s.x,y1:s.y,x2:t.x,y2:t.y,stroke:color,
+            &quot;stroke-width&quot;:size,&quot;stroke-linecap&quot;:&quot;round&quot;,&quot;stroke-dasharray&quot;:dash});
+    }
+    edges.forEach((e,i)=&gt;{if(!selected.has(i))line(e,&quot;#92aab9&quot;,3)});
+    let alt=false;
+    r.steps.forEach((k,i)=&gt;{
+        const e=edges[k];
+        if(i&amp;&amp;e.layer!==edges[r.steps[i-1]].layer)alt=!alt;
+        line(e,alt?&quot;#bb6112&quot;:&quot;#008474&quot;,5);
+    });
+    if(focused&gt;=0)line(edges[r.steps[focused]],&quot;#ea6720&quot;,8);
+    if(r.hint){
+        line(r.hint,&quot;#b65400&quot;,3,&quot;6 7&quot;);
+        for(const i of [r.hint.a,r.hint.b]){
+            shape(&quot;circle&quot;,{cx:xy[i].x,cy:xy[i].y,r:10,fill:&quot;none&quot;,stroke:&quot;#b65400&quot;,&quot;stroke-width&quot;:2});
+        }
+    }
+    nodes.forEach((p,i)=&gt;{
+        if(p.kind===&quot;via&quot;)shape(&quot;circle&quot;,{cx:xy[i].x,cy:xy[i].y,r:5,fill:&quot;white&quot;,stroke:&quot;#6149a2&quot;,&quot;stroke-width&quot;:3});
+    });
+    function pad(i){
+        if(i&lt;0)return;
+        const p=pins[i],{x,y}=xy[p.node],main=i===a||i===b;
+        const group=shape(&quot;g&quot;,{class:&quot;pad&quot;});
+        shape(&quot;title&quot;,{},group).textContent=label(p)+&quot; &quot;+pt(nodes[p.node])+&quot; mm&quot;;
+        shape(&quot;circle&quot;,{cx:x,cy:y,r:main?7:5,fill:main?&quot;#11374b&quot;:&quot;white&quot;,
+            stroke:main?&quot;white&quot;:&quot;#305a72&quot;,&quot;stroke-width&quot;:2},group);
+        if(main){
+            const caption=shape(&quot;text&quot;,{x,y:y+(i===a?-14:24),
+                &quot;text-anchor&quot;:x&lt;w*.35?&quot;start&quot;:x&gt;w*.65?&quot;end&quot;:&quot;middle&quot;},group);
+            caption.textContent=(i===a?&quot;起 &quot;:&quot;终 &quot;)+label(p);
+            if(caption.getComputedTextLength()&gt;w*.32)caption.textContent=i===a?&quot;起&quot;:&quot;终&quot;;
+        }
+        group.onclick=()=&gt;{
+            if(i===a)return;
+            $(&quot;to&quot;).selectedIndex=i;
+            refresh();
+        };
+    }
+    pins.forEach((p,i)=&gt;{if(i!==a&amp;&amp;i!==b)pad(i)});
+    pad(a);if(a!==b)pad(b);
+}
+
+function steps(r){
+    const cols=[...document.querySelectorAll(&quot;th&quot;)].map(t=&gt;t.textContent);
+    const body=document.querySelector(&quot;tbody&quot;);
+    body.replaceChildren();
+    $(&quot;details&quot;).hidden=!r?.steps.length;
+    if(!r)return;
+    r.steps.forEach((k,i)=&gt;{
+        const edge=net.edges[k],p=net.nodes[r.vertices[i]],q=net.nodes[r.vertices[i+1]];
+        const tags=[];
+        if(!i){
+            tags.push(&quot;起点&quot;);
+            const l=r.endpoints[0].layer;
+            if(l!==null&amp;&amp;l!==edge.layer)tags.push(&quot;起点换层&quot;);
+        }
+        const endLayer=r.endpoints[1].layer;
+        if(i===r.steps.length-1&amp;&amp;endLayer!==null&amp;&amp;endLayer!==edge.layer)tags.push(&quot;终点换层&quot;);
+        if(i&amp;&amp;net.edges[r.steps[i-1]].layer!==edge.layer)tags.push(p.kind===&quot;via&quot;?&quot;过孔换层&quot;:&quot;焊盘换层&quot;);
+        if(p.degree&gt;2)tags.push(&quot;分支&quot;);
+        const tr=body.insertRow();
+        const row=[&quot;&quot;,edge.layer,pt(p),pt(q),num(edge.length_pm/1e9),edge.width===null?&quot;待确认&quot;:widthText(edge.width),tags.join(&quot; · &quot;)||&quot;—&quot;];
+        row.forEach((t,j)=&gt;{
+            const td=tr.insertCell();td.dataset.col=cols[j];td.textContent=t;
+            if(j)return;
+            const button=html(&quot;button&quot;,i+1,td);
+            button.onclick=()=&gt;{
+                if(focused&gt;=0)body.rows[focused].classList.remove(&quot;active&quot;);
+                focused=i;
+                tr.classList.add(&quot;active&quot;);
+                value(&quot;picked&quot;,&quot;第 &quot;+(i+1)+&quot; 段 · 图层 &quot;+edge.layer+&quot; · &quot;+pt(p)+&quot; → &quot;+pt(q)+&quot; mm&quot;);
+                draw();
+                $(&quot;map&quot;).scrollIntoView({block:&quot;center&quot;});
+            };
+        });
+    });
+}
+function refresh(){
+    const a=$(&quot;from&quot;).selectedIndex,b=$(&quot;to&quot;).selectedIndex,limits=inputLimits();
+    focused=-1;
+    reading=net&amp;&amp;limits?solve(net,a,b,limits):null;
+    const r=reading;
+    $(&quot;save&quot;).disabled=$(&quot;print&quot;).disabled=!r;
+    const who=i=&gt;i&gt;=0?label(net.pins[i]):&quot;未选&quot;;
+    value(&quot;netTitle&quot;,net?net.name+&quot;　&quot;+who(a)+&quot; → &quot;+who(b):&quot;没有匹配的网络&quot;);
+    $(&quot;stats&quot;).replaceChildren();
+    value(&quot;picked&quot;,&quot;&quot;);value(&quot;meta&quot;,&quot;&quot;);
+    $(&quot;notes&quot;).replaceChildren();
+    $(&quot;review&quot;).hidden=!r;
+    $(&quot;map&quot;).hidden=!r||net.limited||!net.nodes.length;
+    steps(r);draw();
+    if(!r){
+        $(&quot;summary&quot;).dataset.status=&quot;review&quot;;
+        value(&quot;headline&quot;,!net?&quot;没有匹配的网络&quot;:&quot;请先修正量测条件&quot;);
+        value(&quot;detail&quot;,!net?&quot;试试其他网名、位号，或重置选择。&quot;:&quot;检查标红的输入框。未保留上一次量测值。&quot;);
+        return;
+    }
+    explain(r);
+    for(const [title,x,unit,key] of [[&quot;平面长度&quot;,r.length_mm,&quot;mm&quot;,&quot;length&quot;],[&quot;最窄线宽&quot;,r.minimum_mm,&quot;mm&quot;,&quot;width&quot;],
+        [&quot;跨层过孔&quot;,r.via_count,&quot;个&quot;,&quot;vias&quot;],[&quot;换层次数&quot;,r.changes,&quot;次&quot;,null]]){
+        const card=html(&quot;div&quot;,&quot;&quot;,$(&quot;stats&quot;));
+        html(&quot;span&quot;,title,card);
+        if(r.over.includes(key))card.className=&quot;over&quot;;
+        const strong=html(&quot;strong&quot;,x===null?&quot;—&quot;:key===&quot;width&quot;?widthText(x):num(x),card);
+        if(x!==null)html(&quot;small&quot;,unit,strong);
+    }
+    if(r.hint)value(&quot;picked&quot;,&quot;定位 &quot;+pt(net.nodes[r.hint.a])+&quot; → &quot;+pt(net.nodes[r.hint.b])+&quot; mm&quot;);
+    else if(r.endpoints)value(&quot;picked&quot;,r.endpoints.map(p=&gt;pt(net.nodes[p.node])).join(&quot; → &quot;)+&quot; mm&quot;);
+    const checks=fields.filter(k=&gt;limits[k]!==null).map(k=&gt;names[k]+&quot; &quot;+(k===&quot;width&quot;?widthText(limits[k]):limits[k])+(k===&quot;vias&quot;?&quot; 个&quot;:&quot; mm&quot;));
+    value(&quot;meta&quot;,&quot;本次条件　&quot;+(checks.join(&quot;　&quot;)||&quot;未设限制&quot;)+&quot;　·　全网 &quot;+net.tracks+&quot; 段原始直线&quot;);
+}
+function exportRecord(){
+    if(!reading)return;
+    // 只导出当前路径引用的读数，避免导出其它网络。
+    const r=reading,ids=new Set([...r.vertices||[],...(r.endpoints||[]).map(p=&gt;p.node)]);
+    if(r.hint){ids.add(r.hint.a);ids.add(r.hint.b)}
+    const record={schema:1,title:snapshot.title,scope:snapshot.scope,board_drc:snapshot.drc,reading:r,
+        units:{x:&quot;mil&quot;,y:&quot;mil&quot;,length_pm:&quot;pm&quot;,distance:&quot;nm&quot;,width:&quot;mm&quot;},
+        nodes:Object.fromEntries([...ids].map(i=&gt;[i,net.nodes[i]])),
+        edges:Object.fromEntries(r.steps.map(i=&gt;[i,net.edges[i]]))};
+    const a=document.createElement(&quot;a&quot;);
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(record,null,2)],{type:&quot;application/json&quot;}));
+    a.download=&quot;走线量测.json&quot;;a.click();setTimeout(()=&gt;URL.revokeObjectURL(a.href),3000);
+}
+value(&quot;title&quot;,snapshot.title+&quot;　·　&quot;+snapshot.layers.length+&quot; 个可读铜层　·　整板违规 &quot;+snapshot.drc+&quot; 条&quot;);
+$(&quot;search&quot;).oninput=()=&gt;chooseNet($(&quot;net&quot;).value);
+$(&quot;net&quot;).onchange=()=&gt;choosePair();
+$(&quot;from&quot;).onchange=$(&quot;to&quot;).onchange=refresh;
+for(const k of fields)$(k).oninput=refresh;
+$(&quot;restore&quot;).onclick=reset;
+$(&quot;swap&quot;).onclick=()=&gt;{
+    const a=$(&quot;from&quot;).selectedIndex;
+    $(&quot;from&quot;).selectedIndex=$(&quot;to&quot;).selectedIndex;
+    $(&quot;to&quot;).selectedIndex=a;
+    refresh();
+};
+$(&quot;save&quot;).onclick=exportRecord;
+$(&quot;print&quot;).onclick=()=&gt;window.print();
+new ResizeObserver(draw).observe($(&quot;map&quot;));
+window.addEventListener(&quot;beforeprint&quot;,draw);
+reset();
+&lt;/script&gt;
+&lt;/body&gt;&lt;/html&gt;
+"></iframe></section>
+<script>
+"use strict";
+const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+function select(tab) {
+    for (const item of tabs) {
+        const chosen = item === tab;
+        item.tabIndex = chosen ? 0 : -1;
+        item.setAttribute("aria-selected",String(chosen));
+        document.getElementById(item.getAttribute("aria-controls")).hidden = !chosen;
+    }
+    document.getElementById("hint").textContent = tab.dataset.hint;
+    tab.focus();
+}
+tabs.forEach((tab,index) => {
+    tab.addEventListener("click",() => select(tab));
+    tab.addEventListener("keydown",event => {
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+        const n = tabs.length;
+        const next = {ArrowLeft:(index+n-1)%n, ArrowRight:(index+1)%n, Home:0, End:n-1}[event.key];
+        if (Number.isInteger(next)) {
+            event.preventDefault();
+            select(tabs[next]);
+        }
+    });
+});
+</script>
+</body>
+</html>

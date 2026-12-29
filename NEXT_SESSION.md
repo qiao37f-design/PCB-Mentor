@@ -6,7 +6,7 @@
 
 首次运行请按 [源码首页](README.md) 使用 Python 3.12+，在源码根目录执行 `py -3 -B -X utf8 mentor.py --out runs/first revision --example fault`，打开 `runs/first/report.html`。输出目录须为新目录。完整复验还需 Node.js，见 [离线复验](docs/离线复验.md)。
 
-首推前已从本地 Git 历史包独立克隆并复验，结果见 [测试记录](TEST_REPORT.md)。下一步从公开仓库独立获取源码，核对实际提交和文件，再单独登记结果。以下为历史记录。
+首推前的本地历史包复验、首推后从 GitHub 独立下载并重跑的结果均见[测试记录](TEST_REPORT.md)。下载源码后也可先双击根目录的 **双击体验.html**，无需安装依赖。下阶段优先核对模型接入与低压教学板的自主规划，保留默认成板流程和参赛候选。以下为历史记录。
 
 ## 2026-12-29　v1.1.0-preview.4 工程读数复用
 

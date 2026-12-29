@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src about:; style-src 'unsafe-inline'; script-src $signatures; base-uri 'none'; form-action 'none'">
+<title>智绘 PCB · 断线补回与量测</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;
+ color:#14344a;background:#f1f5f8;font:14px/1.5 "Segoe UI","Microsoft YaHei UI",sans-serif}
+header{background:white}
+nav{display:flex;align-items:center;gap:clamp(12px,2.5vw,42px);width:min(95%,1370px);margin:auto;padding:10px 0}
+h1{font-size:17px;line-height:1.35;margin:0}
+small,#hint{color:#486476}
+small{font-size:12px}
+[role=tablist]{display:flex;gap:4px;padding:4px;border-radius:10px;background:#edf3f5}
+button{border:0;border-radius:7px;background:transparent;color:inherit;font:inherit;font-weight:600;
+ padding:9px 14px;cursor:pointer;white-space:nowrap}
+button span{margin-right:7px;color:#456677;font-size:12px;font-variant-numeric:tabular-nums}
+button:hover{background:#dae9ec}
+button[aria-selected=true]{color:white;background:#006d60}
+button[aria-selected=true] span{color:#a5f3dc}
+button:focus-visible{outline:3px solid #2369bd;outline-offset:1px}
+#hint{margin:0 0 0 auto;max-width:25em;font-size:13px}
+section{flex:auto;min-height:0}
+iframe{display:block;width:100%;height:100%;border:0}
+@media (max-width:940px){
+ nav{flex-wrap:wrap;justify-content:space-between;gap:6px 10px}
+ #hint{width:100%;max-width:none;margin:0}
+}
+@media (max-width:575px){
+ nav{padding:6px 0;gap:5px}
+ .intro{display:flex;align-items:center;justify-content:space-between;width:100%}
+ h1{font-size:15px}
+ [role=tablist]{width:100%;gap:3px;padding:3px}
+ button{flex:1;padding:9px 0;font-size:13px}
+ button span{margin-right:4px;font-size:11px}
+ #hint{font-size:12px}
+}
+@media (max-width:300px){button span{display:none}.intro{flex-wrap:wrap}}
+@media print{header{display:none}}
+</style>
+</head>
+<body>
+<header>
+<nav aria-label="断线补回练习">
+<div class="intro"><h1>断线补回</h1><small>离线样板 · 保存重开记录</small></div>
+<div role="tablist" aria-label="选择查看步骤">
+$tabs
+</div>
+<p id="hint" role="status">$hint</p>
+</nav>
+</header>
+$panels
+<script>
+"use strict";
+const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+function select(tab) {
+    for (const item of tabs) {
+        const chosen = item === tab;
+        item.tabIndex = chosen ? 0 : -1;
+        item.setAttribute("aria-selected",String(chosen));
+        document.getElementById(item.getAttribute("aria-controls")).hidden = !chosen;
+    }
+    document.getElementById("hint").textContent = tab.dataset.hint;
+    tab.focus();
+}
+tabs.forEach((tab,index) => {
+    tab.addEventListener("click",() => select(tab));
+    tab.addEventListener("keydown",event => {
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+        const n = tabs.length;
+        const next = {ArrowLeft:(index+n-1)%n, ArrowRight:(index+1)%n, Home:0, End:n-1}[event.key];
+        if (Number.isInteger(next)) {
+            event.preventDefault();
+            select(tabs[next]);
+        }
+    });
+});
+</script>
+</body>
+</html>

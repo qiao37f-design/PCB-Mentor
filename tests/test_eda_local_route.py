@@ -121,6 +121,17 @@ class ExistingBoard(TestCase):
             execute(self.cli, self.index, self.path)
         self.assertEqual(self.cli.opened, [])
 
+    def test_local_assistance_replays_only_approved_path(self):
+        reviewed = preview(self.read, self.index, assist=True, obstacles=[[320, -717, 340, -699]])
+        self.assertTrue(reviewed["summary"]["assist"])
+        self.assertGreater(reviewed["summary"]["ranked"], 0)
+        self.assertEqual(reviewed["nets"], ["BUS_B"])
+        result = execute(self.cli, self.index, self.path)
+        self.assertEqual(result["summary"], reviewed["summary"])
+        self.assertEqual(self.cli.writes[0]["ops"], reviewed["ops"])
+        self.assertEqual(self.cli.writes[0]["policy"]["nets"], ["BUS_B"])
+        self.assertEqual(self.cli.writes[0]["policy"]["refs"], [])
+
     def test_copied_preview_or_repeated_fields_are_not_a_new_approval(self):
         preview(self.read, self.index)
         copied = copytree(self.read.output, self.root / "copy")

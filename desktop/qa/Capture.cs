@@ -106,10 +106,28 @@ internal sealed partial class Studio
             if (WireFields(req,data)) throw new InvalidDataException();
             req.Remove(key);
         }
+        foreach (string invalid in new [] {"null","false","[[]]","[[1,2,3]]","[[1,2,3,4,5]]",
+            "[[1,2,1,4]]","[[1,4,3,2]]","[[0,0,0.00001,1]]","[[0,0,1000001,1]]",
+            "[[\"1\",2,3,4]]","[[true,2,3,4]]","[[\"C:/example\",2,3,4]]",
+            "[[1,2,3,4],[1,2,3,4]]","[[1,2,3,4],[2,2,3,4],[3,2,4,4],[4,2,5,4],[5,2,6,4]]"}) {
+            data["obstacles"] = js.DeserializeObject(invalid);
+            if (WireFields(req,data)) throw new InvalidDataException("接受了错误的禁行区");
+        }
+        data["obstacles"] = new []{new []{0.0,0.0,Double.PositiveInfinity,Double.NaN}};
+        if (WireFields(req,data)) throw new InvalidDataException();
+        data["obstacles"] = js.DeserializeObject("[[-1000000,-0.0001,1000000,0],[320,-717,340,-699],[1,1,3,3],[1,2,3,4]]");
+        if (!WireFields(req,data)) throw new InvalidDataException("未接受四块合法禁行区");
+        data["obstacles"] = js.Deserialize<Map>(@"{""boxes"":[[320,-717,340,-699]]}")["boxes"];
+        if (!WireFields(req,data)) throw new InvalidDataException("未接受 F3 禁行区");
+        req["op"]="wire-example";
+        if (WireFields(req,data)) throw new InvalidDataException();
+        req["op"]="wire-plan";
         var packet = new Map { {"op","wire-plan"},{"data",data},{"approved",true},
             {"eda",test.Eda},{"project",test.Project} };
         var result = js.Deserialize<Map>(@"{""wire"":""plan"",""wire_tracks"":1,""wire_nets"":[""BUS_B""],""wire_ai"":true,""wire_mm"":5.08,""routing"":true,""verdict"":""info""}");
+        result["wire_obstacles"] = data["obstacles"];
         var plan = new { stage="preview",verified=false,nets=new []{"BUS_B"},ops=new []{new {kind="line"}},
+            obstacles=new [] { new [] {320.0m,-717.0m,340.0m,-699.0m} },
             summary=new {assist=true,tracks=1,added_mm=5.08m} };
         File.WriteAllText(path,js.Serialize(plan));
         using (var sha = System.Security.Cryptography.SHA256.Create())
@@ -117,6 +135,15 @@ internal sealed partial class Studio
         result["wire_tracks"] = 2;
         MustRejectWire(()=>test.BindWire(id,packet,result));
         result["wire_tracks"] = 1;
+        result["wire_obstacles"] = js.DeserializeObject("[[320,-717,341,-699]]");
+        MustRejectWire(()=>test.BindWire(id,packet,result));
+        result["wire_obstacles"] = data["obstacles"];
+        data.Remove("obstacles");
+        MustRejectWire(()=>test.BindWire(id,packet,result));
+        data["obstacles"] = result["wire_obstacles"];
+        test.BindWire(id,packet,result);
+        test.ClearWire();
+        MustRejectWire(()=>test.ApplyWire(id,s=>true));
         test.BindWire(id,packet,result);
         MustRejectWire(()=>test.ApplyWire("其他任务",s=>true));
         MustRejectWire(()=>new Session(Path.Combine(root,"only-wire-tests")).ApplyWire(id,s=>true));
@@ -124,13 +151,22 @@ internal sealed partial class Studio
         MustRejectWire(()=>test.ApplyWire(id,s=>true));
         test.Project = (string)packet["project"];
         if (test.ApplyWire(id,s=>false)!=null) throw new InvalidDataException();
-        var approved = test.ApplyWire(id,s=>s.Contains("BUS_B") && s.Contains("5.08 mm") && s.Contains(test.Project));
+        var approved = test.ApplyWire(id,s=>s.Contains("BUS_B") && s.Contains("5.08 mm") && s.Contains(test.Project) && s.Contains("(320, -717) → (340, -699)"));
         if (approved==null || Session.Field(approved,"proposal")!=path ||
             Session.Field(approved,"proposal_sha256")!=Session.Field(result,"wire_digest")) throw new InvalidDataException();
         MustRejectWire(()=>test.ApplyWire(id,s=>true));
         test.BindWire(id,packet,result);
         File.AppendAllText(path," ");
         MustRejectWire(()=>test.ApplyWire(id,s=>true));
+        // 不设禁区时仍允许旧的仅含 assist 请求，提案与回执须同为空数组。
+        data.Remove("obstacles");
+        var noZones = js.Deserialize<Map>(js.Serialize(plan));
+        noZones["obstacles"] = result["wire_obstacles"] = new object[0];
+        File.WriteAllText(path,js.Serialize(noZones));
+        using (var sha = System.Security.Cryptography.SHA256.Create())
+            result["wire_digest"] = BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(path))).Replace("-","").ToLowerInvariant();
+        test.BindWire(id,packet,result);
+        if (test.ApplyWire(id,s=>!s.Contains("附加禁行区"))==null) throw new InvalidDataException();
     }
 
     // 这些格式负例只写入单独测试目录，永远不会进入可见的任务历史。
@@ -408,6 +444,21 @@ internal sealed partial class Studio
             await Expect("outcome?.result?.board==='six'&&progressForCase().finished===4","14-six");
             await Act("go","project");
             await Expect("!$('wireAssist').checked&&document.querySelector('[data-action=inspect]')&&document.querySelector('[data-action=wire-plan]')","15-project");
+            await WaitFor("!$('wireAdvanced').open&&validateWireBoxes().length===0",3);
+            await Eval("$('wireAdvanced').open=true");
+            await Act("wire-add");
+            await Eval("$('wireRows').querySelectorAll('input').forEach((x,i)=>x.value=['320','-717','340','-699'][i]);validateWireBoxes()");
+            await Expect("JSON.stringify(validateWireBoxes())==='[[320,-717,340,-699]]'&&!document.querySelector('[data-action=wire-plan]').disabled&&$('body').scrollWidth<=$('body').clientWidth","15-wire-box");
+            foreach (string invalid in new [] {"","1e-4","-717.00001","1000001","-699","C:/test"}) {
+                await Eval("var letField=$('wireRows').querySelectorAll('input')[1];letField.value='"+invalid+"';letField.dispatchEvent(new Event('input',{bubbles:true}))");
+                await WaitFor("$('wireError').textContent.length&&document.querySelector('[data-action=wire-plan]').disabled",3);
+            }
+            await Eval("$('wireRows').querySelectorAll('input')[1].value='-717';validateWireBoxes()");
+            for(int count=1;count<4;count++) await Act("wire-add");
+            await WaitFor("$('wireRows').children.length===4&&$('wireAdd').disabled",3);
+            for(int count=3;count>=0;count--) await Act("wire-remove",count.ToString());
+            await WaitFor("!$('wireRows').children.length&&!$('wireError').textContent&&!document.querySelector('[data-action=wire-plan]').disabled",3);
+            await Eval("$('wireAdvanced').open=false");
             await Act("wire-demo");
             await Eval("$('sampleAssist').checked=true;$('wireDetour').checked=true");
             await Act("wire-example");

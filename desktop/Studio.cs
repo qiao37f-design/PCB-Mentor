@@ -147,7 +147,12 @@ internal sealed partial class Studio : Form
         if (op == "wire-apply") return data.Count == 0 && Session.Field(req,"id") != "";
         if (Session.Field(req,"id") != "" || !data.ContainsKey("assist") || !(data["assist"] is bool))
             return false;
-        if (op == "wire-plan") return data.Count == 1;
+        if (op == "wire-plan") {
+            if (data.Count==1) return true;
+            if (data.Count!=2 || !data.ContainsKey("obstacles")) return false;
+            try { Session.Obstacles(data,"obstacles"); return true; }
+            catch (InvalidDataException) { return false; }
+        }
         return op == "wire-example" && (data.Count == 1 ||
             (data.Count == 2 && data.ContainsKey("detour") && data["detour"] is bool));
     }
@@ -155,6 +160,10 @@ internal sealed partial class Studio : Form
     private async Task<object> Dispatch(Map req)
     {
         string op = Session.Field(req, "op");
+        if (op == "wire-clear" && req.Count==1) {
+            session.ClearWire();
+            return new { ok=true };
+        }
         if (op == "state") return new { ok=true, state=session.State() };
         if (op == "recent") return new { ok=true, rows=await Task.Run(() => session.Recent()) };
         BoundPage page = Book.Find(op);
@@ -221,7 +230,7 @@ internal sealed partial class Studio : Form
                 if (op == "wire-plan") {
                     if (!ConfirmWire("确认已获授权且工程已关闭？\n\n" + session.Project +
                         "\n\n只在新复制的工程中读取板图和规则检查结果。此步不会写入走线。\n" +
-                        ((bool)data["assist"] ? "本机 AI 辅助排序，不联网。" : "使用智绘规则，不联网。")))
+                        ((bool)data["assist"] ? "本机 AI 辅助排序，不联网。" : "使用智绘规则，不联网。") + Session.Obstacles(data,"obstacles")))
                         return new {ok=false,cancelled=true};
                     session.ClearWire();
                     packet["approved"] = true;

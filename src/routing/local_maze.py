@@ -4,8 +4,8 @@ from heapq import heappop, heappush
 from math import ceil, dist, floor
 
 from src.eda.client import check
-from src.geometry.contact import EPS
-from src.routing.local_geometry import number
+from src.geometry.contact import Copper, EPS
+from src.routing.local_geometry import TOP, number
 from src.routing.search import features
 
 NODE_LIMIT = 384
@@ -113,17 +113,30 @@ def _search(task, net, start, end, axes, issue, assisted, summary, blocked):
 def _lane_checks(task, issue):
     # 横、竖可见边有一个固定坐标。只复用该轴上可能靠近的对象，不缓存边的检查结果。
     # 同一端点对的规则复试仍逐边重算净距；完整路径复查始终使用全部对象。
-    boxes = [(obj.box, obj, gap) for obj, gap in task.fixed]
+    boxes = []
+    endpoints = None
     radius = task.width/2
     lanes = {}
 
     def inspect(active, net, path, *, terminals=None):
-        if terminals is None or active is not task or len(path) != 2:
+        nonlocal endpoints
+        if not terminals or active is not task or len(path) != 2:
             return issue(active, net, path, terminals=terminals)
         p, q = path
         i = 0 if p[0] == q[0] else 1
         if p[i] != q[i]:
             return issue(active, net, path, terminals=terminals)
+        # 同一对端点搜索期间，原检查允许接触的同网端点焊盘与图边位置无关。
+        # 换网或换端点时重新取原始几何，完整路径仍交全部对象核对。
+        if endpoints != (net, terminals):
+            tips = tuple(Copper("", net, TOP, tuple(v), tuple(v)) for v in terminals)
+            lanes.clear()
+            boxes.clear()
+            for obj, gap in task.fixed:
+                if obj.net == net and (obj.pin or obj.hole) and any(obj.gap(t) <= EPS for t in tips):
+                    continue
+                boxes.append((obj.box, obj, gap))
+            endpoints = net, tuple(t.a for t in tips)
         key = i, p[i]
         if key not in lanes:
             lo, hi = p[i]-radius, p[i]+radius

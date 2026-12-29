@@ -5,7 +5,7 @@ description: 中文 PCB 设计助手。用于嘉立创 EDA 专业版全离线样
 
 # 智绘 PCB
 
-工作目录是本文件所在目录。按需查 [使用手册](docs/用户手册.md)、[真实证据](TEST_REPORT.md) 与 [公开模型任务](reports/model/README.md)。核心案例可用 Python 标准库复算。完整 23 项复验还需 Node.js。先用 `py -3 -X utf8 mentor.py --help` 确认命令。以下 `mentor` 表示 `py -3 -X utf8 mentor.py`。每次使用全新输出目录，省略 `--out` 时自动生成。命令通用参数在子命令前。
+工作目录是本文件所在目录。按需查 [使用手册](docs/用户手册.md)、[真实证据](TEST_REPORT.md) 与 [公开模型任务](reports/model/README.md)。核心案例可用 Python 标准库复算。完整 24 项复验还需 Node.js。先用 `py -3 -X utf8 mentor.py --help` 确认命令。以下 `mentor` 表示 `py -3 -X utf8 mentor.py`。每次使用全新输出目录，省略 `--out` 时自动生成。命令通用参数在子命令前。
 
 ## 尽量复用同一次读取
 

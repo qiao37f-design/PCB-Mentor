@@ -78,6 +78,15 @@ def main():
     build.add_argument("--request",help="按案例明确提供受支持的电气要求")
     board=sub.add_parser("indicator-layout",help="在未布线的指示板副本上选布局、布线并复查")
     board.add_argument("source",type=Path)
+    preview=sub.add_parser("indicator-plan",help="从两层指示板的重开记录离线搜索并对比走线")
+    preview.add_argument("--ma",type=int,choices=(2,4),default=2,help="历史样板的电流上限，单位 mA")
+    for command in (build,board):
+        command.add_argument("--strategy",choices=("template","learned"),default="template",
+                             help="按原样板走线，或显式选择 learned 搜索")
+    for command in (preview,build,board):
+        command.add_argument("--obstacle",nargs=4,action="append",type=float,
+                             metavar=("X1","Y1","X2","Y2"),default=[],
+                             help="仅搜索使用，额外走线禁行区左下和右上坐标，单位 mil，可重复")
     control=sub.add_parser("fault-base", help="布通 Case 03 正常对照并锁住 J1")
     control.add_argument("source",type=Path)
     compact=sub.add_parser("compact",help="只在正常 Case 03 副本中平移 R3 并缩短末端两线")
@@ -104,6 +113,9 @@ def main():
     find = sub.add_parser("library", help="在独立隐藏会话查询系统器件库")
     find.add_argument("parts", nargs="+")
     args = parser.parse_args()
+    if args.command in ("indicator","indicator-layout"):
+        from src.pcb.indicator_search import options
+        options(args.strategy,args.obstacle)
     if args.command in ("indicator-seed","indicator"):
         from src.schematic.indicator import design,generate
         from src.eda.flow import HOME
@@ -132,6 +144,11 @@ def main():
         root=fresh_dir(args.out)
         print("本次输出",root,flush=True)
         result=verify_all(root)
+    elif args.command=="indicator-plan":
+        from src.pcb.indicator_search import preview as plan_indicator
+        root=fresh_dir(args.out)
+        print("本次输出",root,flush=True)
+        result=plan_indicator(root,args.ma,obstacles=args.obstacle)
     elif args.command=="indicator-check":
         from src.inspection.case04 import replay as replay_indicator
         root=fresh_dir(args.out)
@@ -204,10 +221,10 @@ def main():
             result=generate(cli,args.projects,data,blank_from=args.blank_from)
         if args.command == "indicator":
             from src.pcb.indicator import full
-            result=full(cli,args.projects,data)
+            result=full(cli,args.projects,data,strategy=args.strategy,obstacles=args.obstacle)
         if args.command == "indicator-layout":
             from src.pcb.indicator import layout as board_layout
-            result=board_layout(cli,args.source)
+            result=board_layout(cli,args.source,strategy=args.strategy,obstacles=args.obstacle)
         if args.command == "fault-seed":
             from src.pcb.defects import prototype
             result = prototype(cli,args.projects)

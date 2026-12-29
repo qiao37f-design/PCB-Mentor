@@ -33,8 +33,10 @@ EXTRA = (
      "abd687863ce3e3a2d20e70258e1e024b392001b41faf1615829a92cd3e2047e6"),
 )
 BOARD = "e984dc93562a676b9ce2bfe4bdd17d63b161703d7b7670470ccc679800917330"
+TRAINED = "8ae624688d6acc61c3e23c85d6da4dc7b899ecc1bc38c41face93cc0b0223474"
 WIRES = (
     ("boxes", "双障碍", "09c8fbe7b901b760bdd6c92f79b781ca2e8510fd0991f06571ca9c648857728b"),
+    ("channel", "学习绕行", "782941e4503e3f8b8dcc392b115088760055fbf6b536ff5764a3e4c474a49cc9"),
     ("single", "单障碍", "4e45ab040428babe6b87b6df2c0f2f918b52b595ecdf0033c00d645e450743eb"),
     ("multi", "三网整板", "211bc8800ee50c608aea25f6cc7dbf9bfc68cfec4b6719c67f9300ab2415f7be"),
     ("triple", "三网绕行", "cdf5ffd9c57d8c1070ff6cd6faca9dee1aa7d5ab4b801f75af7c44dd1ebd8111"),
@@ -104,6 +106,20 @@ def render(folder):
             f'<iframe id="view-{key}" title="{title}" sandbox="" '
             f'srcdoc="{escape(raw.decode("utf8"), quote=True)}"></iframe></section>'
         )
+    # 复算参数与逐题几何后再嵌入，不读取用户自己的训练记录。
+    from src.learning.channel_training import train, save_candidate
+    with TemporaryDirectory(prefix="通道训练复算 ") as tmp:
+        save_candidate(Path(tmp), *train())
+        raw = (Path(tmp)/"report.html").read_bytes()
+    if sha256(raw).hexdigest() != TRAINED:
+        raise ValueError("通道复盘报告与独立训练结果不符")
+    page = raw.decode("utf8")
+    signatures.append(signature(page))
+    panels.append(
+        '<section id="panel-channels" aria-label="通道验证" hidden>'
+        '<iframe id="view-channels" title="通道验证" sandbox="allow-scripts" '
+        f'srcdoc="{escape(page, quote=True)}"></iframe></section>'
+    )
     return Template(template).substitute(
         image=b64encode(approved("reopened/board.png", BOARD)).decode("ascii"),
         signatures=" ".join(signatures), tabs="\n".join(tabs),

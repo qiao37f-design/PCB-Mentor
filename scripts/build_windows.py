@@ -28,7 +28,7 @@ def bound_pages():
     if experience.resolve() != experience:
         raise ValueError("只可使用已审查的独立文件")
     payload = experience.read_bytes()
-    if sha256(payload).hexdigest() != "766c7bb394704ed9dbffbc0d6f24b9f99cfc871720e6f9a4fbd10724b10e0530":
+    if sha256(payload).hexdigest() != "388334ced68327b812767dd98d37237bfdc9c8169c7cfe799390dbecf2cb9ed0":
         raise ValueError("体验页来源未核对，请先用 scripts/demo_page.py --check 复算并检查变动")
     pages["experience"] = (experience.name, payload)
     record = ROOT / "reports/astra/index.html"

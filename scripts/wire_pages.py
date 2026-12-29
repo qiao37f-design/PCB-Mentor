@@ -1,4 +1,4 @@
-"""从三份匿名记录复算走线图，独立输出不再依赖本地工程目录。"""
+"""从五份匿名记录复算走线图，独立输出不再依赖本地工程目录。"""
 import argparse
 from hashlib import sha256
 from pathlib import Path
@@ -22,6 +22,8 @@ def build(folder):
         sample=load(FOLDER/(case+".json"))
         plan=sample["plan"]
         plan["drill_notes"]=_notes(sample["drills"]["reopened"])
+        if case=="channel":
+            plan["history"]="同一底板与禁行区，预览 6 增加 3.939032 mm，预览 7 增加 3.682816 mm。两次均保存重开，保留 10 段原线。"
         if case=="single":
             plan["history"]="此轮使用当时的接口读数进行排序。归档时按封装尺寸复核，评分次数由 2 次变为 3 次，实际路径不变。"
             plan["drill_notes"]=["历史孔径原值与封装尺寸不同，归档时已按较大孔径复算。制板前另核钻孔表。"]
@@ -29,7 +31,7 @@ def build(folder):
         target=folder/(case+".html")
         render(target,"archive",sample["board"],plan,proof,{},False)
         files[case]=target.read_bytes()
-    check(set(files)=={"single","multi","boxes","triple"},"缺少已登记的工程补线案例")
+    check(set(files)=={"single","multi","boxes","triple","channel"},"缺少已登记的工程补线案例")
     return files
 
 

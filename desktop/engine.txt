@@ -100,8 +100,8 @@ src/inspection/stack_export.py
 src/inspection/suite.py
 src/learning/channel_training.py
 src/learning/cli.py
-src/learning/hint_rank.json
 src/learning/demo.py
+src/learning/hint_rank.json
 src/learning/route_advisor.json
 src/learning/route_advisor.py
 src/learning/route_rank.json

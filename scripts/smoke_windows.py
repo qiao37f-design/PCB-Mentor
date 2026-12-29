@@ -94,6 +94,15 @@ def main(folder):
                     or not trial["routing"] or not trial["paths"] or not trial["pins"]
                     or trial["report_errors"] or (dest/"proposal.json").exists()):
                 raise ValueError("自动补线样板未通过 " + tag)
+        difficult = run(folder,root/"交错障碍",dict(op="wire-example",data=dict(assist=True,challenge="double")))
+        if (not difficult.get("wire_channel_used") or difficult["wire_mm"] != 3.682816
+                or difficult["wire_ranked"] <= 0 or difficult["wire_trim_mm"] <= 0):
+            raise ValueError("新通道排序或折点整理没有按预演生效")
+        training = run(folder,root/"本机训练",dict(op="train-local",data={}))
+        if (not training.get("training") or training["train_count"] != 480 or training["first_hits"] != 110
+                or (root/"本机训练/candidate.json").read_bytes() !=
+                    (folder/"resources/engine/src/learning/hint_rank.json").read_bytes().replace(b"\r\n",b"\n")):
+            raise ValueError("打包后本机训练复算不一致")
         pair = run(folder, root / "同题", {"op": "pairs"})
         if pair.get("experiment", {}).get("external_calls") != 0 or pair["metrics"][-1][1] != "2 题":
             raise ValueError("同题复核的调用边界或早期拦截项有变")

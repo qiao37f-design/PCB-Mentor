@@ -49,8 +49,10 @@ PLAN = (
     ("advisor", "已有板补线排序与分档", ("scripts/train_advisor.py", "--check", "--out", "{out}")),
     ("wire", "交错障碍的自动补线", ("mentor.py", "--out", "{out}", "wire", "--example", "break", "--assist",
                              "--obstacle", "288", "-694", "338", "-688", "--obstacle", "322", "-733", "599", "-727")),
-    ("wires", "四次实机补线复算", ("scripts/verify_wires.py",)),
-    ("bench", "冻结后测 108 题两模式复算", ("scripts/check_wire_bench.py", "--repeat", "1")),
+    ("wires", "五次实机补线复算", ("scripts/verify_wires.py",)),
+    ("bench", "预览 6 历史求解 108 题两模式复算", ("scripts/check_wire_bench.py", "--repeat", "1")),
+    ("channels", "本地通道重训与逐题报告", ("scripts/train_hints.py", "--check", "--out", "{out}")),
+    ("holdout", "独立 144 题双模式复算", ("scripts/holdout_channels.py", "--replay", "--detail")),
     ("demo", "双击体验页来源复核", ("scripts/demo_page.py", "--check")),
 )
 LAB_FILES = {"pcb-lab.json", "results.json", "line.csv", "rf.csv", "supply.csv", "使用说明.txt", "index.html"}
@@ -257,7 +259,7 @@ def detour(out, log):
 
 
 def demo(log):
-    from scripts.demo_page import BOARD, EXTRA, PAGES, WIRES
+    from scripts.demo_page import BOARD, EXTRA, PAGES, WIRES, TRAINED
 
     path = ROOT / "双击体验.html"
     html = page(path)
@@ -267,11 +269,11 @@ def demo(log):
     panels = re.findall(r'<iframe id="view-(\w+)"[^>]* srcdoc="([^"]*)"', html)
     require([(key, sha256(unescape(content).encode()).hexdigest()) for key, content in panels]
             == [(key, digest) for key, _, _, _, digest in PAGES] +
-               [(key, digest) for key, _, _, digest in EXTRA] + [(key, digest) for key, _, digest in WIRES], "体验页内的教学报告缺失或内容不符")
+               [(key, digest) for key, _, _, digest in EXTRA] + [(key, digest) for key, _, digest in WIRES] + [("channels",TRAINED)], "体验页内的教学报告缺失或内容不符")
     images = re.findall(r'<img [^>]*src="data:image/png;base64,([^"]+)"', html)
     require(len(images) == 1 and sha256(b64decode(images[0],validate=True)).hexdigest() == BOARD,
             "体验页内的实机板图不一致")
-    return f"改版图、两版量测、绕行、实机板图、四组补线与训练复盘一致，共 {len(raw)} 字节"
+    return f"改版图、两版量测、绕行、实机板图、五组补线与两种训练复盘一致，共 {len(raw)} 字节"
 
 
 def evidence(key, stage, log, old):
@@ -331,21 +333,24 @@ def evidence(key, stage, log, old):
         official = dry_plan(sample_data["sch"], sample_data["board"], assist=True, obstacles=boxes)
         require(canonical(read(out/"example.json")) == canonical(dict(official,stage="example",verified=False))
                 and info["wire"] == "example" and info["wire_verified"] is False
-                and info["wire_nets"] == ["BUS_B"] and info["wire_tracks"] == 5 and info["wire_mm"] == 3.939032
-                and info["wire_maze_nodes"] == official["summary"]["maze_nodes"] > 0
+                and info["wire_nets"] == ["BUS_B"] and info["wire_tracks"] == 5 and info["wire_mm"] == 3.682816
+                and info["wire_maze_nodes"] == 0 and info["wire_channel_used"] is True
+                and official["summary"]["channel"]["chosen"] > 0
+                and info["wire_trim_mm"] == official["summary"]["channel"]["saved_mm"] > 0
+                and info["wire_shortcuts"] == official["summary"]["channel"]["removed_bends"]
                 and info["wire_ranked"] == official["summary"]["ranked"] > 0 and info["wire_obstacles"] == boxes
                 and not info["report_errors"] and not (out/"proposal.json").exists(), "交错障碍预演或权限异常")
         require("未连接编辑器" in page(out/"route-plan.html")
                 and read(out/"inspect/measurement.json")["initial"]["kind"] == "missing", "缺失原板量测或状态说明")
         page(out/"inspect/pinmap.html")
-        return "BUS_B 仅预演增加 5 段 3.939032 mm，原量测仍断开"
+        return "BUS_B 双障碍学习建议整理后 5 段 3.682816 mm，原板仍断开"
     if key == "wires":
         from scripts.verify_wires import verify
         data = json.loads(log, object_pairs_hook=strict)
         require(canonical(data) == canonical(verify(ROOT/"reports/wires"))
-                and len(data) == 4 and all(row["connected"] == row["total"] and row["drc"] == 0 for row in data),
+                and len(data) == 5 and all(row["connected"] == row["total"] and row["drc"] == 0 for row in data),
                 "实机补线复算缺例、未连或原生检查未通过")
-        return "四组实机布线记录均核对原线、新增铜、孔径和重开回执"
+        return "五组实机布线记录均核对原线、新增铜、孔径和重开回执"
     if key == "reopened":
         outputs(out, ("route-plan.html", "verification.json"))
         report = read(out / "verification.json")
@@ -377,6 +382,34 @@ def evidence(key, stage, log, old):
                 and data["recorded_comparison_ms"]=={"rules":{"baseline":6724.1695,"updated":5169.8878},
                     "assist":{"baseline":9737.3583,"updated":7578.5151}}, "冻结后测的结果或对照证据缺失")
         return "108 题分别按规则及辅助顺序重算，96 道成功、12 道阻断均保持一致"
+    if key == "channels":
+        from src.learning.channel_training import check_registered
+        outputs(out,("candidate.json","validation.json","report.html"))
+        raw = (out/"candidate.json").read_bytes()
+        check_registered(raw)
+        info, records = read(out/"candidate.json"), read(out/"validation.json")
+        log_data = json.loads(log,object_pairs_hook=strict)
+        require(log_data["sha256"] == sha256(raw).hexdigest() and info["pairs"] == log_data["pairs"] == 2117
+                and info["train"]["tasks"] == 480 and len(records) == info["validation"]["tasks"] == 192
+                and [v["id"] for v in records] == list(range(1,193)),"本机训练参数或逐题数量不符")
+        for k, metric, expected in (("shortest","shortest_first",48),("learned","ranked_first",110)):
+            require(sum(1 for v in records if v[k] and v[k]["ok"]) == info["validation"][metric] == expected,
+                    "验证题的首选命中明细与摘要不符")
+        saved = page(out/"report.html")
+        details, = re.findall(r'<script id="data" type="application/json">(.*?)</script>', saved, re.S)
+        require(canonical(json.loads(details,object_pairs_hook=strict)["items"]) == canonical(records),
+                "逐题报告没有采用本次训练结果")
+        return "480 题重训，192 题验证，首选通过 48 → 110，独立保存候选"
+    if key == "holdout":
+        from scripts.holdout_channels import verify
+        data = json.loads(log,object_pairs_hook=strict)
+        replay = data.pop("replay")
+        known = verify()
+        del known["replay"]
+        require(canonical(data)==canonical(known) and data["questions"] == 144 and data["rounds"] == 3
+                and replay == dict(solved=240,refused=48,channel=48,ranked=256,checks=110,cleanup_checks=673,fallback=3),
+                "独立后测资料或当前两模式 288 次复算不完整")
+        return "144 题各按当前规则和辅助重算一轮，每种模式完成 120 题，24 道封死均拒绝"
     if key == "demo":
         return demo(log)
     data = json.loads(log)

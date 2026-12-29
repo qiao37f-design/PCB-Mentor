@@ -23,6 +23,7 @@ HASHES = {
     "multi": "a1adf95720ca2fc50d7e4684e7749bc9f6c620b0c578700ee005b390d05a506b",
     "boxes": "9c66019b4efb5bdb6c7ec4813137f77e2d7812f4f14181beddef3912a45321c7",
     "triple": "fe3adf913388f92c7e2ce131ac3609edd588fb15c32126a448c248b9c7136024",
+    "channel": "c320158cf14640c868d0535f34d7a6758af8ab8dcdc798855dd00980b016be02",
 }
 STAGES = ("written", "saved", "reopened")
 
@@ -109,7 +110,7 @@ def collect(root):
     """仅供维护者在指定的已完结教学记录上提取，不从命令行传入任意工程。"""
     root = plain(root)
     case = {"wire52-live-a": "single", "wire52-multi-a": "multi", "wire52-boxes-a": "boxes",
-            "wire54-triple-a": "triple"}.get(root.name)
+            "wire54-triple-a": "triple", "preview7-f3-a":"channel"}.get(root.name)
     check(case and root.parent.name == "runs", "未登记的教学运行目录")
     complete = load(root / "completed.json")
     preview, apply = root / "preview", root / "apply"
@@ -206,7 +207,7 @@ def _checked_board(board, proofs):
 
 def verify_case(sample):
     case, raw, sch = sample["case"], sample["board"], sample["sch"]
-    check(case in ("single", "multi", "boxes", "triple"), "未知样板")
+    check(case in ("single", "multi", "boxes", "triple", "channel"), "未知样板")
     _check_events(sample["events"])
     h = sample["hashes"]
     check(h["before"] == h["after"] == h["backup"] and h["saved"] == h["reopened"]
@@ -220,7 +221,8 @@ def verify_case(sample):
     ids = [r["id"] for r in receipt["results"]]
     board = _checked_board(raw, sample["drills"])
     options = dict(assist=plan["summary"]["assist"], obstacles=plan["obstacles"])
-    replay = dry_plan(sch, board, _archive_v6=True, **options)
+    historical_version=case in {"single", "multi", "boxes", "triple"}
+    replay = dry_plan(sch, board, _archive_v6=historical_version, **options)
     # 首次试验先读到 API 小孔。保留当时的精检次数，再独立重算保守孔径下的路线和次数。
     historical = dry_plan(sch, raw, _archive_v6=True, **options) if case == "single" else replay
     check(_digest(historical) == _digest(plan) and replay["ops"] == plan["ops"]
@@ -231,7 +233,7 @@ def verify_case(sample):
         snapshot = sample["stages"][stage]
         check(snapshot["retained"] == retained, "阶段物料、网络、板框或规则变化")
         actual = dict(board, lines=snapshot["lines"], drc=snapshot["drc"])
-        physical = _check_after(board, actual, spec, replay, ids, _archive_v6=True)
+        physical = _check_after(board, actual, spec, replay, ids, _archive_v6=historical_version)
     result = sample["result"]
     check(result == dict(stage="reopened", verified=True, accepted=True, connected=physical["matched"],
                          total=physical["total"], drc=len(actual["drc"]["issues"]), nets=plan["nets"]),

@@ -14,7 +14,7 @@ REVISION = ROOT / "reports/revision"
 PATHS = ROOT / "reports/paths"
 LAB = ROOT / "reports/lab"
 WIRES = ROOT / "reports/wires"
-VERSION = "v1.1.0-preview.6"
+VERSION = "v1.1.0-preview.7"
 
 
 def mark(text):

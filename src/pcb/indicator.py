@@ -2,14 +2,14 @@
 import math
 from time import monotonic
 from src.eda.client import Client,check,fresh_dir,load,save
-from src.eda.flow import HOME
+
 from src.geometry.drill import manufacture
 from src.geometry.bodies import outlines
 from src.geometry.contact import rectangle,shapes,connectivity
 from src.inspection.review import audit_board,report
 from src.inspection.silk import inspect
 from src.optimization.gate import state_delta
-from src.schematic.indicator import design,generate
+from src.schematic.indicator import checked_intent,design,generate
 from . import indicator_search as search
 from .actions import (MIL,rules,pins,apply,move,by_ref,policy,line,xy,candidate,trusted_design)
 
@@ -85,11 +85,7 @@ def choices(board,spec,bodies):
 
 
 def source_design(source):
-    data=load(HOME/"examples/indicator.json")
-    intent=load(source/"intent.json")
-    check(isinstance(intent,dict) and isinstance(intent.get("request"),str),"请提供指示板的原始底稿目录")
-    data["request"]=intent["request"]
-    return design(data)
+    return checked_intent(load(source/"intent.json"))
 
 
 def layout(cli,source,*,strategy="template",obstacles=()):

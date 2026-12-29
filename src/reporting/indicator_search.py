@@ -25,7 +25,7 @@ def diagram(placed, lines, boxes, caption):
         a, b = pad["x"], -pad["y"]
         # 错开邻近的两枚焊盘标注，点只表示焊盘中心。
         anchor = "end" if name in ("R1.1", "D1.1", "J1.1") else "start"
-        offset = -43 if name.startswith("J1") else 58
+        offset = -43 if name.startswith("J1") else 88
         parts.append(f'<circle cx="{a}" cy="{b}" r="16" stroke="#fff" stroke-width="3" '
                      f'fill="{COLORS[pad["net"]]}"/><text x="{a}" y="{b+offset}" '
                      f'text-anchor="{anchor}">{escape(name)}</text>')
@@ -56,7 +56,11 @@ table{width:100%;border-collapse:collapse}
 th,td{padding:6px;text-align:left;border-bottom:1px solid #d4e0e7}
 ul{margin:6px 0;padding-left:1.4em}
 @media(max-width:680px){.cards{grid-template-columns:1fr}article,section{padding:10px}td,th{padding:5px 2px}}
-@media print{body{background:white;font-size:10pt}main{width:100%}.cards{grid-template-columns:1fr 1fr}
+@page{size:A4;margin:11mm}
+@media print{body{background:white;font-size:9pt;line-height:1.32}main,header div{width:100%}
+header{padding:6px}main{padding:6px 0}h1{font-size:16pt}h2,strong{font-size:11pt}small{font-size:8.5pt}
+p{margin:3px 0}ul,.key{margin:4px 0}.cards{grid-template-columns:1fr 1fr}
+svg{margin:3px auto}
 article,section{break-inside:avoid;padding:5px}section{margin-top:6px}th,td{padding:2px}svg{max-height:180px}*{print-color-adjust:exact}}
 """
 
@@ -104,6 +108,19 @@ def render(target, placed, baseline, ops, data):
     ruleset = rules(placed)
     inputs = (f'禁行区坐标（mil，左下至右上）　{escape(details)}。'
               f'按线宽的一半另加工程线间净距 {ruleset["clearance"]:.6f} mil 检查。') if boxes else ""
+    if boxes:
+        from src.pcb.indicator_search import minimum_gap
+        gap = minimum_gap(ops, boxes)
+        inputs += (f" 以铜线边缘为准，距禁行区最近 {gap:.6f} mil，"
+                   f"比本轮要求多 {gap-ruleset['clearance']:.6f} mil。")
+    if warn:
+        outcome = f"{escape(warn)} 原走线不满足禁行区，新走线已绕开。"
+    elif boxes:
+        outcome = "两种走法均满足附加禁行区。"
+    else:
+        outcome = "按相同板框和焊盘比较线长与折点。"
+    scope = ("已核对本次成品重开记录。其它板仍需独立检查。" if real
+             else "仅供选择候选路线。实际新板需要重算和原生检查。")
     page = f"""<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -111,13 +128,13 @@ def render(target, placed, baseline, ops, data):
 <title>智绘 PCB · 指示板布线对比</title><style>{STYLE}</style></head>
 <body><header><div>智绘 PCB　/　两层指示板　·　{status}</div></header>
 <main><h1>同一组焊盘，两种走线</h1>
-<p>电流上限 {data["current_ma"]:g} mA。图中点为焊盘中心，按板框坐标绘制。总长按所有顶层直线的中心线累计。</p>
+<p>{outcome}电流上限 {data["current_ma"]:g} mA。图中点为焊盘中心，按板框坐标绘制。总长按所有顶层直线的中心线累计。</p>
 <div class="key">{legend}</div><div class="cards">{"".join(cards)}</div>
 <section><h2>搜索结果</h2>
 <p>新方案减去对照的总长差为 <strong>{data["delta_mm"]:+.6f} mm</strong>。长度只用于比较，仍需满足全部布线约束。</p>
 <table><thead><tr><th>网络</th><th>候选数</th><th>新长度 mm</th><th>折点</th></tr></thead><tbody>{rows}</tbody></table>
-<p>模型　{escape(str(new["model"]))}　·　线宽 {ruleset["width"]:g} mil</p>
+<p>本机学习排序　{escape(str(new["model"]))}　·　线宽 {ruleset["width"]:g} mil。三种排序均在本机执行。</p>
 <small>{inputs}</small></section>{ranking(new)}<section><h2>如何判断</h2><ul>{notes}</ul>
-<small>{escape(str(new["scope"]))} 未验证实物与量产条件。</small></section></main></body></html>"""
+<small>双层指示板，仅搜索顶层直线。{scope} 未验证实物与量产条件。</small></section></main></body></html>"""
     with target.open("x", encoding="utf8", newline="\n") as stream:
         stream.write(page)

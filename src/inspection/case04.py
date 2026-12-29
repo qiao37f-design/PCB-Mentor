@@ -4,12 +4,12 @@ from zipfile import ZipFile
 import json
 from src.eda.client import check,load,save
 from src.eda.flow import HOME,describe
-from src.geometry.drill import file_view,reconcile
+from src.geometry.drill import file_view,reconcile,matches_round
 from src.optimization.gate import state_delta
 from src.pcb.actions import trusted_design,pins
 from src.geometry.bodies import outlines
 from src.pcb.indicator import verify_placement,choices,projected_pads,verify_routes
-from src.schematic.indicator import design
+from src.schematic.indicator import checked_intent
 from .benchmark import measurements
 from .bundle import read_run
 from .probe import verify_probe
@@ -51,10 +51,9 @@ def placement(root):
     return dict(components=parts,bodies=outlines(idx,before))
 
 
-def assess(sample,export,ma):
-    data=dict(load(HOME/"examples/indicator.json"),request=sample["spec"]["request"])
-    spec=design(data)
-    check(spec==sample["spec"] and spec["requirements"]["limit_ma"]==ma,"输入或物料决策不一致")
+def assess(sample,export,ma,*,detour=None):
+    spec=checked_intent(sample["spec"])
+    check(spec["requirements"]["limit_ma"]==ma,"输入或物料决策不一致")
     b=sample["board"]
     sch=sample["sch"]
     disk=export["disk"]
@@ -77,7 +76,24 @@ def assess(sample,export,ma):
     estimate=projected_pads(prior,chosen["targets"])
     shifts={k:{"predicted":estimate[k],"actual":[p["x"],p["y"]]} for k,p in pins(b).items()
             if estimate[k]!=[p["x"],p["y"]]}
-    actual=verify_routes(b,spec)
+    if detour is None:
+        actual=verify_routes(b,spec)
+    else:
+        # 三个阶段都须与同一提案吻合，不能借用另一份模板工程的重开结果。
+        from src.pcb import indicator_search as search
+        from src.pcb.indicator import route
+        from src.pcb.actions import rules,xy
+        placed=detour["placed"]
+        verify_placement(placed,spec,chosen["targets"])
+        boxes=search.options("learned",detour["readout"]["obstacles"])
+        proposal=search.propose(placed,spec,boxes)
+        check(proposal==detour["proposed"],"实机提案与离线重算不一致")
+        baseline=route(spec,{k:xy(p) for k,p in pins(placed).items()},rules(placed)["width"])
+        check(detour["readout"]==search.summarize(placed,ma,baseline,proposal,boxes,reopened=True),
+              "实机绕行对照与读数不一致")
+        for stage in (dict(placed,lines=detour["drawn"]),export["saved"],b):
+            actual=search.confirm(placed,stage,spec,proposal,boxes)
+            check(actual==out["length_mm"],"实机布线与保存重开不符")
     check(actual==out["length_mm"],"按重开焊盘复算的长度不一致")
     groups=export["contours"]
     check(set(groups)=={"@3V3","@GND","@PCB-MENTOR","R1","D1","J1"} and all(groups.values())
@@ -87,6 +103,9 @@ def assess(sample,export,ma):
     check({k["pin"] for k in holes}=={"J1.1","J1.2"} and len(holes)==2,"钻孔身份或数量不符")
     for row in holes:
         pad=pins(b)[row["pin"]]
+        raw=row["api_raw"]
+        agrees=matches_round(raw,row["library_mil"])
+        check(row["consistent"] is agrees, "接口与封装孔径的差异标记不符")
         check(row["position_mil"]==[pad["x"],pad["y"]] and
               pad["drill"]==["ROUND",row["library_mil"],row["library_mil"]],"封装与焊盘孔径或位置不符")
     records=reconcile(holes,export["probe"],export["drill"],exact=True)

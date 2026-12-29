@@ -2,7 +2,7 @@
 import unittest
 from src.eda.client import load,Refusal
 from src.eda.flow import HOME
-from src.schematic.indicator import parse,design,select,circuit
+from src.schematic.indicator import checked_intent,parse,design,select,circuit
 from src.inspection.probe import verify_probe
 from src.inspection.benchmark import measurements
 from src.geometry.contact import pad
@@ -19,11 +19,23 @@ class Indicator(unittest.TestCase):
         for value,code,bound in [(4,"C21190",3.5),(2,"C22975",1.75)]:
             d=load(HOME/f"examples/case04/{value}mA.json")
             spec=d["spec"]
-            self.assertEqual(design(dict(self.request,request=spec["request"])),spec)
+            current=design(dict(self.request,request=spec["request"]))
+            self.assertEqual(checked_intent(spec),spec)
+            self.assertEqual(checked_intent(current),current)
+            self.assertEqual(current,dict(spec,strategy=current["strategy"]))
+            self.assertIn(f"2 个候选型号中，{value//2} 个满足",current["strategy"])
             v=select(parse(spec["request"]))[1]
             self.assertEqual((v["supplier"],v["i_upper_ma"]),(code,bound))
             self.assertTrue(measurements(d)["ok"])
             self.assertEqual(next(c for c in d["board"]["components"] if c["ref"]=="R1")["supplier"],code)
+
+    def test_legacy_record_cannot_change_selection(self):
+        prior=self.read["spec"]
+        with self.assertRaises(Refusal):
+            checked_intent(dict(prior,strategy="强制选用"))
+        prior["candidates"][0]["eligible"]=False
+        with self.assertRaises(Refusal):
+            checked_intent(prior)
 
     def test_missing(self):
         with self.assertRaisesRegex(Refusal,"直流电压"):

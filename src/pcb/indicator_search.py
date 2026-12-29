@@ -149,8 +149,13 @@ def preflight(current_ma, *, obstacles=()):
     _sample(same_part, boxes)
 
 
-def finish(root, placed, current_ma, baseline, plan, boxes, *, reopened=False):
-    from src.reporting.indicator_search import render
+def minimum_gap(lines, boxes):
+    """从线中心到矩形的最短距离减去该段半线宽，单位 mil。"""
+    return min((line_box(s["start"], s["end"], box) - s["width"]/2
+                for s in lines for box in boxes), default=None)
+
+
+def summarize(placed, current_ma, baseline, plan, boxes, *, reopened=False):
     summary = plan["summary"]
     original = dict(length_mm=_length(baseline), tracks=len(baseline),
                     bends=len(baseline) - len(summary["nets"]),
@@ -162,10 +167,15 @@ def finish(root, placed, current_ma, baseline, plan, boxes, *, reopened=False):
         notes.append("原路线不满足所加禁行区，仅作对照，不可直接采用。")
     notes.append("验收板保存重开后逐段比对，原理图、连通与原生检查通过。" if reopened else
                  "新方案只做几何与铜连接预检，未写入工程、未运行新方案的原生 DRC。")
-    result = dict(stage="reopened" if reopened else "preview", strategy="learned",
+    return dict(stage="reopened" if reopened else "preview", strategy="learned",
                   current_ma=current_ma, obstacles=boxes, original=original, proposed=summary,
                   delta_mm=round(summary["length_mm"] - original["length_mm"], 6),
                   notes=notes, report="route-plan.html", verified=reopened)
+
+
+def finish(root, placed, current_ma, baseline, plan, boxes, *, reopened=False):
+    from src.reporting.indicator_search import render
+    result = summarize(placed, current_ma, baseline, plan, boxes, reopened=reopened)
     render(root / result["report"], placed, baseline, plan["ops"], result)
     save(root / "route-plan.json", result)
     return result

@@ -1,0 +1,1359 @@
+{
+  "placed": {
+    "schema": 1,
+    "unit": "mil",
+    "editor": "4.1.78",
+    "components": [
+      {
+        "ref": "D1",
+        "id": "part-010",
+        "net": "",
+        "layer": 1,
+        "locked": false,
+        "x": 400,
+        "y": -325,
+        "rot": 180,
+        "supplier": "C2286",
+        "part": "KT-0603R",
+        "footprint": {
+          "name": "LED0603-R-RD"
+        },
+        "name": "={Manufacturer Part}",
+        "pads": [
+          {
+            "id": "part-011",
+            "n": "1",
+            "x": 366.5,
+            "y": -325,
+            "rot": -90.00000000000001,
+            "net": "LED_A",
+            "layer": 1,
+            "shape": [
+              "RECT",
+              31.5,
+              31.5,
+              0
+            ],
+            "drill": null,
+            "plated": true,
+            "locked": false,
+            "special": []
+          },
+          {
+            "id": "part-012",
+            "n": "2",
+            "x": 433.5,
+            "y": -325,
+            "rot": -90.00000000000001,
+            "net": "GND",
+            "layer": 1,
+            "shape": [
+              "RECT",
+              31.5,
+              31.5,
+              0
+            ],
+            "drill": null,
+            "plated": true,
+            "locked": false,
+            "special": []
+          }
+        ]
+      },
+      {
+        "ref": "J1",
+        "id": "part-004",
+        "net": "",
+        "layer": 1,
+        "locked": true,
+        "x": 300,
+        "y": -135,
+        "rot": 0,
+        "supplier": "C124375",
+        "part": "B-2100S02P-A110",
+        "footprint": {
+          "name": "HDR-TH_2P-P2.54-V-M-1"
+        },
+        "name": "={Manufacturer Part}",
+        "pads": [
+          {
+            "id": "part-005",
+            "n": "2",
+            "x": 350,
+            "y": -135,
+            "rot": 0,
+            "net": "GND",
+            "layer": 12,
+            "shape": [
+              "ELLIPSE",
+              70.9,
+              70.9
+            ],
+            "drill": [
+              "ROUND",
+              39.37,
+              39.37
+            ],
+            "plated": true,
+            "locked": true,
+            "special": []
+          },
+          {
+            "id": "part-006",
+            "n": "1",
+            "x": 250,
+            "y": -135,
+            "rot": 0,
+            "net": "VPLUS",
+            "layer": 12,
+            "shape": [
+              "RECT",
+              70.9,
+              70.9,
+              0
+            ],
+            "drill": [
+              "ROUND",
+              39.37,
+              39.37
+            ],
+            "plated": true,
+            "locked": true,
+            "special": []
+          }
+        ]
+      },
+      {
+        "ref": "R1",
+        "id": "part-007",
+        "net": "",
+        "layer": 1,
+        "locked": false,
+        "x": 200,
+        "y": -325,
+        "rot": 0,
+        "supplier": "C22975",
+        "part": "0603WAF2001T5E",
+        "footprint": {
+          "name": "R0603"
+        },
+        "name": "={Value}",
+        "pads": [
+          {
+            "id": "part-008",
+            "n": "2",
+            "x": 229.7,
+            "y": -325,
+            "rot": 0,
+            "net": "LED_A",
+            "layer": 1,
+            "shape": [
+              "RECT",
+              31.8,
+              34,
+              0
+            ],
+            "drill": null,
+            "plated": true,
+            "locked": false,
+            "special": []
+          },
+          {
+            "id": "part-009",
+            "n": "1",
+            "x": 170.3,
+            "y": -325,
+            "rot": 0,
+            "net": "VPLUS",
+            "layer": 1,
+            "shape": [
+              "RECT",
+              31.8,
+              34,
+              0
+            ],
+            "drill": null,
+            "plated": true,
+            "locked": false,
+            "special": []
+          }
+        ]
+      }
+    ],
+    "padCount": 6,
+    "standalone": [],
+    "count": 2,
+    "layers": [
+      {
+        "id": 1,
+        "name": "Top Layer",
+        "type": "SIGNAL",
+        "color": "#ff0000",
+        "transparency": 0,
+        "inactiveColor": "#7f0000",
+        "inactiveTransparency": 50,
+        "layerStatus": 1,
+        "locked": false
+      },
+      {
+        "id": 2,
+        "name": "Bottom Layer",
+        "type": "SIGNAL",
+        "color": "#0000ff",
+        "transparency": 0,
+        "inactiveColor": "#00007f",
+        "inactiveTransparency": 50,
+        "layerStatus": 1,
+        "locked": false
+      }
+    ],
+    "physical": null,
+    "nets": [
+      "LED_A",
+      "GND",
+      "VPLUS"
+    ],
+    "pads": "!PADS-POWERPCB-V9.0-MILS-CP936! Created by EasyEDA Pro V4.1.78\r\n*REMARK* Board1 : PCB1 -- 2026-12-30 00:11:41\r\n*REMARK*  \r\n\r\n*PART*       ITEMS\r\nD1      LED0603-R-RD\r\nJ1      HDR-TH_2P-P2.54-V-M-1\r\nR1      R0603\r\n*NET*\r\n*SIGNAL* LED_A\r\nD1.1 R1.2 \r\n*SIGNAL* GND\r\nD1.2 J1.2 \r\n*SIGNAL* VPLUS\r\nJ1.1 R1.1 \r\n\r\n*END*     OF ASCII OUTPUT FILE\r\n",
+    "lines": [],
+    "arcs": [],
+    "vias": [],
+    "frames": [
+      {
+        "id": "part-022",
+        "net": "",
+        "layer": 11,
+        "locked": false,
+        "source": [
+          0,
+          -560,
+          "L",
+          0,
+          0,
+          600,
+          0,
+          600,
+          -560,
+          0,
+          -560
+        ],
+        "width": 10
+      }
+    ],
+    "polylines": [],
+    "keepouts": [],
+    "fills": [],
+    "pours": [],
+    "poured": [],
+    "silk": [],
+    "rule": {
+      "name": "JLCPCB Capability(Two Layers Board)",
+      "track": {
+        "copperThickness1oz": {
+          "editName": "copperThickness1oz",
+          "unit": "mm",
+          "isSetDefault": true,
+          "form": {
+            "status": 1,
+            "data": {
+              "1": {
+                "minValue": 0.127,
+                "defaultValue": 0.254,
+                "maxValue": 2.54
+              }
+            }
+          }
+        },
+        "copperThickness2oz": {
+          "editName": "copperThickness2oz",
+          "unit": "mm",
+          "isSetDefault": false,
+          "form": {
+            "status": 1,
+            "data": {
+              "1": {
+                "minValue": 0.20299933999999997,
+                "defaultValue": 0.254,
+                "maxValue": 2.54
+              }
+            }
+          }
+        }
+      },
+      "spacing": {
+        "copperThickness1oz": {
+          "editName": "copperThickness1oz",
+          "unit": "mm",
+          "isSetDefault": true,
+          "column": [
+            "Track",
+            "SMD Pad",
+            "TH Pad",
+            "SMD Test Point",
+            "TH Test Point",
+            "Via",
+            "Fill Region/Teardrop",
+            "Copper/Plane Zone",
+            "Slot Region",
+            "Line",
+            "Text/Image",
+            "Board Outline"
+          ],
+          "row": [
+            "Track",
+            "SMD Pad",
+            "TH Pad",
+            "SMD Test Point",
+            "TH Test Point",
+            "Via",
+            "Fill Region/Teardrop",
+            "Copper/Plane Zone",
+            "Slot Region",
+            "Line",
+            "Text/Image",
+            "Board Outline",
+            "Hole"
+          ],
+          "status": 0,
+          "tables": {
+            "1": {
+              "status": 1,
+              "content": [
+                [
+                  0.10199878
+                ],
+                [
+                  0.15200122,
+                  0.15200122
+                ],
+                [
+                  0.15200122,
+                  0.15200122,
+                  0.15200122
+                ],
+                [
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122
+                ],
+                [
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122
+                ],
+                [
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122
+                ],
+                [
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122
+                ],
+                [
+                  0.254,
+                  0.254,
+                  0.254,
+                  0.254,
+                  0.254,
+                  0.254,
+                  0.254,
+                  0.254
+                ],
+                [
+                  0.29999939999999997,
+                  0.15239999999999998,
+                  0.15239999999999998,
+                  0.15239999999999998,
+                  0.15239999999999998,
+                  0.15239999999999998,
+                  0.15239999999999998,
+                  0.254,
+                  0.15239999999999998
+                ],
+                [
+                  0.15239999999999998,
+                  0.15239999999999998,
+                  0.15239999999999998,
+                  0.15239999999999998,
+                  0.15239999999999998,
+                  0.15239999999999998,
+                  0.15239999999999998,
+                  0.254,
+                  0.29999939999999997,
+                  0.15239999999999998
+                ],
+                [
+                  0.15239999999999998,
+                  0.15239999999999998,
+                  0.15239999999999998,
+                  0.15239999999999998,
+                  0.15239999999999998,
+                  0.15239999999999998,
+                  0.15239999999999998,
+                  0.254,
+                  0.15239999999999998,
+                  0.15239999999999998,
+                  0.15239999999999998
+                ],
+                [
+                  0.29972,
+                  0.29972,
+                  0.29972,
+                  0.29972,
+                  0.29972,
+                  0.29972,
+                  0.29972,
+                  0.254,
+                  0.29972,
+                  0.29972,
+                  0.29972
+                ],
+                [
+                  0.1759966,
+                  0.1759966,
+                  0.1759966,
+                  0.1759966,
+                  0.1759966,
+                  0.1759966,
+                  0.1759966,
+                  0.254,
+                  0.1759966,
+                  0.1759966,
+                  0.1759966,
+                  0.1759966
+                ]
+              ]
+            }
+          }
+        },
+        "copperThickness2oz": {
+          "editName": "copperThickness2oz",
+          "unit": "mm",
+          "isSetDefault": false,
+          "column": [
+            "Track",
+            "SMD Pad",
+            "TH Pad",
+            "SMD Test Point",
+            "TH Test Point",
+            "Via",
+            "Fill Region/Teardrop",
+            "Copper/Plane Zone",
+            "Slot Region",
+            "Line",
+            "Text/Image",
+            "Board Outline"
+          ],
+          "row": [
+            "Track",
+            "SMD Pad",
+            "TH Pad",
+            "SMD Test Point",
+            "TH Test Point",
+            "Via",
+            "Fill Region/Teardrop",
+            "Copper/Plane Zone",
+            "Slot Region",
+            "Line",
+            "Text/Image",
+            "Board Outline",
+            "Hole"
+          ],
+          "status": 0,
+          "tables": {
+            "1": {
+              "status": 1,
+              "content": [
+                [
+                  0.20299933999999997
+                ],
+                [
+                  0.15200122,
+                  0.15200122
+                ],
+                [
+                  0.15200122,
+                  0.15200122,
+                  0.15200122
+                ],
+                [
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122
+                ],
+                [
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122
+                ],
+                [
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122
+                ],
+                [
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122
+                ],
+                [
+                  0.254,
+                  0.254,
+                  0.254,
+                  0.254,
+                  0.254,
+                  0.254,
+                  0.254,
+                  0.254
+                ],
+                [
+                  0.29999939999999997,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.254,
+                  0.15200122
+                ],
+                [
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.254,
+                  0.15200122,
+                  0.15200122
+                ],
+                [
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122,
+                  0.254,
+                  0.15200122,
+                  0.15200122,
+                  0.15200122
+                ],
+                [
+                  0.29999939999999997,
+                  0.29999939999999997,
+                  0.29999939999999997,
+                  0.29999939999999997,
+                  0.29999939999999997,
+                  0.29999939999999997,
+                  0.29999939999999997,
+                  0.254,
+                  0.29999939999999997,
+                  0.29999939999999997,
+                  0.29999939999999997
+                ],
+                [
+                  0.1759966,
+                  0.1759966,
+                  0.1759966,
+                  0.1759966,
+                  0.1759966,
+                  0.1759966,
+                  0.1759966,
+                  0.254,
+                  0.1759966,
+                  0.1759966,
+                  0.1759966,
+                  0.1759966
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "via": {
+        "viaSize": {
+          "editName": "viaSize",
+          "unit": "mm",
+          "isSetDefault": true,
+          "form": {
+            "viaOuterdiameterMin": 0.49999899999999997,
+            "viaOuterdiameterMax": 10.00000032,
+            "viaOuterdiameterDefault": 0.61000132,
+            "viaInnerdiameterMin": 0.29999939999999997,
+            "viaInnerdiameterMax": 6.2999975599999996,
+            "viaInnerdiameterDefault": 0.30499812
+          }
+        }
+      }
+    },
+    "drc": {
+      "groups": [
+        {
+          "name": "Connection Error",
+          "count": 6
+        }
+      ],
+      "issues": [
+        {
+          "group": "Connection Error",
+          "name": "LED_A",
+          "kind": "No Connection",
+          "rule": "Common",
+          "objects": [
+            "part-011"
+          ],
+          "ref": "(LED_A): D1_1",
+          "details": {
+            "globalIndex": "err12",
+            "position": {
+              "x": 36.65,
+              "y": -32.49999999999999
+            },
+            "name": "Common",
+            "obj1": "part-011",
+            "obj1Type": "SMD Pad",
+            "net": "LED_A",
+            "isFree": false,
+            "layerIds": [
+              1
+            ],
+            "errorType": "No Connection",
+            "obj1Suffix": "(LED_A): D1_1"
+          },
+          "a": {
+            "typeName": "SMD Pad",
+            "suffix": "(LED_A): D1_1"
+          }
+        },
+        {
+          "group": "Connection Error",
+          "name": "LED_A",
+          "kind": "No Connection",
+          "rule": "Common",
+          "objects": [
+            "part-008"
+          ],
+          "ref": "(LED_A): R1_2",
+          "details": {
+            "globalIndex": "err13",
+            "position": {
+              "x": 22.966,
+              "y": -32.5
+            },
+            "name": "Common",
+            "obj1": "part-008",
+            "obj1Type": "SMD Pad",
+            "net": "LED_A",
+            "isFree": false,
+            "layerIds": [
+              1
+            ],
+            "errorType": "No Connection",
+            "obj1Suffix": "(LED_A): R1_2"
+          },
+          "a": {
+            "typeName": "SMD Pad",
+            "suffix": "(LED_A): R1_2"
+          }
+        },
+        {
+          "group": "Connection Error",
+          "name": "GND",
+          "kind": "No Connection",
+          "rule": "Common",
+          "objects": [
+            "part-012"
+          ],
+          "ref": "(GND): D1_2",
+          "details": {
+            "globalIndex": "err14",
+            "position": {
+              "x": 43.349999999999994,
+              "y": -32.49999999999999
+            },
+            "name": "Common",
+            "obj1": "part-012",
+            "obj1Type": "SMD Pad",
+            "net": "GND",
+            "isFree": false,
+            "layerIds": [
+              1
+            ],
+            "errorType": "No Connection",
+            "obj1Suffix": "(GND): D1_2"
+          },
+          "a": {
+            "typeName": "SMD Pad",
+            "suffix": "(GND): D1_2"
+          }
+        },
+        {
+          "group": "Connection Error",
+          "name": "GND",
+          "kind": "No Connection",
+          "rule": "Common",
+          "objects": [
+            "part-005"
+          ],
+          "ref": "(GND): J1_2",
+          "details": {
+            "globalIndex": "err15",
+            "position": {
+              "x": 35,
+              "y": -13.5
+            },
+            "name": "Common",
+            "obj1": "part-005",
+            "obj1Type": "TH Pad",
+            "net": "GND",
+            "isFree": false,
+            "layerIds": [
+              12
+            ],
+            "errorType": "No Connection",
+            "obj1Suffix": "(GND): J1_2"
+          },
+          "a": {
+            "typeName": "TH Pad",
+            "suffix": "(GND): J1_2"
+          }
+        },
+        {
+          "group": "Connection Error",
+          "name": "VPLUS",
+          "kind": "No Connection",
+          "rule": "Common",
+          "objects": [
+            "part-009"
+          ],
+          "ref": "(VPLUS): R1_1",
+          "details": {
+            "globalIndex": "err16",
+            "position": {
+              "x": 17.034,
+              "y": -32.5
+            },
+            "name": "Common",
+            "obj1": "part-009",
+            "obj1Type": "SMD Pad",
+            "net": "VPLUS",
+            "isFree": false,
+            "layerIds": [
+              1
+            ],
+            "errorType": "No Connection",
+            "obj1Suffix": "(VPLUS): R1_1"
+          },
+          "a": {
+            "typeName": "SMD Pad",
+            "suffix": "(VPLUS): R1_1"
+          }
+        },
+        {
+          "group": "Connection Error",
+          "name": "VPLUS",
+          "kind": "No Connection",
+          "rule": "Common",
+          "objects": [
+            "part-006"
+          ],
+          "ref": "(VPLUS): J1_1",
+          "details": {
+            "globalIndex": "err17",
+            "position": {
+              "x": 25,
+              "y": -13.5
+            },
+            "name": "Common",
+            "obj1": "part-006",
+            "obj1Type": "TH Pad",
+            "net": "VPLUS",
+            "isFree": false,
+            "layerIds": [
+              12
+            ],
+            "errorType": "No Connection",
+            "obj1Suffix": "(VPLUS): J1_1"
+          },
+          "a": {
+            "typeName": "TH Pad",
+            "suffix": "(VPLUS): J1_1"
+          }
+        }
+      ],
+      "pass": false
+    }
+  },
+  "proposed": {
+    "ops": [
+      {
+        "kind": "line",
+        "net": "VPLUS",
+        "layer": 1,
+        "start": [
+          250,
+          -135
+        ],
+        "end": [
+          170.3,
+          -214.7
+        ],
+        "width": 10.0
+      },
+      {
+        "kind": "line",
+        "net": "VPLUS",
+        "layer": 1,
+        "start": [
+          170.3,
+          -214.7
+        ],
+        "end": [
+          170.3,
+          -325
+        ],
+        "width": 10.0
+      },
+      {
+        "kind": "line",
+        "net": "LED_A",
+        "layer": 1,
+        "start": [
+          229.7,
+          -325
+        ],
+        "end": [
+          229.7,
+          -336.7343
+        ],
+        "width": 10.0
+      },
+      {
+        "kind": "line",
+        "net": "LED_A",
+        "layer": 1,
+        "start": [
+          229.7,
+          -336.7343
+        ],
+        "end": [
+          249.7,
+          -356.7343
+        ],
+        "width": 10.0
+      },
+      {
+        "kind": "line",
+        "net": "LED_A",
+        "layer": 1,
+        "start": [
+          249.7,
+          -356.7343
+        ],
+        "end": [
+          346.5,
+          -356.7343
+        ],
+        "width": 10.0
+      },
+      {
+        "kind": "line",
+        "net": "LED_A",
+        "layer": 1,
+        "start": [
+          346.5,
+          -356.7343
+        ],
+        "end": [
+          366.5,
+          -336.7343
+        ],
+        "width": 10.0
+      },
+      {
+        "kind": "line",
+        "net": "LED_A",
+        "layer": 1,
+        "start": [
+          366.5,
+          -336.7343
+        ],
+        "end": [
+          366.5,
+          -325
+        ],
+        "width": 10.0
+      },
+      {
+        "kind": "line",
+        "net": "GND",
+        "layer": 1,
+        "start": [
+          433.5,
+          -325
+        ],
+        "end": [
+          350,
+          -241.5
+        ],
+        "width": 10.0
+      },
+      {
+        "kind": "line",
+        "net": "GND",
+        "layer": 1,
+        "start": [
+          350,
+          -241.5
+        ],
+        "end": [
+          350,
+          -135
+        ],
+        "width": 10.0
+      }
+    ],
+    "summary": {
+      "length_mm": 15.860695,
+      "tracks": 9,
+      "bends": 6,
+      "model": "pairwise-linear-1",
+      "candidates": {
+        "VPLUS": 33,
+        "LED_A": 9,
+        "GND": 33
+      },
+      "examined": 10,
+      "budget": 384,
+      "strategies": {
+        "shortest": {
+          "examined": 4,
+          "length_mm": 15.860695,
+          "bends": 6
+        },
+        "fixed": {
+          "examined": 3,
+          "length_mm": 15.860695,
+          "bends": 6
+        },
+        "trained": {
+          "examined": 3,
+          "length_mm": 15.860695,
+          "bends": 6
+        }
+      },
+      "selected": "shortest",
+      "reason": "各策略首条合规整板按总长、折点数择优；平局依次优先最短、固定、学习。",
+      "nets": {
+        "VPLUS": {
+          "points": [
+            [
+              250,
+              -135
+            ],
+            [
+              170.3,
+              -214.7
+            ],
+            [
+              170.3,
+              -325
+            ]
+          ],
+          "length_mm": 5.664526,
+          "bends": 1,
+          "score": 0.353105522,
+          "features": {
+            "extra_length": 0.08238133135058479,
+            "turns": 0.25,
+            "near_boxes": 0,
+            "sample_hits": 0,
+            "sample_near": 0
+          }
+        },
+        "LED_A": {
+          "points": [
+            [
+              229.7,
+              -325
+            ],
+            [
+              229.7,
+              -336.7343
+            ],
+            [
+              249.7,
+              -356.7343
+            ],
+            [
+              346.5,
+              -356.7343
+            ],
+            [
+              366.5,
+              -336.7343
+            ],
+            [
+              366.5,
+              -325
+            ]
+          ],
+          "length_mm": 4.491663,
+          "bends": 4,
+          "score": 4.244670453,
+          "features": {
+            "extra_length": 0.292669170284531,
+            "turns": 1.0,
+            "near_boxes": 1,
+            "sample_hits": 0,
+            "sample_near": 4
+          }
+        },
+        "GND": {
+          "points": [
+            [
+              433.5,
+              -325
+            ],
+            [
+              350,
+              -241.5
+            ],
+            [
+              350,
+              -135
+            ]
+          ],
+          "length_mm": 5.704506,
+          "bends": 1,
+          "score": 1.560122224,
+          "features": {
+            "extra_length": 0.08214513289289038,
+            "turns": 0.25,
+            "near_boxes": 1,
+            "sample_hits": 0,
+            "sample_near": 1
+          }
+        }
+      },
+      "scope": "双层指示灯教学板，仅搜索顶层直线。矩形只限制本次走线，原生检查须另验。"
+    }
+  },
+  "readout": {
+    "stage": "reopened",
+    "strategy": "learned",
+    "current_ma": 2.0,
+    "obstacles": [
+      [
+        278,
+        -345,
+        320,
+        -305
+      ]
+    ],
+    "original": {
+      "length_mm": 14.843751,
+      "tracks": 7,
+      "bends": 4,
+      "conflicts": [
+        "LED_A"
+      ]
+    },
+    "proposed": {
+      "length_mm": 15.860695,
+      "tracks": 9,
+      "bends": 6,
+      "model": "pairwise-linear-1",
+      "candidates": {
+        "VPLUS": 33,
+        "LED_A": 9,
+        "GND": 33
+      },
+      "examined": 10,
+      "budget": 384,
+      "strategies": {
+        "shortest": {
+          "examined": 4,
+          "length_mm": 15.860695,
+          "bends": 6
+        },
+        "fixed": {
+          "examined": 3,
+          "length_mm": 15.860695,
+          "bends": 6
+        },
+        "trained": {
+          "examined": 3,
+          "length_mm": 15.860695,
+          "bends": 6
+        }
+      },
+      "selected": "shortest",
+      "reason": "各策略首条合规整板按总长、折点数择优；平局依次优先最短、固定、学习。",
+      "nets": {
+        "VPLUS": {
+          "points": [
+            [
+              250,
+              -135
+            ],
+            [
+              170.3,
+              -214.7
+            ],
+            [
+              170.3,
+              -325
+            ]
+          ],
+          "length_mm": 5.664526,
+          "bends": 1,
+          "score": 0.353105522,
+          "features": {
+            "extra_length": 0.08238133135058479,
+            "turns": 0.25,
+            "near_boxes": 0,
+            "sample_hits": 0,
+            "sample_near": 0
+          }
+        },
+        "LED_A": {
+          "points": [
+            [
+              229.7,
+              -325
+            ],
+            [
+              229.7,
+              -336.7343
+            ],
+            [
+              249.7,
+              -356.7343
+            ],
+            [
+              346.5,
+              -356.7343
+            ],
+            [
+              366.5,
+              -336.7343
+            ],
+            [
+              366.5,
+              -325
+            ]
+          ],
+          "length_mm": 4.491663,
+          "bends": 4,
+          "score": 4.244670453,
+          "features": {
+            "extra_length": 0.292669170284531,
+            "turns": 1.0,
+            "near_boxes": 1,
+            "sample_hits": 0,
+            "sample_near": 4
+          }
+        },
+        "GND": {
+          "points": [
+            [
+              433.5,
+              -325
+            ],
+            [
+              350,
+              -241.5
+            ],
+            [
+              350,
+              -135
+            ]
+          ],
+          "length_mm": 5.704506,
+          "bends": 1,
+          "score": 1.560122224,
+          "features": {
+            "extra_length": 0.08214513289289038,
+            "turns": 0.25,
+            "near_boxes": 1,
+            "sample_hits": 0,
+            "sample_near": 1
+          }
+        }
+      },
+      "scope": "双层指示灯教学板，仅搜索顶层直线。矩形只限制本次走线，原生检查须另验。"
+    },
+    "delta_mm": 1.016944,
+    "notes": [
+      "固定 J1，保持器件位置、极性和原规则，只在顶层布直线，不使用过孔。",
+      "禁行矩形是附加走线约束，不向工程写入图元，也不表示机械高度或实际元件。",
+      "原路线不满足所加禁行区，仅作对照，不可直接采用。",
+      "验收板保存重开后逐段比对，原理图、连通与原生检查通过。"
+    ],
+    "report": "route-plan.html",
+    "verified": true
+  },
+  "drawn": [
+    {
+      "id": "part-013",
+      "net": "VPLUS",
+      "layer": 1,
+      "locked": false,
+      "start": [
+        250,
+        -135
+      ],
+      "end": [
+        170.3,
+        -214.7
+      ],
+      "width": 10
+    },
+    {
+      "id": "part-014",
+      "net": "VPLUS",
+      "layer": 1,
+      "locked": false,
+      "start": [
+        170.3,
+        -214.7
+      ],
+      "end": [
+        170.3,
+        -325
+      ],
+      "width": 10
+    },
+    {
+      "id": "part-015",
+      "net": "LED_A",
+      "layer": 1,
+      "locked": false,
+      "start": [
+        229.7,
+        -325
+      ],
+      "end": [
+        229.7,
+        -336.7343
+      ],
+      "width": 10
+    },
+    {
+      "id": "part-016",
+      "net": "LED_A",
+      "layer": 1,
+      "locked": false,
+      "start": [
+        229.7,
+        -336.7343
+      ],
+      "end": [
+        249.7,
+        -356.7343
+      ],
+      "width": 10
+    },
+    {
+      "id": "part-017",
+      "net": "LED_A",
+      "layer": 1,
+      "locked": false,
+      "start": [
+        249.7,
+        -356.7343
+      ],
+      "end": [
+        346.5,
+        -356.7343
+      ],
+      "width": 10
+    },
+    {
+      "id": "part-018",
+      "net": "LED_A",
+      "layer": 1,
+      "locked": false,
+      "start": [
+        346.5,
+        -356.7343
+      ],
+      "end": [
+        366.5,
+        -336.7343
+      ],
+      "width": 10
+    },
+    {
+      "id": "part-019",
+      "net": "LED_A",
+      "layer": 1,
+      "locked": false,
+      "start": [
+        366.5,
+        -336.7343
+      ],
+      "end": [
+        366.5,
+        -325
+      ],
+      "width": 10
+    },
+    {
+      "id": "part-020",
+      "net": "GND",
+      "layer": 1,
+      "locked": false,
+      "start": [
+        433.5,
+        -325
+      ],
+      "end": [
+        350,
+        -241.5
+      ],
+      "width": 10
+    },
+    {
+      "id": "part-021",
+      "net": "GND",
+      "layer": 1,
+      "locked": false,
+      "start": [
+        350,
+        -241.5
+      ],
+      "end": [
+        350,
+        -135
+      ],
+      "width": 10
+    }
+  ]
+}

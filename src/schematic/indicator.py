@@ -64,7 +64,22 @@ def select(req):
     if not eligible:
         raise NoSuitableResistor("两种电阻都不能保证要求的电流上界。可选电阻能保证的最低上界为 %g mA，已停止绘制。" %
                                  min(row["i_upper_ma"] for row in options))
-    return options,eligible[0]
+    return options,min(eligible, key=lambda row: row["ohm"])
+
+
+def selection_note(options):
+    qualified = sum(row["eligible"] is True for row in options)
+    return (f"{len(options)} 个候选型号中，{qualified} 个满足电流和功耗上限。"
+            "从合格型号中选取阻值最小者。无最低亮度或最低电流保证。")
+
+
+def checked_intent(stored):
+    """按当前规则重算。只允许历史版本中已核对的那一句选型说明不同。"""
+    check(isinstance(stored, dict) and isinstance(stored.get("request"), str), "指示板需求缺失")
+    spec = design(dict(load(HOME/"examples/indicator.json"), request=stored["request"]))
+    old = "从满足保守上限的两只电阻中取阻值较小者。无最低亮度或最低电流保证。"
+    check(stored == spec or stored == dict(spec, strategy=old), "输入或物料决策不一致")
+    return stored
 
 
 def design(input_data):
@@ -74,7 +89,7 @@ def design(input_data):
     check(geometry==load(HOME/"examples/indicator.json")["mechanical"],"机械尺寸暂只支持随附样板，请复核定位和边界")
     return dict(title="Case 04 · 低压红色指示灯",request=input_data["request"],requirements=req,
                 mechanical=geometry,frame=geometry["frame"],protected=["J1"],candidates=options,
-                strategy="从满足保守上限的两只电阻中取阻值较小者。无最低亮度或最低电流保证。",
+                strategy=selection_note(options),
                 domains={"电源入口":["J1"],"限流":["R1"],"指示":["D1"]},
                 parts=[
                     dict(ref="J1",name="B-2100S02P-A110",supplier="C124375",footprint="HDR-TH_2P-P2.54-V-M-1",x=860,y=430),

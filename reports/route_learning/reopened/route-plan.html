@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>智绘 PCB · 指示板布线对比</title><style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f8;color:#102e44;font:15px/1.6 "Segoe UI","Microsoft YaHei UI",sans-serif;
+ font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+header{background:#102b40;color:white;padding:12px 0}
+main,header div{width:min(1050px,94%);margin:auto}
+main{padding:18px 0 36px}
+h1{font-size:clamp(22px,4vw,30px);margin:0}
+h2{font-size:18px;margin:0}
+p{margin:4px 0 10px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+article,section{background:white;border:1px solid #d4e0e7;border-radius:12px;padding:14px}
+section{margin-top:14px}
+article:last-child{border-top:3px solid #007063}
+svg{display:block;width:100%;max-height:360px;margin:8px auto}
+text{font:600 26px "Segoe UI",sans-serif;fill:#102b40}
+strong{color:#00645a;font-size:18px}
+small{color:#425e71;font-size:14px}
+.key{display:flex;gap:6px 18px;flex-wrap:wrap;margin:6px 0}
+.warn{color:#942444;font-weight:600}
+table{width:100%;border-collapse:collapse}
+th,td{padding:6px;text-align:left;border-bottom:1px solid #d4e0e7}
+ul{margin:6px 0;padding-left:1.4em}
+@media(max-width:680px){.cards{grid-template-columns:1fr}article,section{padding:10px}td,th{padding:5px 2px}}
+@page{size:A4;margin:11mm}
+@media print{body{background:white;font-size:9pt;line-height:1.32}main,header div{width:100%}
+header{padding:6px}main{padding:6px 0}h1{font-size:16pt}h2,strong{font-size:11pt}small{font-size:8.5pt}
+p{margin:3px 0}ul,.key{margin:4px 0}.cards{grid-template-columns:1fr 1fr}
+svg{margin:3px auto}
+article,section{break-inside:avoid;padding:5px}section{margin-top:6px}th,td{padding:2px}svg{max-height:180px}*{print-color-adjust:exact}}
+</style></head>
+<body><header><div>智绘 PCB　/　两层指示板　·　保存重开复核</div></header>
+<main><h1>同一组焊盘，两种走线</h1>
+<p>LED_A 原走线不满足禁行区，新走线已绕开。电流上限 2 mA。图中点为焊盘中心，按板框坐标绘制。总长按所有顶层直线的中心线累计。</p>
+<div class="key"><b style="color:#a54518">● VPLUS</b><b style="color:#155bc0">● GND</b><b style="color:#007063">● LED_A</b><b class="warn">▧ 额外禁行区</b></div><div class="cards"><article><h2>固定走线估算</h2><strong>14.843751 mm</strong>　7 段 · 4 个折点<svg role="img" aria-label="固定走线估算" viewBox="0 0 600 560"><rect x="0" y="0" width="600" height="560" fill="#f0f5f8"/><rect x="278" y="305" width="42" height="40" fill="#fae0e3" stroke="#b91948" stroke-dasharray="6 3" stroke-width="2"/><line x1="250" y1="135" x2="250" y2="190.15" stroke="#a54518" stroke-width="10.0" stroke-linecap="round"/><line x1="250" y1="190.15" x2="170.3" y2="269.85" stroke="#a54518" stroke-width="10.0" stroke-linecap="round"/><line x1="170.3" y1="269.85" x2="170.3" y2="325" stroke="#a54518" stroke-width="10.0" stroke-linecap="round"/><line x1="229.7" y1="325" x2="366.5" y2="325" stroke="#007063" stroke-width="10.0" stroke-linecap="round"/><line x1="350" y1="135" x2="350" y2="188.25" stroke="#155bc0" stroke-width="10.0" stroke-linecap="round"/><line x1="350" y1="188.25" x2="433.5" y2="271.75" stroke="#155bc0" stroke-width="10.0" stroke-linecap="round"/><line x1="433.5" y1="271.75" x2="433.5" y2="325" stroke="#155bc0" stroke-width="10.0" stroke-linecap="round"/><circle cx="366.5" cy="325" r="16" stroke="#fff" stroke-width="3" fill="#007063"/><text x="366.5" y="413" text-anchor="end">D1.1</text><circle cx="433.5" cy="325" r="16" stroke="#fff" stroke-width="3" fill="#155bc0"/><text x="433.5" y="413" text-anchor="start">D1.2</text><circle cx="250" cy="135" r="16" stroke="#fff" stroke-width="3" fill="#a54518"/><text x="250" y="92" text-anchor="end">J1.1</text><circle cx="350" cy="135" r="16" stroke="#fff" stroke-width="3" fill="#155bc0"/><text x="350" y="92" text-anchor="start">J1.2</text><circle cx="170.3" cy="325" r="16" stroke="#fff" stroke-width="3" fill="#a54518"/><text x="170.3" y="413" text-anchor="end">R1.1</text><circle cx="229.7" cy="325" r="16" stroke="#fff" stroke-width="3" fill="#007063"/><text x="229.7" y="413" text-anchor="start">R1.2</text></svg><small><span class="warn">不满足附加禁行区的网络　LED_A</span></small></article><article><h2>成品重开读数</h2><strong>15.860695 mm</strong>　9 段 · 6 个折点<svg role="img" aria-label="成品重开读数" viewBox="0 0 600 560"><rect x="0" y="0" width="600" height="560" fill="#f0f5f8"/><rect x="278" y="305" width="42" height="40" fill="#fae0e3" stroke="#b91948" stroke-dasharray="6 3" stroke-width="2"/><line x1="250" y1="135" x2="170.3" y2="214.7" stroke="#a54518" stroke-width="10.0" stroke-linecap="round"/><line x1="170.3" y1="214.7" x2="170.3" y2="325" stroke="#a54518" stroke-width="10.0" stroke-linecap="round"/><line x1="229.7" y1="325" x2="229.7" y2="336.7343" stroke="#007063" stroke-width="10.0" stroke-linecap="round"/><line x1="229.7" y1="336.7343" x2="249.7" y2="356.7343" stroke="#007063" stroke-width="10.0" stroke-linecap="round"/><line x1="249.7" y1="356.7343" x2="346.5" y2="356.7343" stroke="#007063" stroke-width="10.0" stroke-linecap="round"/><line x1="346.5" y1="356.7343" x2="366.5" y2="336.7343" stroke="#007063" stroke-width="10.0" stroke-linecap="round"/><line x1="366.5" y1="336.7343" x2="366.5" y2="325" stroke="#007063" stroke-width="10.0" stroke-linecap="round"/><line x1="433.5" y1="325" x2="350" y2="241.5" stroke="#155bc0" stroke-width="10.0" stroke-linecap="round"/><line x1="350" y1="241.5" x2="350" y2="135" stroke="#155bc0" stroke-width="10.0" stroke-linecap="round"/><circle cx="366.5" cy="325" r="16" stroke="#fff" stroke-width="3" fill="#007063"/><text x="366.5" y="413" text-anchor="end">D1.1</text><circle cx="433.5" cy="325" r="16" stroke="#fff" stroke-width="3" fill="#155bc0"/><text x="433.5" y="413" text-anchor="start">D1.2</text><circle cx="250" cy="135" r="16" stroke="#fff" stroke-width="3" fill="#a54518"/><text x="250" y="92" text-anchor="end">J1.1</text><circle cx="350" cy="135" r="16" stroke="#fff" stroke-width="3" fill="#155bc0"/><text x="350" y="92" text-anchor="start">J1.2</text><circle cx="170.3" cy="325" r="16" stroke="#fff" stroke-width="3" fill="#a54518"/><text x="170.3" y="413" text-anchor="end">R1.1</text><circle cx="229.7" cy="325" r="16" stroke="#fff" stroke-width="3" fill="#007063"/><text x="229.7" y="413" text-anchor="start">R1.2</text></svg><small>满足本次附加禁行区</small></article></div>
+<section><h2>搜索结果</h2>
+<p>新方案减去对照的总长差为 <strong>+1.016944 mm</strong>。长度只用于比较，仍需满足全部布线约束。</p>
+<table><thead><tr><th>网络</th><th>候选数</th><th>新长度 mm</th><th>折点</th></tr></thead><tbody><tr><th scope="row">VPLUS</th><td>33</td><td>5.664526</td><td>1</td></tr><tr><th scope="row">GND</th><td>33</td><td>5.704506</td><td>1</td></tr><tr><th scope="row">LED_A</th><td>9</td><td>4.491663</td><td>4</td></tr></tbody></table>
+<p>本机学习排序　pairwise-linear-1　·　线宽 10 mil。三种排序均在本机执行。</p>
+<small>禁行区坐标（mil，左下至右上）　[278, -345, 320, -305]。按线宽的一半另加工程线间净距 4.015700 mil 检查。 以铜线边缘为准，距禁行区最近 6.734300 mil，比本轮要求多 2.718600 mil。</small></section><section><h2>为什么选用短线优先</h2>
+<p>每种排序只比较它找到的首个合规整板方案。先比总长，再比折点。平局依次优先短线、固定评分、学习评分。</p>
+<table><thead><tr><th>候选排序</th><th>尝试次数</th><th>总长 mm</th><th>折点</th></tr></thead>
+<tbody><tr><th scope="row">短线优先</th><td>4</td><td>15.860695</td><td>6</td></tr><tr><th scope="row">固定评分</th><td>3</td><td>15.860695</td><td>6</td></tr><tr><th scope="row">学习评分</th><td>3</td><td>15.860695</td><td>6</td></tr></tbody></table>
+<small>合计尝试 10 次，三种排序的总上限为 384 次。候选有限，不能保证全局最优。</small></section><section><h2>如何判断</h2><ul><li>固定 J1，保持器件位置、极性和原规则，只在顶层布直线，不使用过孔。</li><li>禁行矩形是附加走线约束，不向工程写入图元，也不表示机械高度或实际元件。</li><li>原路线不满足所加禁行区，仅作对照，不可直接采用。</li><li>验收板保存重开后逐段比对，原理图、连通与原生检查通过。</li></ul>
+<small>双层指示板，仅搜索顶层直线。已核对本次成品重开记录。其它板仍需独立检查。 未验证实物与量产条件。</small></section></main></body></html>

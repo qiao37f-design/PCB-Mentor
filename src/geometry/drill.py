@@ -28,6 +28,13 @@ def package_holes(index):
     return lib
 
 
+def matches_round(raw, width):
+    # 圆孔的两个直径都要复核，防止只看第一项漏掉不一致的读数。
+    return (isinstance(raw, list) and len(raw)==3 and raw[0]=="ROUND"
+            and type(width) in (int, float) and width>0
+            and all(type(v) in (int,float) and v>0 and abs(v-width)<.05 for v in raw[1:]))
+
+
 def file_view(index,board):
     copy=deepcopy(board)
     if not any(p.get("drill") for c in copy["components"] for p in c["pads"]):
@@ -43,9 +50,9 @@ def file_view(index,board):
             good=(len(holes)==1 and holes[0]["holeType"]=="ROUND" and
                   holes[0]["width"]==holes[0]["height"] and holes[0]["width"]>0)
             label=part["ref"]+"."+pin["n"]
-            row={"pin":label,"api_raw":raw,"library_mil":holes[0]["width"] if good else None,
-                 "position_mil":[pin["x"],pin["y"]],"consistent":good and raw[0]=="ROUND"
-                  and abs(raw[1]-holes[0]["width"])<0.05}
+            width=holes[0]["width"] if good else None
+            row={"pin":label,"api_raw":raw,"library_mil":width,
+                 "position_mil":[pin["x"],pin["y"]],"consistent":matches_round(raw,width)}
             if good:
                 pin["drill"]=["ROUND",holes[0]["width"],holes[0]["height"]]
             else:

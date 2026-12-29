@@ -49,7 +49,8 @@ PLAN = (
     ("advisor", "已有板补线排序与分档", ("scripts/train_advisor.py", "--check", "--out", "{out}")),
     ("wire", "交错障碍的自动补线", ("mentor.py", "--out", "{out}", "wire", "--example", "break", "--assist",
                              "--obstacle", "288", "-694", "338", "-688", "--obstacle", "322", "-733", "599", "-727")),
-    ("wires", "三次实机补线复算", ("scripts/verify_wires.py",)),
+    ("wires", "四次实机补线复算", ("scripts/verify_wires.py",)),
+    ("bench", "冻结后测 108 题两模式复算", ("scripts/check_wire_bench.py", "--repeat", "1")),
     ("demo", "双击体验页来源复核", ("scripts/demo_page.py", "--check")),
 )
 LAB_FILES = {"pcb-lab.json", "results.json", "line.csv", "rf.csv", "supply.csv", "使用说明.txt", "index.html"}
@@ -270,7 +271,7 @@ def demo(log):
     images = re.findall(r'<img [^>]*src="data:image/png;base64,([^"]+)"', html)
     require(len(images) == 1 and sha256(b64decode(images[0],validate=True)).hexdigest() == BOARD,
             "体验页内的实机板图不一致")
-    return f"改版图、两版量测、绕行、实机板图、三组补线与训练复盘一致，共 {len(raw)} 字节"
+    return f"改版图、两版量测、绕行、实机板图、四组补线与训练复盘一致，共 {len(raw)} 字节"
 
 
 def evidence(key, stage, log, old):
@@ -342,9 +343,9 @@ def evidence(key, stage, log, old):
         from scripts.verify_wires import verify
         data = json.loads(log, object_pairs_hook=strict)
         require(canonical(data) == canonical(verify(ROOT/"reports/wires"))
-                and len(data) == 3 and all(row["connected"] == row["total"] and row["drc"] == 0 for row in data),
+                and len(data) == 4 and all(row["connected"] == row["total"] and row["drc"] == 0 for row in data),
                 "实机补线复算缺例、未连或原生检查未通过")
-        return "单障碍、三网整板、双障碍三组实机记录按原线、新增铜、孔径和重开回执复核"
+        return "四组实机布线记录均核对原线、新增铜、孔径和重开回执"
     if key == "reopened":
         outputs(out, ("route-plan.html", "verification.json"))
         report = read(out / "verification.json")
@@ -366,6 +367,16 @@ def evidence(key, stage, log, old):
                 and sha256(rendered.read_bytes()).hexdigest() == dict((p[0],p[3]) for p in EXTRA)["learning"],
                 "训练复盘页不一致")
         return "96 道题与登记页面一致"
+    if key == "bench":
+        data = json.loads(log,object_pairs_hook=strict)
+        require(data["questions"] == 108 and data["rounds"] == 1 and
+                set(data["results"]) == {"rules","assist"} and all(
+                x["solved"]==96 and x["current_median_sum_ms"]>0 for x in data["results"].values())
+                and data["results"]["rules"]["length_mm"]==644.841916
+                and data["results"]["assist"]["length_mm"]==645.159924
+                and data["recorded_comparison_ms"]=={"rules":{"baseline":6724.1695,"updated":5169.8878},
+                    "assist":{"baseline":9737.3583,"updated":7578.5151}}, "冻结后测的结果或对照证据缺失")
+        return "108 题分别按规则及辅助顺序重算，96 道成功、12 道阻断均保持一致"
     if key == "demo":
         return demo(log)
     data = json.loads(log)

@@ -92,6 +92,7 @@ $tabs
 <button data-wire="boxes" aria-pressed="true">双障碍</button>
 <button data-wire="single" aria-pressed="false">单障碍</button>
 <button data-wire="multi" aria-pressed="false">三网整板</button>
+<button data-wire="triple" aria-pressed="false">三网绕行</button>
 </div>
 <p class="hint">勾选「只看原板」，对照绿色新线。本页不写工程。</p>
 </div>
@@ -108,7 +109,7 @@ $panels
 </dialog>
 <dialog id="use" aria-labelledby="use-title">
 <h2 id="use-title">怎样让 AI 参与画板？</h2>
-<p>当前是<b>离线体验页</b>，可查断线、量长度、对照三组实机补线和复盘 96 道练习题。它不会调用模型、打开 EDA 或修改工程。</p>
+<p>当前是<b>离线体验页</b>，可查断线、量长度、对照四组实机补线和复盘 96 道练习题。它不会调用模型、打开 EDA 或修改工程。</p>
 <p><b>1　看提案。</b> 在 Windows 程序「智绘PCB.exe」中打开「指示灯设计」，保留预设 2 mA，点「核算选型」。默认核验 GPT-6.3 Astra 的历史首答。要实时请求，请从「模型提案」选择服务并确认本次发送。</p>
 <p><b>2　试走线。</b> 选「试布线」和「比较走线」。本机规划器比较三种排序，独立检查焊盘、连通和净距。自定义禁行区只用于预览。</p>
 <p><b>3　需要成品时再新建。</b> 选择「新建 EDA 工程」并重新确认布线条件。此入口仅支持低压教学指示板。已有两层板可从「我的工程」预览补线，核对新增路线后才可写入另一个副本。实际操作需要全离线的嘉立创 EDA 专业版。</p>

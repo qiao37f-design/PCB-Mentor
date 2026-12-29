@@ -223,7 +223,7 @@ function wireOptions(example){
     const scope=example?"在 F3 断线样板上重新搜索走线，不打开 EDA，不写工程。":"仅处理简单两层板的未连网络。只添走线，不移动元件、不删原线。";
     return `<p>${scope}</p>
         <label class="wire-toggle"><input type="checkbox" id="${example?"sampleAssist":"wireAssist"}">本机 AI 辅助困难路径排序</label>
-        <small>默认用智绘规则。AI 只调整搜索顺序，不联网，不放宽间距和连通检查。</small>`;
+        <small>日常先用规则。AI 仅在本机调整顺序，可能耗时更长，不放宽间距。</small>`;
 }
 function wireDemo(){
     dialog("自动布线 · F3 断线样板",wireOptions(true)+

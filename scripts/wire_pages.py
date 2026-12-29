@@ -29,7 +29,7 @@ def build(folder):
         target=folder/(case+".html")
         render(target,"archive",sample["board"],plan,proof,{},False)
         files[case]=target.read_bytes()
-    check(set(files)=={"single","multi","boxes"},"缺少已登记的工程补线案例")
+    check(set(files)=={"single","multi","boxes","triple"},"缺少已登记的工程补线案例")
     return files
 
 

@@ -37,6 +37,7 @@ WIRES = (
     ("boxes", "双障碍", "09c8fbe7b901b760bdd6c92f79b781ca2e8510fd0991f06571ca9c648857728b"),
     ("single", "单障碍", "4e45ab040428babe6b87b6df2c0f2f918b52b595ecdf0033c00d645e450743eb"),
     ("multi", "三网整板", "211bc8800ee50c608aea25f6cc7dbf9bfc68cfec4b6719c67f9300ab2415f7be"),
+    ("triple", "三网绕行", "cdf5ffd9c57d8c1070ff6cd6faca9dee1aa7d5ab4b801f75af7c44dd1ebd8111"),
 )
 
 

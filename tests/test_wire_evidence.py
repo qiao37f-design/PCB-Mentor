@@ -16,14 +16,19 @@ class WireEvidence(TestCase):
 
     def test_saved_evidence(self):
         by_case = {row["case"]: row for row in verify()}
-        self.assertEqual(set(by_case), {"single", "multi", "boxes"})
+        self.assertEqual(set(by_case), {"single", "multi", "boxes", "triple"})
         single, multi, boxes = [by_case[k] for k in ("single", "multi", "boxes")]
         self.assertEqual((single["historical"]["ranked"], single["recalculated"]["ranked"]), (2, 3))
         self.assertEqual((multi["connected"], multi["drc_before"], multi["added_mm"]), (3, 6, 17.637751))
         self.assertEqual(boxes["historical"], boxes["recalculated"])
         self.assertEqual((boxes["tracks"], boxes["retained"], boxes["added_mm"]), (5, 10, 3.939032))
         self.assertGreater(boxes["historical"]["maze_nodes"], 0)
-        for row in (single, boxes):
+        triple = by_case["triple"]
+        self.assertEqual((triple["connected"], triple["tracks"], triple["added_mm"]), (3, 11, 20.510999))
+        self.assertEqual(triple["retained"], 0)
+        self.assertEqual(triple["historical"], triple["recalculated"])
+        self.assertEqual((triple["drc_before"],triple["drc"]), (6,0))
+        for row in (single, boxes, triple):
             self.assertGreaterEqual(row["gap_mil"], row["required_mil"])
 
     def test_no_native_identifiers(self):

@@ -62,6 +62,28 @@ def cases():
     return rows
 
 
+def recorded_comparison(rows):
+    path=DATA.with_name("lane-bench.json")
+    check(sha256(path.read_bytes()).hexdigest()=="e788fded3a3f110dd92c7246b0168bdf1c36c91a761cba5b46d2ffc107a1d8ca",
+          "几何预筛交叉测量记录已变化")
+    data=load(path)
+    items=data["comparisons"]
+    check(data["unit"]=="ns" and data["rounds"]==3 and len(items)==216
+          and {(r["id"],r["assist"]) for r in items}=={(i,a) for i in range(108) for a in (True,False)},
+          "交叉对照组缺失")
+    result={}
+    for name in ("rules","assist"):
+        current=[r for r in items if r["assist"] is (name=="assist")]
+        check(len(current)==108 and all(rows[r["id"]][name]["success"] is r["accepted"] for r in current),
+              "求解或拒绝结果不一致")
+        result[name]={}
+        for mode in ("baseline","updated"):
+            check(all(len(x[mode])==3 and all(type(t) is int and t>0 for t in x[mode]) for x in current),
+                  "交叉对照没有每题三次完整耗时")
+            result[name][mode]=round(sum(statistics.median(x[mode]) for x in current)/1e6,4)
+    return result
+
+
 def run(repeat):
     check(sha256(DATA.read_bytes()).hexdigest()==DIGEST, "后测数据已变化")
     proof=load(DATA)
@@ -111,7 +133,8 @@ def run(repeat):
                           length_mm=round(sum(r["added_mm"] for r in records),6))
         if repeat:
             summary[key]["current_median_sum_ms"]=round(sum(map(statistics.median,times[key]))/1e6,4)
-    print(json.dumps(dict(questions=len(rows),rounds=repeat,results=summary), ensure_ascii=False))
+    print(json.dumps(dict(questions=len(rows),rounds=repeat,results=summary,
+                          recorded_comparison_ms=recorded_comparison(rows)),ensure_ascii=False))
 
 
 if __name__=="__main__":

@@ -25,10 +25,12 @@ def bound_pages():
     pages = {"handbook": ("图文使用手册.html", build_guide().encode("utf8")),
              "lab": ("信号与电源练习.html", render_lab(read_lab()).encode("utf8"))}
     experience = ROOT / "双击体验.html"
-    if experience.resolve() != experience or sha256(experience.read_bytes()).hexdigest() != (
-            "3684df9e7273931dabe5e44c848d3863f4ab706caf3b1513f8dd8bddbb51b71e"):
+    if experience.resolve() != experience:
+        raise ValueError("只可使用已审查的独立文件")
+    payload = experience.read_bytes()
+    if sha256(payload).hexdigest() != "766c7bb394704ed9dbffbc0d6f24b9f99cfc871720e6f9a4fbd10724b10e0530":
         raise ValueError("体验页来源未核对，请先用 scripts/demo_page.py --check 复算并检查变动")
-    pages["experience"] = (experience.name, experience.read_bytes())
+    pages["experience"] = (experience.name, payload)
     record = ROOT / "reports/astra/index.html"
     if record.is_file():
         if record.resolve() != record.absolute():

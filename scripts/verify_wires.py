@@ -22,6 +22,7 @@ HASHES = {
     "single": "884ae5153c63d6fa333d468d58e2765702309e0941f474f5ee99e48d1c74d9c1",
     "multi": "a1adf95720ca2fc50d7e4684e7749bc9f6c620b0c578700ee005b390d05a506b",
     "boxes": "9c66019b4efb5bdb6c7ec4813137f77e2d7812f4f14181beddef3912a45321c7",
+    "triple": "fe3adf913388f92c7e2ce131ac3609edd588fb15c32126a448c248b9c7136024",
 }
 STAGES = ("written", "saved", "reopened")
 
@@ -107,7 +108,8 @@ def _read_hashes(preview, apply, proposal, result):
 def collect(root):
     """仅供维护者在指定的已完结教学记录上提取，不从命令行传入任意工程。"""
     root = plain(root)
-    case = {"wire52-live-a": "single", "wire52-multi-a": "multi", "wire52-boxes-a": "boxes"}.get(root.name)
+    case = {"wire52-live-a": "single", "wire52-multi-a": "multi", "wire52-boxes-a": "boxes",
+            "wire54-triple-a": "triple"}.get(root.name)
     check(case and root.parent.name == "runs", "未登记的教学运行目录")
     complete = load(root / "completed.json")
     preview, apply = root / "preview", root / "apply"
@@ -204,7 +206,7 @@ def _checked_board(board, proofs):
 
 def verify_case(sample):
     case, raw, sch = sample["case"], sample["board"], sample["sch"]
-    check(case in ("single", "multi", "boxes"), "未知样板")
+    check(case in ("single", "multi", "boxes", "triple"), "未知样板")
     _check_events(sample["events"])
     h = sample["hashes"]
     check(h["before"] == h["after"] == h["backup"] and h["saved"] == h["reopened"]

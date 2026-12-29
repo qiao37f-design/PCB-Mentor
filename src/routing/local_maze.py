@@ -1,4 +1,5 @@
 """受限双层板的正交可见图。整板模板无解后才会加载，硬约束由调用端再次核验。"""
+from dataclasses import replace
 from heapq import heappop, heappush
 from math import ceil, dist, floor
 
@@ -109,8 +110,35 @@ def _search(task, net, start, end, axes, issue, assisted, summary, blocked):
     return None
 
 
+def _lane_checks(task, issue):
+    # 横、竖可见边有一个固定坐标。只复用该轴上可能靠近的对象，不缓存边的检查结果。
+    # 同一端点对的规则复试仍逐边重算净距；完整路径复查始终使用全部对象。
+    boxes = [(obj.box, obj, gap) for obj, gap in task.fixed]
+    radius = task.width/2
+    lanes = {}
+
+    def inspect(active, net, path, *, terminals=None):
+        if terminals is None or active is not task or len(path) != 2:
+            return issue(active, net, path, terminals=terminals)
+        p, q = path
+        i = 0 if p[0] == q[0] else 1
+        if p[i] != q[i]:
+            return issue(active, net, path, terminals=terminals)
+        key = i, p[i]
+        if key not in lanes:
+            lo, hi = p[i]-radius, p[i]+radius
+            # 单轴间隔是原包围框欧氏距离的下界。保留原对象顺序与浮点边界。
+            fixed = tuple((obj, gap) for box, obj, gap in boxes
+                          if max(box[i]-hi, lo-box[i+2], 0) <= gap+EPS)
+            lanes[key] = replace(task, fixed=fixed)
+        return issue(lanes[key], net, path, terminals=terminals)
+
+    return inspect
+
+
 def maze(task, net, a, b, issue, summary, blocked):
     axes = [_axis(task, a, b, i) for i in (0, 1)]
+    issue = _lane_checks(task, issue)
     # 预留相同的独立规则搜索预算，模型排序失败不能占用规则路径的额度。
     for assisted in ((True, False) if summary["assist"] else (False,)):
         summary["maze_runs"] += 1

@@ -1,19 +1,19 @@
 # Windows 安装与首次运行
 
-想先看一次断线修复，解压源码 ZIP，双击根目录的 **双击体验.html**。用浏览器切换差异表、改前和改后，无需安装 Python 或 EDA。这个文件可以单独复制到其他目录。
+想先看一次断线修复，解压源码 ZIP，双击根目录的 **双击体验.html**。用浏览器体验断线、真实补线、指示板绕行和训练复盘，无需安装 Python 或 EDA。这个文件可以单独复制到其他目录。
 
 源码仓库不附带编译好的 Windows 程序。自行计算样板数据可按[离线复算](#从源码先离线看案例)操作，需要桌面程序时请看[构建步骤](#可选的-windows-便携版构建)。
 
 ## 使用已构建的桌面程序
 
-可直接使用构建输出目录，或将自行打包的 ZIP 完整解压到新的本地目录。请勿混用不同版本的文件。双击「智绘PCB.exe」，不要单独移动可执行文件。解压后的目录应同时看到 `resources`、`先读我.txt`、`图文使用手册.html`、`信号与电源练习.html`、`新版同题记录.html`。可用浏览器直接打开手册，或在程序的「使用指南」中打开。从程序打开这些文件时，会核对同版文件长度与 SHA-256 摘要。要单独做理想模型练习，可在本机浏览器打开 `信号与电源练习.html`，这一步无需安装 Windows 程序。运行已构建的桌面版无需管理员权限或系统 Python。需要 Windows 10/11 x64、.NET Framework 4.8 和 Microsoft Edge WebView2 运行时。若运行时缺失，可本人从[微软 WebView2 下载页](https://developer.microsoft.com/microsoft-edge/webview2/)选择 x64 常青版。没有自动安装、自动升级或发布步骤。程序尚未进行发行者签名，请核实来源和随附摘要。
+可直接使用构建输出目录，或将自行打包的 ZIP 完整解压到新的本地目录。请勿混用不同版本的文件。双击「智绘PCB.exe」，不要单独移动可执行文件。解压后的目录应同时看到 `resources`、`先读我.txt`、`图文使用手册.html`、`信号与电源练习.html`、`新版同题记录.html`、`双击体验.html`。可用浏览器直接打开手册，或在程序的「使用指南」中打开。从程序打开这些文件时，会核对同版文件长度与 SHA-256 摘要。要单独做理想模型练习，可在本机浏览器打开 `信号与电源练习.html`，这一步无需安装 Windows 程序。运行已构建的桌面版无需管理员权限或系统 Python。需要 Windows 10/11 x64、.NET Framework 4.8 和 Microsoft Edge WebView2 运行时。若运行时缺失，可本人从[微软 WebView2 下载页](https://developer.microsoft.com/microsoft-edge/webview2/)选择 x64 常青版。没有自动安装、自动升级或发布步骤。程序尚未进行发行者签名，请核实来源和随附摘要。
 
 第一次点「跟着做」或「运行分析」。要查看全部实机记录复算结果，点右上角「一键验收」。见[桌面操作卡](桌面使用.md)。
 
 ## 从源码先离线看案例
 
 1. 将完整源代码解压到可写的本机独立目录。保留 examples、knowledge、rules、reports、scripts、src 和 tests 的相对位置。压缩包内不能直接运行。
-2. 在 PowerShell 执行 `py -3 -V`。支持 Python 3.12 或以上版本，开发机实测为 3.14。缺少运行环境时可从 [Python 官方 Windows 下载页](https://www.python.org/downloads/windows/) 选择合适版本，请本人决定安装。离线核心仅使用 Python 标准库，无需 Node.js、Git、在线模型或编辑器。完整的 [15 项复验](离线复验.md) 另需能直接执行的 `node` 命令。
+2. 在 PowerShell 执行 `py -3 -V`。支持 Python 3.12 或以上版本，开发机实测为 3.14。缺少运行环境时可从 [Python 官方 Windows 下载页](https://www.python.org/downloads/windows/) 选择合适版本，请本人决定安装。离线核心仅使用 Python 标准库，无需 Node.js、Git、在线模型或编辑器。完整的 [23 项复验](离线复验.md) 另需能直接执行的 `node` 命令。
 3. 双击根目录的“验收.cmd”，或执行 `py -3 -X utf8 scripts/accept.py`。终端会给出实际路径，保存 tests.txt、final/summary.json 和 final/index.html。脚本不清理旧输出。若只有 python 命令，可将 `py -3 -X utf8` 改成经版本核对的 `python -X utf8`。
 4. 仅需页面时执行 `py -3 -X utf8 mentor.py --out runs/view01 verify`。打开 runs/view01/index.html。具体读法见[用户手册](用户手册.md)。
 
@@ -59,6 +59,6 @@ py -3 -X utf8 scripts/smoke_windows.py runs/portable
 py -3 -X utf8 scripts/pack_windows.py runs/portable runs/portable.zip
 ```
 
-第二步直接运行包内解释器，检查六组核心、四项多层对照、引脚与焊盘样板、两家模型同题记录和八个桌面条件。第三步核对许可与资源、生成 ZIP、验证归档并在独立中文目录解压复验。只有全部通过才写出 .sha256。不同编译环境、构建时间和 ZIP 文件时间可造成不同的二进制摘要。验收时使用当前包对应的摘要。
+第二步直接运行包内解释器，检查六组核心、四项多层对照、引脚与焊盘样板、两家模型同题记录、指示板试布线和已有板自动补线等条件。第三步核对许可与资源、生成 ZIP、验证归档并在独立中文目录解压复验。只有全部通过才写出 .sha256。不同编译环境、构建时间和 ZIP 文件时间可造成不同的二进制摘要。验收时使用当前包对应的摘要。
 
 如安装了 .NET SDK，可用 `dotnet nuget verify .local/desktop-packages/microsoft.web.webview2.1.0.4443.33.nupkg --all` 另行核验签名。项目外部依赖见[清单](依赖与许可.md)。

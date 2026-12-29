@@ -1,18 +1,31 @@
 # PCB-Mentor · 智绘 PCB
 
-智绘 PCB 面向电类学生和小型硬件团队。你可以核对原理图与焊盘的网名，量两点间的走线，再对比改版前后的物料、布线和设计规则检查结果。
+智绘 PCB 帮你找出断线，按原板规则为简单双层板补线，在嘉立创 EDA 专业版的独立副本里保存、重开和验证。还可以从一个低压指示灯需求生成原理图和 PCB，对比不同设计的物料、布线和检查结果。
 
-**v1.1.0-preview.4** · [免安装体验](#免安装体验) · [从源码复算](#从源码复算) · [Windows 桌面构建](docs/Windows安装.md) · [Codex 操作说明](SKILL.md)
+**v1.1.0-preview.5** · [免安装体验](#免安装体验) · [已有板自动布线](docs/已有工程自动布线.md) · [从源码复算](#从源码复算) · [Windows 桌面构建](docs/Windows安装.md) · [Codex 操作说明](SKILL.md)
 
 [用户手册](docs/用户手册.md) · [离线复验](docs/离线复验.md) · [桌面操作](docs/桌面使用.md) · [架构](docs/架构.md) · [测试记录](TEST_REPORT.md) · [更新记录](CHANGELOG.md)
 
 ## 免安装体验
 
-1. 在仓库首页选 **Code → Download ZIP**，解压后双击根目录的 **双击体验.html**。在 GitHub 网页上点 HTML 文件名会看到源码。
-2. 在差异表里搜索 `BUS_B`。违规明细从 2 条降到 0 条，为什么两块板上的网络名却相同？
-3. 切到改前和改后，查看 J1 的 2 脚到 R3 的 2 脚。改前断线，长度未知。改后为 **15.961577 mm**。把长度上限先填 16，再填 15，观察哪一次超限，然后重置。
+![智绘 PCB 的双障碍补线记录。绿色是新增铜线，红色为规划禁行区](reports/wires/figures/wire-cross.png)
 
-体验页可单独复制，在浏览器中离线使用。数据来自[保存的教学记录](reports/flow/README.md)，页面不会打开或改写你的工程。源码包不包含编译好的 Windows 桌面程序。
+1. 在仓库首页选 **Code → Download ZIP**，解压后双击根目录的 **双击体验.html**。在 GitHub 网页上点 HTML 文件名会看到源码。
+2. 选 **自动布线 → 双障碍**，勾选「只看原板」。原来断开的 BUS_B 绕过两个红框，保留 10 段线，新增 5 段。换到「三网整板」看另一份零走线底板如何布通 3 个网络。
+3. 选 **查断线**。在差异表搜索 `BUS_B`，观察为什么两端网名相同仍然断线。
+4. 切到改前和改后，查看 J1 的 2 脚到 R3 的 2 脚。改前断线，长度未知。改后为 **15.961577 mm**。把长度上限先填 16，再填 15，观察哪一次超限，然后重置。
+
+体验页可单独复制，包含[改版量测](reports/flow/README.md)、[已有板补线](reports/wires/README.md)、[指示板实测](reports/route_learning/reopened/README.md)和[训练复盘](reports/route_learning/README.md)。不打开 EDA，不改工程，也不调用在线模型。源码包不含编译好的 Windows 程序。
+
+## 在 EDA 里布线
+
+- **想试用**　桌面版点「我的工程 → 试用 F3 断线样板」，无需登录。勾选教学障碍后重新搜索，观察新增绿色线段。
+- **已有工程**　先确认工程已关闭并获准操作。在「我的工程」选择独立副本，点「预览自动布线」。核对网名、段数和长度后，点「在新副本布线」。验收通过后打开「编辑副本目录」。[操作步骤和支持范围](docs/已有工程自动布线.md)
+- **从需求画新板**　选「指示灯设计 → 核算选型 → 试布线」。确认要落板时，再单独选择「新建 EDA 工程」。[预览与成板区别](docs/指示板自主布线.md)
+
+已有工程入口目前仅能在指定范围的矩形双层小板上添加顶层线段。程序不移动器件、不删原线、不打过孔。遇到不支持的图元或无法确认的规则就停下。教学板的三次实机补线都已重开，原生 DRC 和铜连通均通过。结果只覆盖登记的样板。
+
+**AI 的作用**　五道公开案例默认核对已存的 GPT-6.3 Astra 首答。选择实时服务需另行确认。难题可选本机训练的排序器辅助搜索，工程与坐标不上传。A* 寻路、几何、网表和原生检查分别负责找路与验证。[运行逻辑](docs/运行逻辑与AI边界.md) · [五家模型入口](docs/模型接入.md) · [排序的成本和局限](reports/route_learning/补线排序.md)
 
 ## 从源码复算
 
@@ -39,6 +52,7 @@ py -3 -B -X utf8 mentor.py --out runs/first revision --example fault
 
 | 问题 | 复现命令 | 核对结果 |
 |---|---|---|
+| [已有板自动补线](reports/wires/README.md) | `py -3 -B -X utf8 mentor.py --out runs/wires wire --example break --assist --obstacle 320 -717 340 -699` | 打开 `route-plan.html`，BUS_B 新增 3 段、2.55922 mm。仅离线预演。 |
 | [主控去耦电容能移动多远](reports/case01/README.md) | `py -3 -X utf8 mentor.py --out runs/chip stm-check` | 打开 `controller.html`，C1 两端走线合计从 17.274656 缩短至 6.098656 mm。锁定后拒绝移动。 |
 | [规则检查为零还要查什么](reports/case02/README.md) | `py -3 -X utf8 mentor.py --out runs/adc adc-check` | 打开 `projection.html`，检查 SCL 主干下方 2.032 mm 的参考地缺口。 |
 | [只补一半会怎样](reports/case03/README.md) | `py -3 -X utf8 mentor.py --out runs/repair benchmark` | 在 `metrics.json` 中核对 5 个缺陷、6 个阴性对照、半修拒绝和完整修复。 |
@@ -54,7 +68,7 @@ py -3 -B -X utf8 mentor.py --out runs/first revision --example fault
 | 单元测试与核心复算 | `py -3 -B -X utf8 scripts/accept.py` | `runs/verify-*/tests.txt` 和 `final/index.html`。Windows 也可双击 `验收.cmd`。 |
 | 完整离线复验 | `py -3 -B -X utf8 scripts/regression.py` | 另需能执行 `node`。按输出路径查看 `runs/regression-*/README.md` 和 `summary.json`。 |
 
-[记录在案的预览版 4 复验](TEST_REPORT.md)使用提交 `3294fcb` 的源码，通过 343 项测试、6 组核心复算和完整流程的 15 步。后两者有重叠。检查自己的运行时，请以本次退出码和 [结果文件](docs/离线复验.md) 为准。真实编辑器和桌面窗口另行验收。
+[预览版 5 测试记录](TEST_REPORT.md)覆盖 471 项单测、6 组核心复算和包含前两者的 23 步离线复验。另验 Windows 桌面、实机读写和[旧版兼容性](docs/版本兼容性.md)。自己运行时请检查本次的退出码和 `summary.json`。
 
 ## 构建 Windows 桌面程序
 

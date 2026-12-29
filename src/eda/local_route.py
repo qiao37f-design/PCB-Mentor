@@ -106,14 +106,14 @@ def _targets(board, nets):
     return broken
 
 
-def dry_plan(sch, board, *, assist=False, obstacles=()):
+def dry_plan(sch, board, *, assist=False, obstacles=(), _archive_v6=False):
     """历史读数也通过同一套入口检查，不产生写入资格。"""
-    from src.routing.local_route import plan
+    from src.routing.local_route import plan, replay_v6
     try:
         check(type(assist) is bool, "请选择明确的排序方式")
         nets = _spec(sch, board)["nets"]
         targets = _targets(board, nets)
-        result = plan(board, nets, assist=assist, obstacles=obstacles)
+        result = (replay_v6 if _archive_v6 else plan)(board, nets, assist=assist, obstacles=obstacles)
         ops = result["ops"]
         check(result["nets"] == targets and result["summary"]["assist"] is assist
               and result["summary"]["tracks"] == len(ops) and sorted({op["net"] for op in ops}) == targets
@@ -295,7 +295,7 @@ def _approval(approved, expected, source, out, files):
         raise Refusal("请提供上次完整预览生成的审批文件") from exc
 
 
-def _check_after(before, actual, spec, plan, receipts):
+def _check_after(before, actual, spec, plan, receipts, *, _archive_v6=False):
     from src.routing.local_route import validate_result
     nets = spec["nets"]
     check(sorted(actual["nets"]) == sorted(nets) and parse_pads(actual["pads"]) == nets
@@ -306,7 +306,11 @@ def _check_after(before, actual, spec, plan, receipts):
     added = [x for x in actual["lines"] if x["id"] not in old]
     check(len(added) == len(receipts) and {x["id"] for x in added} == set(receipts),
           "写入回执和新增走线身份不一致")
-    validate_result(before, actual, nets, plan, obstacles=plan["obstacles"])
+    if _archive_v6:
+        from src.routing.local_route import _verify
+        _verify(before, actual, nets, plan, plan["obstacles"], archive=True)
+    else:
+        validate_result(before, actual, nets, plan, obstacles=plan["obstacles"])
     physical = connectivity(actual, nets)
     check(physical["ok"] and physical["matched"] == len(nets), "重算实际铜连接未通过")
     return physical

@@ -21,6 +21,10 @@ def _length(path):
 
 def _ordered(task, net, a, b, summary):
     # 同长时先试最少折点。第一条受阻后才计算其余候选的模型特征。
+    # 直连为最短且折点最少，先惰性提交它。受阻时再构造原先完整的有序候选集。
+    direct = a[0] == b[0] or a[1] == b[1] or abs(a[0]-b[0]) == abs(a[1]-b[1])
+    if direct and a != b:
+        yield a,b
     choices = set()
     for raw in templates(a, b, task):
         path = [a]
@@ -33,7 +37,8 @@ def _ordered(task, net, a, b, summary):
     ordered = sorted(choices, key=lambda p: (round(_length(p), 7), len(p), p))
     if not ordered:
         return
-    yield ordered[0]
+    if not direct:
+        yield ordered[0]
     rest = ordered[1:]
     if not summary["assist"]:
         yield from rest
@@ -173,17 +178,50 @@ def _solve(board, task, objects, pending, summary):
     return result
 
 
-def _proposal(board, nets, assist, obstacles):
+def _current_routes(board, task, objects, pending, summary, obstacles):
+    from .channel_pass import attempt, difficult, separator
+    coords = pins(board)
+    reason = separator(task, objects, pending)
+    check(not reason, reason)
+    if not summary["assist"] or not difficult(task, objects, pending, coords, obstacles):
+        return _solve(board, task, objects, pending, summary)
+
+    # 走线提案只在内存里存在。任一网络受阻都丢弃整个暂存方案，规则预算从零开始。
+    for net in sorted(board["nets"]):
+        groups(net, objects, coords)
+    ops = attempt(task, objects, pending, coords, summary, _ordered, _issue)
+    trial = summary["channel"]
+    trial["fallback"] = ops is None
+    if ops is None:
+        original = dict(assist=False, expanded=0, ranked=0, budget=BUDGET)
+        ops = _solve(board, task, objects, pending, original)
+        summary.update(original)
+        summary["assist"] = True
+        trial["chosen"] = trial["removed_bends"] = 0
+        trial["saved_mm"] = 0.
+    else:
+        summary["expanded"] = trial["checks"]
+    summary["ranked"] = trial["ranked"]
+    return ops
+
+
+def _proposal(board, nets, assist, obstacles, *, archive=False):
     check(type(assist) is bool, "辅助排序开关须为布尔值")
     task, objects, pending = geometry(board, nets, obstacles)
     check(pending, "没有需要补线的网络")
     summary = dict(assist=assist, expanded=0, ranked=0, budget=BUDGET, method="规则优先")
-    ops = _solve(board, task, objects, pending, summary)
+    ops = (_solve(board, task, objects, pending, summary) if archive else
+           _current_routes(board, task, objects, pending, summary, obstacles))
     validate(board, ops, policy(board, nets=pending, kinds=["line"]))
     simulated = dict(board, lines=board["lines"]+[dict(op, id=f"预演{i}", locked=False) for i, op in enumerate(ops)])
     validate_copper(simulated, dict(nets=nets))
     if summary["ranked"]:
         summary["method"] = "规则优先，本机模型辅助排序"
+    channel = summary.get("channel")
+    if channel and channel["fallback"]:
+        summary["method"] = "通道未能整板通过，改用规则搜索"
+    elif channel and channel["chosen"]:
+        summary["method"] = "规则首选受阻，本机模型推荐通道"
     if summary.get("maze_nodes"):
         summary["method"] += "，有界 A* 寻路"
     summary.update(tracks=len(ops), added_mm=round(MIL*fsum(dist(s["start"], s["end"]) for s in ops), 6))
@@ -198,13 +236,18 @@ def plan(board, nets, *, assist=False, obstacles=()):
         raise Refusal(f"布线数据或本机排序器不完整，停止规划。{exc}") from exc
 
 
+def replay_v6(board, nets, *, assist=False, obstacles=()):
+    """仅复算签入的旧证据，不接受桌面请求和实际工程的执行授权。"""
+    return _proposal(board, nets, assist, obstacles, archive=True)
+
+
 def _key(s):
     return s["net"], s["layer"], s["width"], tuple(sorted((tuple(s["start"]), tuple(s["end"]))))
 
 
-def _verify(before, after, nets, proposal, obstacles):
+def _verify(before, after, nets, proposal, obstacles, *, archive=False):
     # 不能信任经外部保存或传回的提案。重新检查每条路径、禁行矩形与排序结果。
-    replay = plan(before, nets, assist=proposal["summary"]["assist"], obstacles=obstacles)
+    replay = (replay_v6 if archive else plan)(before, nets, assist=proposal["summary"]["assist"], obstacles=obstacles)
     def canonical(data):
         return json.dumps(data, sort_keys=True, allow_nan=False)
     check(canonical(replay) == canonical(proposal), "布线提案与原板重算结果不一致")

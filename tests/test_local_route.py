@@ -223,6 +223,7 @@ class MazeTests(unittest.TestCase):
             plan(b, nets, obstacles=self.right)
 
     def test_assisted_exhaustion_has_separate_rule_budget(self):
+        from src.routing.local_route import replay_v6
         from src.routing import local_maze
         from types import SimpleNamespace
         b = sample()
@@ -239,6 +240,6 @@ class MazeTests(unittest.TestCase):
         advisor = SimpleNamespace(score=lambda x: 0., bands=lambda lengths: [(1, len(lengths))])
         with patch.dict("sys.modules", {"src.learning.route_advisor": advisor}), patch.object(
                 local_maze, "_search", limited):
-            p = plan(b, nets, assist=True, obstacles=self.right)
+            p = replay_v6(b, nets, assist=True, obstacles=self.right)
         self.assertEqual(p["summary"]["maze_runs"], 2)
         self.assertEqual(p["ops"], plan(b, nets, obstacles=self.right)["ops"])

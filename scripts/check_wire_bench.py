@@ -15,7 +15,8 @@ if str(ROOT) not in sys.path:
 from src.eda.client import check, Refusal, load
 from src.learning.route_advisor import score
 from src.pcb.actions import pins
-from src.routing.local_route import plan
+# 这些冻结结果是预览 6 提案。当前策略有独立的交叉测试，不能冒充旧版计数。
+from src.routing.local_route import replay_v6 as plan
 
 SEED = 539143
 DATA = ROOT / "reports/route_learning/production-bench.json"

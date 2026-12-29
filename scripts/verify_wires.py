@@ -220,9 +220,9 @@ def verify_case(sample):
     ids = [r["id"] for r in receipt["results"]]
     board = _checked_board(raw, sample["drills"])
     options = dict(assist=plan["summary"]["assist"], obstacles=plan["obstacles"])
-    replay = dry_plan(sch, board, **options)
+    replay = dry_plan(sch, board, _archive_v6=True, **options)
     # 首次试验先读到 API 小孔。保留当时的精检次数，再独立重算保守孔径下的路线和次数。
-    historical = dry_plan(sch, raw, **options) if case == "single" else replay
+    historical = dry_plan(sch, raw, _archive_v6=True, **options) if case == "single" else replay
     check(_digest(historical) == _digest(plan) and replay["ops"] == plan["ops"]
           and replay["nets"] == plan["nets"], "实测提案、精检统计或保守复算不一致")
     spec = _spec(sch, board)
@@ -231,7 +231,7 @@ def verify_case(sample):
         snapshot = sample["stages"][stage]
         check(snapshot["retained"] == retained, "阶段物料、网络、板框或规则变化")
         actual = dict(board, lines=snapshot["lines"], drc=snapshot["drc"])
-        physical = _check_after(board, actual, spec, replay, ids)
+        physical = _check_after(board, actual, spec, replay, ids, _archive_v6=True)
     result = sample["result"]
     check(result == dict(stage="reopened", verified=True, accepted=True, connected=physical["matched"],
                          total=physical["total"], drc=len(actual["drc"]["issues"]), nets=plan["nets"]),

@@ -1,6 +1,8 @@
 """按顺序复验随源码提供的教学记录和样板。全程离线，不启动编辑器。"""
 import argparse
 from datetime import datetime
+from hashlib import sha256
+from html import unescape
 import json
 import os
 from pathlib import Path
@@ -16,7 +18,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scripts.accept import checked_page
-from scripts.paired import read
+from scripts.paired import read, strict
 
 # 原脚本中有两项仅打印面向人的消息。直接调用同一组函数，保留结构化结果。
 PLAN = (
@@ -38,6 +40,10 @@ PLAN = (
     ("astra", "新版同题首答回放", ("scripts/replay_astra.py",)),
     ("training", "生成信号和电源练习", ("mentor.py", "--out", "{out}", "lab", "--input", "examples/lab.json")),
     ("roundtrip", "重新载入并逐文件对照", ("-m", "src.lab", "--out", "{out}", "--input", "{training}/pcb-lab.json")),
+    ("rank", "候选排序重训与盲测", ("scripts/train_routes.py", "--check", "--out", "{out}")),
+    ("detour", "两层指示板绕行", ("mentor.py", "--out", "{out}", "indicator-plan", "--ma", "2",
+                               "--obstacle", "278", "-345", "320", "-305")),
+    ("demo", "双击体验页来源复核", ("scripts/demo_page.py", "--check")),
 )
 LAB_FILES = {"pcb-lab.json", "results.json", "line.csv", "rf.csv", "supply.csv", "使用说明.txt", "index.html"}
 
@@ -48,7 +54,8 @@ def require(condition, reason):
 
 
 def complete_file(path):
-    require(path.is_file() and not path.is_symlink() and path.stat().st_size, f"缺失或空文件 {path.name}")
+    require(path.is_file() and not path.is_symlink() and path.resolve() == path and path.stat().st_size,
+            f"缺失、链接或空文件 {path.name}")
 
 
 def page(path):
@@ -156,6 +163,105 @@ def lab_files(out, previous=None):
     return f"{len(LAB_FILES)} 份文件" + ("逐字节一致" if previous else "已生成")
 
 
+def canonical(data):
+    # Windows 文本文件允许不同换行，但 true、1 和 1.0 不能当作同一项证据。
+    return json.dumps(data, sort_keys=True, allow_nan=False, separators=(",", ":"))
+
+
+def outputs(out, expected):
+    require(out.is_dir() and out.resolve() == out and {p.name for p in out.iterdir()} == set(expected),
+            "本轮结果目录或文件集不符")
+    for name in expected:
+        complete_file(out / name)
+
+
+def rank(out, log):
+    files = ("route_rank.json", "tasks.json", "summary.json", "case04.json")
+    outputs(out, files)
+    model, tasks, summary, boards = data = [read(out / name) for name in files]
+    for name, item in zip(files, data):
+        base = ROOT / ("src/learning" if name == "route_rank.json" else "reports/route_learning")
+        complete_file(base / name)
+        require(canonical(item) == canonical(read(base / name)), "重训证据与随包记录不符 " + name)
+    lines = log.splitlines()
+    require(len(lines) == 3 and lines[0] == f"本次训练 {out}"
+            and lines[2] == "重训参数、全部任务、留出统计和指示板对照均一致"
+            and canonical(json.loads(lines[1], object_pairs_hook=strict)) == canonical(summary["heldout"]),
+            "未收到本次重训核验或盲测统计不一致")
+    training, first, blind = tasks["training"], tasks["testing"], tasks["blind"]
+    require(len(model["weights"]) == len(model["features"]) == 5 and model["epochs"] == 60
+            and model["pairs"] == summary["comparisons"] == sum(row["comparisons"] for row in training)
+            and summary["train_tasks"] == len(training) == 64 and len(first) == len(blind) == 48
+            and len({row["geometry"] for row in (*training, *first.values(), *blind.values())}) == 160,
+            "参数、训练样本对数或留出数据划分不符")
+    require(boards["2mA"] == boards["4mA"] and set(boards["2mA"]) == {"normal", "blocked", "wall"},
+            "两份指示板对照缺失或几何发生变化")
+
+    def solved(group, rows, method):
+        # 从每题实际有解记录计数。训练过的排序单独统计，不能借用三策略合并成绩。
+        n = sum(row["methods"][method]["cost"] is not None for row in rows.values())
+        require(group["tasks"] == len(rows) and n == group["scores"][method]["solved"],
+                "逐题成绩与汇总不符 " + method)
+        return n
+
+    initial = solved(summary["first"], first, "trained")
+    trained, fixed, combined = (solved(summary["heldout"], blind, key)
+                                for key in ("trained", "fixed", "combined"))
+    return (f"{model['pairs']} 对，{model['epochs']} 轮，5 项权重一致。学习排序首轮 {initial}/{len(first)}，"
+            f"盲测 {trained}/{len(blind)}，固定规则 {fixed}/{len(blind)}，三策略合并 {combined}/{len(blind)}")
+
+
+def detour(out, log):
+    from src.pcb.indicator_search import finish
+    from src.routing.learned import validate_proposal
+    from src.geometry.contact import line_box
+    from src.pcb.actions import rules
+
+    outputs(out, ("route-plan.html", "route-plan.json", "route-proposal.json"))
+    result, proposal = read(out / "route-plan.json"), read(out / "route-proposal.json")
+    header, _, body = log.replace("\r\n", "\n").partition("\n")
+    require(header == f"本次输出 {out}" and canonical(json.loads(body, object_pairs_hook=strict)) == canonical(result),
+            "预演输出目录或回执不符")
+    box = [278., -345., 320., -305.]
+    sample = read(ROOT / "examples/case04/2mA.json")
+    board = sample["board"]
+    baseline, board["lines"] = board["lines"], []
+    board.pop("drc")
+    # 以真实样板和固定障碍重算，不拿报告自己的坐标、长度或通过标记作依据。
+    mm = validate_proposal(board, sample["spec"], proposal, obstacles=[box])
+    clearance = rules(board)["clearance"]
+
+    def conflicts(lines):
+        return {s["net"] for s in lines if line_box(s["start"], s["end"], box) < s["width"]/2 + clearance}
+
+    require(conflicts(baseline) == {"LED_A"} and not conflicts(proposal["ops"])
+            and result["verified"] is False and result["stage"] == "preview"
+            and result["original"]["conflicts"] == ["LED_A"] and result["proposed"]["length_mm"] == mm,
+            "离线状态、原线冲突或绕行几何不符")
+    # 同步核对人能看到的页面。避免 JSON 正确却配了其他电流或禁行区的旧图。
+    with tempfile.TemporaryDirectory(dir=out.parent) as temp:
+        expected = finish(Path(temp), board, 2, baseline, proposal, [box])
+        require(canonical(result) == canonical(expected), "绕行指标或报告说明与实际线段不符")
+        require(page(out / "route-plan.html") == page(Path(temp) / "route-plan.html"), "绕行页面内容不符")
+    before, after = result["original"], result["proposed"]
+    return (f"2 mA 原线 LED_A 冲突，绕行后无冲突，{before['tracks']} → {after['tracks']} 段，"
+            f"{before['length_mm']:.6f} → {mm:.6f} mm，选用 {after['selected']}。未写入工程")
+
+
+def demo(log):
+    from scripts.demo_page import PAGES
+
+    path = ROOT / "双击体验.html"
+    html = page(path)
+    raw = path.read_bytes()
+    require(log.splitlines() == [f"复核一致 {path.name} {len(raw)} {sha256(raw).hexdigest()}"],
+            "体验页核验回执缺失或摘要不符")
+    panels = re.findall(r'<iframe id="view-(\w+)"[^>]* srcdoc="([^"]*)"', html)
+    require([(key, sha256(unescape(content).encode()).hexdigest()) for key, content in panels]
+            == [(key, digest) for key, _, _, _, digest in PAGES], "体验页内的教学报告缺失或内容不符")
+    return f"改版图、量测改前与改后均一致，共 {len(raw)} 字节"
+
+
 def evidence(key, stage, log, old):
     out = stage / "result"
     if key == "accept":
@@ -179,6 +285,12 @@ def evidence(key, stage, log, old):
         return sample(key, out)
     if key in ("training", "roundtrip"):
         return lab_files(out, stage.parent / "training/result" if key == "roundtrip" else None)
+    if key == "rank":
+        return rank(out, log)
+    if key == "detour":
+        return detour(out, log)
+    if key == "demo":
+        return demo(log)
     data = json.loads(log)
     if key == "revisions":
         require(set(data) == {"move", "part", "fault", "copper", "open"}
@@ -220,13 +332,18 @@ def run_step(spec, folder):
         row["passed"] = True
     except subprocess.TimeoutExpired as exc:
         row["error"] = f"超过 {exc.timeout} 秒"
-    except (ValueError, OSError, KeyError, TypeError, IndexError) as exc:
+    except (ValueError, OSError, KeyError, TypeError, IndexError, RuntimeError, AttributeError, ImportError) as exc:
         row["error"] = f"{type(exc).__name__} {exc}"
     row["seconds"] = round(perf_counter() - start, 3)
     return row
 
 
 def report(folder, rows):
+    rows = [row.copy() for row in rows]
+    for row in rows:
+        if not (row["passed"] is True and type(row.get("exit")) is int and row["exit"] == 0
+                and row["result"] and not row["error"]):
+            row.update(passed=False, result="", error=row["error"] or "本步回执不完整")
     passed = sum(row["passed"] for row in rows)
     ok = [row["key"] for row in rows] == [k for k, _, _ in PLAN] and passed == len(PLAN) > 0
     data = dict(ok=ok, passed=passed, total=len(PLAN), steps=rows)
@@ -236,8 +353,8 @@ def report(folder, rows):
         status = "通过" if row["passed"] else "未通过"
         lines.append(f"- {status}　[{row['title']}]({row['key']}/log.txt)　{row['seconds']} 秒　"
                      + (row["result"] or row["error"]))
-    for name, body in (("summary.json", json.dumps(data, ensure_ascii=False, indent=2)),
-                       ("README.md", "\n".join(lines))):
+    for name, body in (("README.md", "\n".join(lines)),
+                       ("summary.json", json.dumps(data, ensure_ascii=False, indent=2))):
         tmp = folder / (name + ".tmp")
         tmp.write_text(body + "\n", encoding="utf8")
         tmp.replace(folder / name)

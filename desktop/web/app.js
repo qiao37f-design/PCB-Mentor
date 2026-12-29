@@ -223,12 +223,34 @@ function wireOptions(example){
     const scope=example?"在 F3 断线样板上重新搜索走线，不打开 EDA，不写工程。":"仅处理简单两层板的未连网络。只添走线，不移动元件、不删原线。";
     return `<p>${scope}</p>
         <label class="wire-toggle"><input type="checkbox" id="${example?"sampleAssist":"wireAssist"}">本机 AI 辅助困难路径排序</label>
-        <small>日常先用规则。AI 仅在本机调整顺序，可能耗时更长，不放宽间距。</small>`;
+        <small>先按规则试走。受阻时，本机 AI 可推荐绕行通道。间距要求不变，耗时随题目变化。</small>`;
 }
-function wireDemo(){
-    dialog("自动布线 · F3 断线样板",wireOptions(true)+
-        `<label class="wire-toggle"><input type="checkbox" id="wireDetour">增加教学障碍，观察绕行</label>
-         <div class="row">${button("wire-example","搜索走线","primary")}${button("close","取消","lite")}</div>`);
+const wireSamples={
+    direct:["直连","先看 BUS_B 的断口如何接通。"],
+    single:["单个障碍","看看绕开矩形后增加了多少走线。"],
+    double:["交错双障碍","试试本机 AI 辅助，比较两道障碍之间的绕行路线。"],
+    blocked:["通道封死","观察没有合规路线时，程序会在哪里停止。"]
+};
+function wireDemo(previous){
+    const sample=previous?.sample||"direct";
+    dialog("自动布线 · F3 断线样板",`<label for="wireChallenge" class="sub">练习题型</label>
+        <select id="wireChallenge">${Object.entries(wireSamples).map(([k,[title]])=>
+            `<option value="${k}" ${k===sample?"selected":""}>${title}</option>`).join("")}</select>
+        <p class="hint" id="wireLesson">${wireSamples[sample][1]}</p>`+wireOptions(true)+
+        `<div class="row">${button("wire-example","搜索走线","primary")}${button("close","取消","lite")}</div>`);
+    $("sampleAssist").checked=previous?.assist===true;
+}
+function wireExampleData(sample,assist){
+    if(sample==="direct"||sample==="single")return {assist,detour:sample==="single"};
+    if(sample==="double"||sample==="blocked")return {assist,challenge:sample};
+    throw Error("请选择内置练习题型。");
+}
+function trainingDialog(){
+    dialog("本机训练 · 绕行通道排序",`<p>从头训练一组候选参数，看看模型能否把可行路线排在前面。</p>
+        <ol><li>用 480 道自建几何题训练。依据间距检查和走线长度比较候选。</li>
+        <li>换 192 道题验证，比较模型首选和最短优先的通过次数。</li></ol>
+        <div class="tip">全程离线，不付费，不读个人工程。新参数和报告保存在本次记录目录，不替换当前模型。</div>
+        <div class="row">${button("train-local","开始训练","primary")}${button("close","取消","lite")}</div>`);
 }
 function wireResult(row){
     const d=row.result;
@@ -238,7 +260,10 @@ function wireResult(row){
     const method=!d.wire_ai?"智绘规则":d.wire_ranked===0?"智绘规则 · 本轮未用到 AI 评分":
         Number.isInteger(d.wire_ranked)?"本机 AI 评分 "+d.wire_ranked+" 次":"已启用本机 AI 排序";
     const extra=d.wire_obstacles?.length?" · "+d.wire_obstacles.length+" 个附加禁行区":"";
-    const scope=net?`<p class="wire-summary">${method} · ${net} · 新增 ${esc(d.wire_tracks)} 段，共 ${esc(d.wire_mm)} mm${extra}</p>`:"";
+    const used=d.wire_channel_used===true?" · 采用学习模型推荐的通道":"";
+    const trim=d.wire_trim_mm>0?` · 缩短 ${esc(d.wire_trim_mm)} mm`:"";
+    const corners=d.wire_shortcuts>0?` · 减少 ${esc(d.wire_shortcuts)} 个折点`:"";
+    const scope=net?`<p class="wire-summary">${method} · ${net} · 新增 ${esc(d.wire_tracks)} 段，共 ${esc(d.wire_mm)} mm${extra}${used}${trim}${corners}</p>`:"";
     if(d.wire==="plan"&&d.verdict!=="stop")return scope+(ready?
         `<p>请核对网名、长度和段数。确认后只在新副本中补线。</p>`:
         `<p>这份预览仅供查看。需要布线时，请核对工程并重新预览。</p>`);
@@ -246,17 +271,20 @@ function wireResult(row){
 }
 function links(row){
     const action=(label,key,style="lite")=>button("open",label,style,key,`data-id="${esc(row.id)}"`);
-    if(!row.result)return row.id?action("查看记录","folder"):"";
+    const retry=row.wireSample?button("wire-demo","再试一次","lite",row.id):"";
+    if(!row.result)return retry+(row.id?action("查看记录","folder"):"");
     const d=row.result;
+    const measure=d.wire==="example"||d.wire==="plan"?"量测原板":d.design||d.wire==="applied"?"量测验收板":"量测走线";
     return (d.wire==="applied"&&d.verdict==="ok"?action(I("folder","编辑副本目录"),"editable","primary"):"")+
         (d.wire==="plan"&&row.wire_ready&&wireReady===row.id?button("wire-apply","在新副本布线","primary",row.id):"")+
-        (d.wire==="example"?button("wire-demo","再试一次","lite"):"")+
+        retry+
         (d.design&&!d.wire?button("editor","在 EDA 中编辑","primary",row.id)+action(I("folder","工程目录"),"design"):"")+
         (d.routing?action(I("layers","查看布线对比"),"routing",d.design?"lite":"primary"):"")+
-        (d.paths?action(d.design?"量测验收板":"量测走线","paths",d.design?"lite":"primary"):"")+
+        (d.paths?action(measure,"paths",d.design||d.wire?"lite":"primary"):"")+
         (d.pins?action("引脚与焊盘","pinmap"):"")+
         (d.details?action("查看核心报告","checks","primary")+action("多层对照","stack"):"")+
-        (d.revision?action(I("doc","查看差异图表"),"report","primary"):action(I("doc","打开报告"),"report"))+
+        (d.training?action(I("doc","打开训练报告"),"report","primary"):
+            d.revision?action(I("doc","查看差异图表"),"report","primary"):action(I("doc","打开报告"),"report"))+
         (d.path_pages?.before?action("量测改前","before-paths"):"")+
         (d.path_pages?.after?action("量测改后","after-paths"):"")+action("记录目录","folder","link");
 }
@@ -280,7 +308,7 @@ function resultDialog(row){
     const command=d?.preview_command?`<details><summary>用源码复算这次离线结果</summary><p>在源码根目录运行，仅做试算。</p>
         <pre id="zoneCommand">${esc(d.preview_command)}</pre>${button("zone-copy","复制命令","lite")}</details>`:"";
     const edit=adjust?button("zone-adjust","调整矩形","lite",row.id):"";
-    dialog(d?.title||"任务未完成",summary(row)+(d?metrics(d):"")+wireResult(row)+`<div class="row">${links(row)}${edit}</div>`+command+(d?trace(d):""));
+    dialog(d?.title||(row.wireSample?"F3 样板 · "+wireSamples[row.wireSample.sample][0]:"任务未完成"),summary(row)+(d?metrics(d):"")+wireResult(row)+`<div class="row">${links(row)}${edit}</div>`+command+(d?trace(d):""));
     $("modal").scrollTop=0;
 }
 function metrics(d){
@@ -379,7 +407,7 @@ function projectPage(){
         ${button("wire-add","＋ 添加矩形","lite","","id='wireAdd'")}</details>
         <div class="row">${button("wire-plan","预览自动布线","primary")}${button("wire-demo","试用 F3 断线样板","lite")}</div>
         <p>先选择工程，再确认读取独立副本。预览不会写入走线。查看对照图后，另行确认在新副本布线。</p>
-        <small>还没有工程？试用 F3 样板，无需安装 EDA。</small></section></div>
+        <div class="row"><small>F3 样板和训练均无需安装 EDA。</small>${button("training",I("spark","本机训练"),"link")}</div></section></div>
         <div class="split project-more"><section class="card block"><h2>${I("bulb","新建两层指示板")}</h2>
         <p>从低压红色 LED 需求出发。核算限流电阻后，独立生成可编辑原理图和板图，保存重开并复核连接。</p>
         ${selection("projects","全离线默认工程目录","请与专业版设置中的目录保持一致")}
@@ -596,7 +624,7 @@ async function perform(op,data={},id=""){
         ($("cap")||$("request")).focus();return;
     }
     const real=["doctor","inspect","build","edit","revision","wire-plan","wire-apply"].includes(op), started=Date.now();
-    $("stage").textContent=real?"准备本机 EDA 任务":"正在复核输入和工程记录";
+    $("stage").textContent=op==="train-local"?"正在本机训练并验证候选参数":real?"准备本机 EDA 任务":"正在复核输入和工程记录";
     $("patience").textContent=real?"实机任务可能需要几分钟。请勿重复操作。":op==="verify"?"只复算内置样板，独立于当前参数及个人工程。完成后自动打开结果。":"请稍候，完成后自动显示结果。";
     $("elapsed").textContent="0 秒";
     const clock=setInterval(()=>$("elapsed").textContent=Math.floor((Date.now()-started)/1000)+" 秒",1000);
@@ -611,7 +639,12 @@ async function perform(op,data={},id=""){
         notify("已取消本次操作");return;
     }
     if(op==="wire-plan"||op==="wire-apply")wireReady=row.wire_ready?row.id:"";
-    row.context=op==="case"?actTitle()[2]:({"wire-plan":"预览自动布线","wire-apply":"新副本布线","wire-example":"F3 自动布线","route-example":"试布线",revision:"版本对比","revision-example":"版本对比样板",verify:"一键验收",pairs:"双模型对照",doctor:"检测环境","pin-example":"断线板试读","path-example":"量测样板",inspect:"只读检查",build:"生成指示板",edit:"打开编辑副本"})[op];
+    row.context=op==="case"?actTitle()[2]:({"train-local":"本机训练","wire-plan":"预览自动布线","wire-apply":"新副本布线","wire-example":"F3 自动布线","route-example":"试布线",revision:"版本对比","revision-example":"版本对比样板",verify:"一键验收",pairs:"双模型对照",doctor:"检测环境","pin-example":"断线板试读","path-example":"量测样板",inspect:"只读检查",build:"生成指示板",edit:"打开编辑副本"})[op];
+    if(op==="wire-example"){
+        const sample=data.challenge||(data.detour?"single":"direct");
+        row.wireSample={sample,assist:data.assist};
+        row.context+=" · "+wireSamples[sample][0];
+    }
     if(op==="route-example"&&data.routing==="custom")row.zoneRequest=data;
     historyRows.unshift(row);
     if(op==="case"){
@@ -655,9 +688,11 @@ async function click(el){
     case "minus":inspector.zoom(1/1.3);break;
     case "fit":inspector.reset();break;
     case "expand":toggleViewer();break;
-    case "wire-demo":wireDemo();break;
+    case "training":trainingDialog();break;
+    case "train-local":$("modal").close();await perform(a);break;
+    case "wire-demo":wireDemo(v?historyRows.find(row=>row.id===v)?.wireSample:null);break;
     case "wire-example":{
-        const data={assist:$("sampleAssist").checked,detour:$("wireDetour").checked};
+        const data=wireExampleData($("wireChallenge").value,$("sampleAssist").checked);
         $("modal").close();await perform(a,data);break;
     }
     case "wire-add":
@@ -797,6 +832,7 @@ async function start(){
         case "net":focus=e.target.value;paint();break;
         case "source":sourceChanged();break;
         case "routeProfile":readZone();break;
+        case "wireChallenge":$("wireLesson").textContent=wireSamples[e.target.value][1];break;
         case "wireAssist":wireChanged();wireAssist=e.target.checked;break;
         }
     });

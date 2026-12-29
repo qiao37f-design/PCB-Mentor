@@ -95,6 +95,19 @@ internal sealed partial class Studio
         test.Eda = Path.Combine(root,"模拟程序.exe");
         string id = "20000101-000000-0000000000";
         string path = Path.Combine(Directory.CreateDirectory(Path.Combine(test.Root,id)).FullName,"proposal.json");
+        var empty = new Map();
+        var training = new Map { {"op","train-local"},{"data",empty},{"id",""} };
+        if (!WireFields(training,empty)) throw new InvalidDataException("训练空请求被拒绝");
+        foreach (string key in new [] {"project","approved","model","output","key","challenge"}) {
+            empty.Add(key,"伪造路径");
+            if (WireFields(training,empty)) throw new InvalidDataException();
+            empty.Remove(key);
+            training.Add(key,"伪造路径");
+            if (WireFields(training,empty)) throw new InvalidDataException();
+            training.Remove(key);
+        }
+        training["id"]=id;
+        if (WireFields(training,empty)) throw new InvalidDataException();
         var data = new Map { {"assist",true} };
         var req = new Map { {"op","wire-plan"},{"data",data},{"id",""} };
         if (!WireFields(req,data)) throw new InvalidDataException();
@@ -121,6 +134,24 @@ internal sealed partial class Studio
         if (!WireFields(req,data)) throw new InvalidDataException("未接受 F3 禁行区");
         req["op"]="wire-example";
         if (WireFields(req,data)) throw new InvalidDataException();
+        object boxes = data["obstacles"];
+        data.Remove("obstacles");
+        foreach (string challenge in new [] {"double","blocked"}) {
+            data["challenge"]=challenge;
+            if (!WireFields(req,data)) throw new InvalidDataException();
+            data.Add("detour",false);
+            if (WireFields(req,data)) throw new InvalidDataException();
+            data.Remove("detour");
+            req["op"]="wire-plan";
+            if (WireFields(req,data)) throw new InvalidDataException();
+            req["op"]="wire-example";
+        }
+        foreach (object invalid in new object[] {"","single","../other",true,1}) {
+            data["challenge"]=invalid;
+            if (WireFields(req,data)) throw new InvalidDataException();
+        }
+        data.Remove("challenge");
+        data["obstacles"]=boxes;
         req["op"]="wire-plan";
         var packet = new Map { {"op","wire-plan"},{"data",data},{"approved",true},
             {"eda",test.Eda},{"project",test.Project} };
@@ -367,7 +398,7 @@ internal sealed partial class Studio
             await Expect("outcome?.result?.verdict==='info'","07-unknown");
             await Act("go","fault");
             await Act("wire-demo");
-            await Expect("!$('sampleAssist').checked&&!$('wireDetour').checked&&$('modal').innerText.includes('不打开 EDA')","09-wire-setup");
+            await Expect("!$('sampleAssist').checked&&$('wireChallenge').value==='direct'&&$('modal').innerText.includes('不打开 EDA')","09-wire-setup");
             await Act("wire-example");
             await Expect("historyRows[0].result?.wire==='example'&&historyRows[0].result.wire_ai===false&&historyRows[0].result.wire_nets.includes('BUS_B')&&!$('modal').querySelector('[data-action=wire-apply]')&&"+VisibleActions,"09-wire-example");
             string wireTask = Session.Serializer().Deserialize<string>(await Eval("historyRows[0].id"));
@@ -462,9 +493,30 @@ internal sealed partial class Studio
             await WaitFor("!$('wireRows').children.length&&!$('wireError').textContent&&!document.querySelector('[data-action=wire-plan]').disabled",3);
             await Eval("$('wireAdvanced').open=false");
             await Act("wire-demo");
-            await Eval("$('sampleAssist').checked=true;$('wireDetour').checked=true");
+            await Eval("$('sampleAssist').checked=true;$('wireChallenge').value='single';$('wireChallenge').dispatchEvent(new Event('change',{bubbles:true}))");
             await Act("wire-example");
             await Expect("historyRows[0].result?.wire==='example'&&historyRows[0].result.wire_ai===true&&historyRows[0].result.routing&&!$('modal').querySelector('[data-action=wire-apply]')&&"+VisibleActions,"15-wire-detour");
+            await Act("close");
+            await Act("wire-demo");
+            await Eval("document.getElementById('sampleAssist').checked=true;$('wireChallenge').value='double';$('wireChallenge').dispatchEvent(new Event('change',{bubbles:true}))");
+            await Expect("$('wireLesson').innerText.includes('两道障碍')","15-wire-choice");
+            await Act("wire-example");
+            await Expect("historyRows[0].result?.wire==='example'&&historyRows[0].result.wire_channel_used===true&&historyRows[0].result.wire_ranked>0&&historyRows[0].result.wire_mm<3.939032&&historyRows[0].result.wire_trim_mm>=0&&historyRows[0].result.wire_shortcuts>=0&&historyRows[0].result.paths&&$('modal').innerText.includes('量测原板')&&$('modal').innerText.includes('推荐的通道')&&!$('modal').querySelector('[data-action=wire-apply]')&&"+VisibleActions,"15-wire-double");
+            await Eval("$('modal').querySelector('[data-action=wire-demo]').click()");
+            await WaitFor("$('wireChallenge').value==='double'&&$('sampleAssist').checked",3);
+            await Eval("$('wireChallenge').value='blocked';$('wireChallenge').dispatchEvent(new Event('change',{bubbles:true}))");
+            await Act("wire-example");
+            await Expect("historyRows[0].ok===false&&historyRows[0].error.includes('禁行矩形')&&historyRows[0].error.includes('停止')&&!$('modal').querySelector('[data-action=wire-apply],[data-value=editable],[data-value=routing]')","15-wire-blocked");
+            await Act("close");
+            await Act("training");
+            await Expect("$('modal').innerText.includes('不替换当前模型')&&$('modal').innerText.includes('不读个人工程')","15-training-setup");
+            await Act("train-local");
+            await Expect("historyRows[0].result?.training===true&&historyRows[0].result.train_count===480&&historyRows[0].result.validation_count===192&&Number.isInteger(historyRows[0].result.first_hits)&&historyRows[0].result.first_hits>=0&&historyRows[0].result.first_hits<=192&&$('modal').innerText.includes('打开训练报告')&&"+VisibleActions,"15-training");
+            string trainTask = Session.Serializer().Deserialize<string>(await Eval("historyRows[0].id"));
+            if (session.Destination(trainTask,"report") != Path.Combine(session.Root,trainTask,"report.html"))
+                throw new InvalidDataException("本次训练报告未登记");
+            MustRejectWire(()=>session.Destination(trainTask,"editable"));
+            MustRejectWire(()=>session.ApplyWire(trainTask,s=>true));
             await Act("close");
             await Act("pin-example");
             await Expect("$('modal').open&&historyRows[0]?.result?.pins&&historyRows[0].result.verdict==='warn'&&$('modal').querySelector('[data-value=pinmap]')&&$('modal').querySelector('[data-value=paths]')&&" + VisibleActions,"15-pin-example");

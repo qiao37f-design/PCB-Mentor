@@ -144,6 +144,8 @@ internal sealed partial class Studio : Form
         string op = Session.Field(req,"op");
         if (req.Count != 3 || !req.ContainsKey("data") || !req.ContainsKey("id") || !(req["id"] is string))
             return false;
+        // 训练只能使用内置合成题，不接受工程、参数文件或输出位置。
+        if (op == "train-local") return data.Count == 0 && Session.Field(req,"id") == "";
         if (op == "wire-apply") return data.Count == 0 && Session.Field(req,"id") != "";
         if (Session.Field(req,"id") != "" || !data.ContainsKey("assist") || !(data["assist"] is bool))
             return false;
@@ -153,8 +155,12 @@ internal sealed partial class Studio : Form
             try { Session.Obstacles(data,"obstacles"); return true; }
             catch (InvalidDataException) { return false; }
         }
-        return op == "wire-example" && (data.Count == 1 ||
-            (data.Count == 2 && data.ContainsKey("detour") && data["detour"] is bool));
+        if (op != "wire-example") return false;
+        if (data.Count == 1) return true;
+        if (data.Count != 2) return false;
+        if (data.ContainsKey("detour")) return data["detour"] is bool;
+        string challenge = Session.Field(data,"challenge");
+        return challenge == "double" || challenge == "blocked";
     }
 
     private async Task<object> Dispatch(Map req)
@@ -222,7 +228,9 @@ internal sealed partial class Studio : Form
             || (data.ContainsKey("routing") && Session.Field(data, "routing") == "custom")))
             throw new InvalidDataException("自定义禁行区仅供离线试布线。");
         var packet = new Map { {"op",op}, {"data",data} };
-        if (op == "wire-example" || op == "wire-plan" || op == "wire-apply") {
+        if (op == "train-local") {
+            if (!WireFields(req,data)) return new {ok=false,error="本机训练只接受内置练习，请重新打开训练窗口。"};
+        } else if (op == "wire-example" || op == "wire-plan" || op == "wire-apply") {
             if (!WireFields(req,data)) return new {ok=false,error="布线选项不匹配，请从「我的工程」重新选择。"};
             if (op != "wire-example") {
                 if (!File.Exists(session.Project) || !File.Exists(session.Eda))

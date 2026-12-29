@@ -63,7 +63,7 @@ def _dot(a, b, c):
     return sum((v-u)*(w-v) for u, v, w in zip(a, b, c))
 
 
-def _issue(task, net, path):
+def _issue(task, net, path, *, terminals=None):
     # 仅同网连接点允许相交。铜圆头也不能在中段搭回原线或其它新段。
     links = list(pairwise(path))
     for i, (a, b) in enumerate(links):
@@ -90,7 +90,7 @@ def _issue(task, net, path):
                 continue
             if old.pin or old.hole:
                 # 端点所在焊盘可以覆盖相邻短折线，禁止在途中借第三个焊盘搭接。
-                if any(old.gap(Copper("", net, TOP, p, p)) <= EPS for p in (path[0], path[-1])):
+                if any(old.gap(Copper("", net, TOP, p, p)) <= EPS for p in (terminals or (path[0], path[-1]))):
                     continue
             else:
                 if ((i == 0 and a in (old.a, old.b) and _dot(old.b if a == old.a else old.a, a, b) >= -EPS)
@@ -107,7 +107,21 @@ def _solve(board, task, objects, pending, summary):
         groups(net, objects, coords)
     blocked = []
 
-    def visit(index, active, copper, ops):
+    stalled = []
+    maze_blocked = []
+    maze_mode = False
+
+    def choices(active, net, a, b, only):
+        if not only:
+            yield from _ordered(active, net, a, b, summary)
+        if maze_mode and summary["maze_pairs"] < 4:
+            from src.routing.local_maze import maze
+            summary["maze_pairs"] += 1
+            route = maze(active, net, a, b, _issue, summary, maze_blocked)
+            if route:
+                yield route
+
+    def visit(index, active, copper, ops, only=False):
         if index == len(pending):
             return ops
         net = pending[index]
@@ -119,8 +133,9 @@ def _solve(board, task, objects, pending, summary):
             for a, b in product(left, right):
                 options.append((not loose, not other, dist(a, b), a, b))
         # 每次只合并两个连通分量。回溯时不改原板；若存在悬空端优先从它接续。
+        accepted = False
         for _, _, _, a, b in sorted(options):
-            for path in _ordered(active, net, a, b, summary):
+            for path in choices(active, net, a, b, only):
                 if summary["expanded"] >= BUDGET:
                     raise Refusal(f"{net} 搜索达到 {BUDGET} 次上限，尚未找到可行组合。"+ "；".join(blocked))
                 summary["expanded"] += 1
@@ -135,13 +150,26 @@ def _solve(board, task, objects, pending, summary):
                 tracks = [Copper(f"预演{len(ops)+i}", net, TOP, p, q, task.width/2)
                           for i, (p, q) in enumerate(pairwise(path))]
                 fixed = active.fixed + tuple((obj, task.gap) for obj in tracks)
+                accepted = True
                 found = visit(index, replace(active, fixed=fixed), copper+tracks, ops+additions)
                 if found:
                     return found
+        if not maze_mode and not accepted and len(stalled) < 4:
+            stalled.append((index, active, copper, ops))
         return None
 
     result = visit(0, task, objects, [])
-    check(result, f"已尝试 {summary['expanded']} 条候选，未找到合规组合。"+ "；".join(blocked))
+    # 保留原整板搜索的每次成功选择。仅在所有旧路径失败后重试首批真正受阻的分支。
+    if not result and stalled:
+        from src.routing.local_maze import EDGE_LIMIT, NODE_LIMIT
+        maze_mode = True
+        summary.update(maze_nodes=0, maze_edges=0, maze_pairs=0, maze_runs=0, maze_ranked=0,
+                       maze_node_limit=NODE_LIMIT, maze_edge_limit=EDGE_LIMIT)
+        for state in stalled:
+            result = visit(*state, only=True)
+            if result:
+                break
+    check(result, f"已尝试 {summary['expanded']} 条候选，未找到合规组合。"+ "；".join(blocked+maze_blocked[-2:]))
     return result
 
 
@@ -156,6 +184,8 @@ def _proposal(board, nets, assist, obstacles):
     validate_copper(simulated, dict(nets=nets))
     if summary["ranked"]:
         summary["method"] = "规则优先，本机模型辅助排序"
+    if summary.get("maze_nodes"):
+        summary["method"] += "，有界 A* 寻路"
     summary.update(tracks=len(ops), added_mm=round(MIL*fsum(dist(s["start"], s["end"]) for s in ops), 6))
     return dict(ops=ops, nets=pending, summary=summary, obstacles=[list(b) for b in obstacles])
 

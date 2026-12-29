@@ -153,3 +153,92 @@ class RouteTests(unittest.TestCase):
                 p["summary"]["added_mm"] = 0
             with self.assertRaisesRegex(Refusal, "提案"):
                 validate_result(self.board, simulated(self.board, p), self.nets, p)
+
+
+class MazeTests(unittest.TestCase):
+    right = [[1, -694, 338, -688], [322, -733, 599, -727]]
+    left = [[320, -693, 599, -686], [1, -731, 342, -725]]
+    triple = [[255, -559, 260, -316], [298, -335, 303, -1], [337, -559, 342, -316]]
+
+    def test_only_after_templates_fail(self):
+        b = sample()
+        nets = ledger(b)
+        with patch("src.routing.local_maze.maze", return_value=None) as backup:
+            plan(b, nets)
+            plan(b, nets, obstacles=BOX)
+            backup.assert_not_called()
+            with self.assertRaisesRegex(Refusal, "24 条候选"):
+                plan(b, nets, obstacles=self.right)
+            backup.assert_called_once()
+
+    def test_alternating_channels(self):
+        b = sample()
+        nets = ledger(b)
+        for boxes in (self.left, self.right):
+            p = plan(b, nets, obstacles=boxes)
+            self.assertEqual(p, json.loads(json.dumps(p)))
+            summary = p["summary"]
+            self.assertEqual(summary["tracks"], 5)
+            self.assertGreater(summary["maze_nodes"], 0)
+            self.assertLessEqual(summary["maze_edges"], summary["maze_edge_limit"])
+            self.assertEqual(summary["maze_ranked"], 0)
+            self.assertEqual(p["ops"][0]["start"], [329.7, -670])
+            self.assertEqual(p["ops"][-1]["end"], [329.7, -755])
+            for s in p["ops"]:
+                for box in boxes:
+                    self.assertGreaterEqual(line_box(s["start"], s["end"], box)-s["width"]/2,
+                                            rules(b)["clearance"])
+            self.assertTrue(validate_result(b, simulated(b, p), nets, p, obstacles=boxes)["ok"])
+        self.assertEqual(sample(), b)
+
+    def test_three_barriers_with_full_board_backtracking(self):
+        b = sample("case04/2mA")
+        b["lines"] = []
+        nets = ledger(b)
+        p = plan(b, nets, obstacles=self.triple)
+        self.assertEqual(p["nets"], sorted(nets))
+        self.assertEqual(sum(s["net"] == "LED_A" for s in p["ops"]), 7)
+        self.assertTrue(validate_result(b, simulated(b, p), nets, p, obstacles=self.triple)["ok"])
+
+    def test_maze_limits_and_closed_barrier(self):
+        b = sample()
+        nets = ledger(b)
+        for name, message in (("EDGE_LIMIT", "条边上限"), ("NODE_LIMIT", "节点上限")):
+            with patch("src.routing.local_maze." + name, 1), self.assertRaisesRegex(Refusal, message):
+                plan(b, nets, obstacles=self.right)
+        with self.assertRaisesRegex(Refusal, "BUS_B.*禁行矩形.*受限可见图"):
+            plan(b, nets, obstacles=[[1, -710, 599, -708]])
+
+    def test_reject_changed_copper_and_short(self):
+        b = sample()
+        nets = ledger(b)
+        p = plan(b, nets, obstacles=self.right)
+        for end in ([0, -712], [270.3, -710], [329.7, -690]):
+            after = simulated(b, p)
+            after["lines"][-5]["end"] = end
+            with self.assertRaises(Refusal):
+                validate_result(b, after, nets, p, obstacles=self.right)
+        b["lines"][-1]["end"] = [270.3, -670]
+        with self.assertRaisesRegex(Refusal, "短路"):
+            plan(b, nets, obstacles=self.right)
+
+    def test_assisted_exhaustion_has_separate_rule_budget(self):
+        from src.routing import local_maze
+        from types import SimpleNamespace
+        b = sample()
+        nets = ledger(b)
+        original = local_maze._search
+
+        def limited(task, net, start, end, axes, issue, assisted, summary, blocked):
+            if assisted:
+                summary["maze_nodes"] += local_maze.NODE_LIMIT
+                return None
+            return original(task, net, start, end, axes, issue, assisted, summary, blocked)
+
+        # 模拟耗尽一次辅助搜索的预算，独立测试退路，无须安装模型。
+        advisor = SimpleNamespace(score=lambda x: 0., bands=lambda lengths: [(1, len(lengths))])
+        with patch.dict("sys.modules", {"src.learning.route_advisor": advisor}), patch.object(
+                local_maze, "_search", limited):
+            p = plan(b, nets, assist=True, obstacles=self.right)
+        self.assertEqual(p["summary"]["maze_runs"], 2)
+        self.assertEqual(p["ops"], plan(b, nets, obstacles=self.right)["ops"])

@@ -94,14 +94,8 @@ def recorded(sample, text):
     return raw, log["host"] + " · " + log["model"]
 
 
-def propose(sample, args):
-    source = args.get("mode", "recorded")
-    text = instruction(sample)
-    if source == "astra":
-        from .astra import selected
-        raw, name = selected(sample)
-        label = "历史提案复核 · " + name + " · 未联网"
-    elif source == "recorded":
+def _selected_reply(sample, text, source, args):
+    if source == "recorded":
         raw, name = recorded(sample, text)
         label = "历史提案复核 · " + name
     elif source in paired.MODES:
@@ -125,4 +119,29 @@ def propose(sample, args):
         else:
             raw, meta = _chat(source, text, secret)
         label = "实时调用 · " + meta["model_version"]
-    return dict(sample=sample, source=source, label=label, proposal=authorize(sample, raw))
+    return authorize(sample, raw), label
+
+
+def propose(sample, args):
+    check(sample in ("M01", "M02", "M03", "M04", "M05"), "只允许复核五道公开案例题")
+    source = args.get("mode", "astra")
+    text = instruction(sample)
+    assistant = None
+    if source == "openai":
+        proposal, label = _selected_reply(sample, text, source, args)
+        primary = source
+    else:
+        # 辅助调用可能收费。先核实主提案的存档和权限，失败时不能让助手代答。
+        from .astra import selected
+        raw, name = selected(sample)
+        proposal = authorize(sample, raw)
+        primary = "astra"
+        label = name + " · 历史未联网"
+        if source != primary:
+            review, origin = _selected_reply(sample, text, source, args)
+            check(review == proposal, "辅助答卷与 Astra 主提案不同，停止分析")
+            assistant = source
+            label += "｜辅助复核一致 · " + origin
+    # source 继续表示用户在界面中的选择，便于旧报告按来源检索。
+    return dict(sample=sample, source=source, primary=primary, assistant=assistant,
+                label="主提案 · " + label, proposal=proposal)

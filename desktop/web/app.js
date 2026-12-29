@@ -578,7 +578,7 @@ function sourceChanged(){
     $("agent").textContent=["astra","recorded","paste"].includes(source)?"复核并分析":"继续并授权";
 }
 function help(){
-    dialog("使用指南",`<p>${button("handbook",I("help","打开图文使用手册"),"lite")}　19 页 · 离线阅读，可放大和打印</p><h3>第一次使用，点“跟着做”</h3><p>五个案例都有练习步骤，也可以直接改条件再分析。切换案例会保留本次输入。点“重置”可恢复示例。</p><ol>
+    dialog("使用指南",`<p>${button("handbook",I("help","打开图文使用手册"),"lite")}　22 页 · 可打印　${button("experience","查看实机案例","lite")}</p><h3>已有工程怎么布线</h3><p>打开「我的工程 → 试用 F3 断线样板」练习。实际操作选择已关闭的副本，点「预览自动布线」。核对网络和新增线段后，另行确认「在新副本布线」。</p><h3>第一次使用，点“跟着做”</h3><p>五个案例都有练习步骤，也可以直接改条件再分析。切换案例会保留本次输入。点“重置”可恢复示例。</p><ol>
         <li>用 220 mil 运行分析，记录 C1 两端走线的长度。mil 是千分之一英寸。</li>
         <li>把上限切换为 165 mil，再算一次。点“对照原板”，观察 C1 和两个末段。</li>
         <li>勾选锁定 C1，点“检查锁定保护”，验证软件拒绝移动。</li></ol>
@@ -756,6 +756,12 @@ async function click(el){
         const r=await send("lab");
         if(!r.ok)dialog("无法打开信号与电源练习",`<p>${esc(r.error)}</p>`);
         else notify("已请求在浏览器打开独立练习，未读取工程。");
+        break;
+    }
+    case "experience":{
+        const r=await send("experience");
+        if(!r.ok)dialog("无法打开实机案例",`<p>${esc(r.error)}</p>`);
+        else notify("已请求打开离线实机案例，未连接编辑器。");
         break;
     }
     case "handbook":{

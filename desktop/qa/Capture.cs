@@ -322,6 +322,8 @@ internal sealed partial class Studio
             await Expect("!$('modal').open&&$('toast').textContent.includes('未读取工程')&&!historyRows.length","00-lab");
             await Act("help");
             await Expect("$('modal').open&&document.querySelector('[data-action=handbook]')?.innerText.includes('图文使用手册')","00-book");
+            await Act("experience");
+            await Expect("$('toast').textContent.includes('未连接编辑器')&&!historyRows.length","00-experience");
             await Act("close");
             await Act("practice");
             await Expect("progressForCase().finished===0&&$('modal').innerText.includes('还没运行')","00-guide");

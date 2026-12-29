@@ -31,6 +31,10 @@ button[aria-selected=true],.action{color:white;background:#006d60}
 .action:hover{background:#005247}
 button[aria-selected=true] span{color:#a5f3dc}
 #hint,.hint{margin:0;color:#405f72;font-size:13px}
+.wires button{border:1px solid #d0dfe6}
+.wires button[aria-pressed=true]{background:#006d60;border-color:#006d60;color:white}
+@media(max-width:830px){#wire-tools{flex-wrap:wrap;gap:4px 8px}}
+@media(max-width:630px){.wires{display:flex;width:100%}.wires button{flex:1}}
 .bar b{font-size:15px}
 section{flex:auto;min-height:0}
 iframe{display:block;width:100%;height:100%;border:0}
@@ -68,7 +72,8 @@ dialog .actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;mar
 <path d="M4 24V5l11 12L26 5v19" stroke="#66e1ca"/><g stroke="#f5fff9" fill="#102b40"><circle cx="4" cy="24" r="2.6"/><circle cx="26" cy="24" r="2.6"/></g></svg>智绘 PCB</h1>
 <div class="group" role="group" aria-label="选择体验内容">
 <button data-topic="fault" aria-pressed="true">查断线</button>
-<button data-topic="detour" aria-pressed="false">看绕行</button>
+<button data-topic="wire" aria-pressed="false">自动布线</button>
+<button data-topic="detour" aria-pressed="false">指示板</button>
 <button data-topic="learning" aria-pressed="false">训练复盘</button>
 </div>
 <small>离线体验 · 不改工程</small>
@@ -80,6 +85,15 @@ dialog .actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;mar
 $tabs
 </div>
 <p id="hint" role="status">$hint</p>
+</div>
+<div id="wire-tools" class="bar" hidden>
+<b>实机记录</b>
+<div class="wires" role="group" aria-label="选择已重开的补线案例">
+<button data-wire="boxes" aria-pressed="true">双障碍</button>
+<button data-wire="single" aria-pressed="false">单障碍</button>
+<button data-wire="multi" aria-pressed="false">三网整板</button>
+</div>
+<p class="hint">勾选「只看原板」，对照绿色新线。本页不写工程。</p>
 </div>
 <div id="route-tools" class="bar" hidden>
 <b>2 mA 指示板</b><button class="action" id="show-board" aria-haspopup="dialog">查看实机板图</button>
@@ -94,12 +108,12 @@ $panels
 </dialog>
 <dialog id="use" aria-labelledby="use-title">
 <h2 id="use-title">怎样让 AI 参与画板？</h2>
-<p>当前是<b>离线体验页</b>，可查断线、量长度、看走线和复盘 96 道练习题。它不会调用模型、打开 EDA 或修改工程。</p>
+<p>当前是<b>离线体验页</b>，可查断线、量长度、对照三组实机补线和复盘 96 道练习题。它不会调用模型、打开 EDA 或修改工程。</p>
 <p><b>1　看提案。</b> 在 Windows 程序「智绘PCB.exe」中打开「指示灯设计」，保留预设 2 mA，点「核算选型」。默认核验 GPT-6.3 Astra 的历史首答。要实时请求，请从「模型提案」选择服务并确认本次发送。</p>
 <p><b>2　试走线。</b> 选「试布线」和「比较走线」。本机规划器比较三种排序，独立检查焊盘、连通和净距。自定义禁行区只用于预览。</p>
 <p><b>3　需要成品时再新建。</b> 选择「新建 EDA 工程」并重新确认布线条件。此入口仅支持低压教学指示板。已有两层板可从「我的工程」预览补线，核对新增路线后才可写入另一个副本。实际操作需要全离线的嘉立创 EDA 专业版。</p>
 <p>源码压缩包不含编译好的程序。可按源码中的「docs / Windows安装.md」构建，也可直接使用已取得的 Windows 便携包。</p>
-<div class="actions"><button data-close>关闭说明</button><button class="action" id="to-detour">先看实测绕行</button></div>
+<div class="actions"><button data-close>关闭说明</button><button class="action" id="to-detour">看双障碍补线</button></div>
 </dialog>
 <script>
 "use strict";
@@ -128,9 +142,20 @@ tabs.forEach((tab,index) => {
         }
     });
 });
+const wires=Array.from(document.querySelectorAll("[data-wire]"));
+function showWire(board) {
+    for(const button of wires){
+        button.setAttribute("aria-pressed",String(board===button));
+        el("panel-"+button.dataset.wire).hidden=board!==button;
+    }
+}
+for (const choice of wires)choice.onclick=()=>showWire(choice);
 function switchTo(topic) {
     for(const pick of topics)pick.setAttribute("aria-pressed",String(pick.dataset.topic===topic));
     el("steps").hidden=topic!=="fault";
+    el("wire-tools").hidden=topic!=="wire";
+    for(const button of wires)
+        el("panel-"+button.dataset.wire).hidden=topic!=="wire"||button.getAttribute("aria-pressed")!=="true";
     el("route-tools").hidden=topic!=="detour";
     for(const tab of tabs)el(tab.getAttribute("aria-controls")).hidden=topic!=="fault"||tab.tabIndex!==0;
     for(const key of ["detour","learning"])el("panel-"+key).hidden=topic!==key;
@@ -139,7 +164,7 @@ function switchTo(topic) {
 for(const button of topics) button.onclick=()=>switchTo(button.dataset.topic);
 el("help").onclick=()=>el("use").showModal();
 el("show-board").onclick=()=>el("photo").showModal();
-el("to-detour").onclick=()=>{el("use").close();switchTo("detour")};
+el("to-detour").onclick=()=>{el("use").close();showWire(wires[0]);switchTo("wire")};
 for(const button of document.querySelectorAll("[data-close]"))button.onclick=()=>button.closest("dialog").close();
 </script>
 </body>

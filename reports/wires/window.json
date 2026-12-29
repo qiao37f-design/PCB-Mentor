@@ -1,0 +1,38 @@
+{
+  "version": "v1.1.0-preview.5",
+  "source": "本机 Windows 独立教学窗口和离线体验页，未打开用户工程",
+  "figures": {
+    "wire-start": {
+      "title": "主控首页",
+      "sha256": "dec189c7f243191c0cf7e30d0e1bcfb36e3328a67d4f9d1388b39759fab432db",
+      "size": [
+        1920,
+        930
+      ]
+    },
+    "wire-custom": {
+      "title": "自定义矩形试算",
+      "sha256": "add117ff9b6fd309167d08cbd4105b986d5cebea92ec019f9f8c2aec102ee3a3",
+      "size": [
+        1920,
+        930
+      ]
+    },
+    "wire-user": {
+      "title": "已有工程补线",
+      "sha256": "258f38a6da6cc344310651914391930cbbbe12451d5936862384a963a7a75fd1",
+      "size": [
+        1920,
+        930
+      ]
+    },
+    "wire-cross": {
+      "title": "双障碍的实机记录",
+      "sha256": "39bc84f328a5d6918959c263fa91a9da890c0d41b920574d31cec16288c8ec60",
+      "size": [
+        1360,
+        850
+      ]
+    }
+  }
+}

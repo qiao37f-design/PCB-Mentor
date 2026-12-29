@@ -13,6 +13,7 @@ IMAGES = ROOT / "reports/guided"
 REVISION = ROOT / "reports/revision"
 PATHS = ROOT / "reports/paths"
 LAB = ROOT / "reports/lab"
+WIRES = ROOT / "reports/wires"
 VERSION = "v1.1.0-preview.5"
 
 
@@ -26,6 +27,8 @@ def picture(key, caption, known):
     if key not in known or not re.fullmatch("[A-Za-z0-9-]+", key):
         raise ValueError("未登记的教学图")
     source = PATHS if key.startswith("paths-") else REVISION if key.startswith("revision-") else IMAGES
+    if key.startswith("wire-"):
+        source = WIRES
     image = LAB / (key[4:] + ".png") if key.startswith("lab-") else source / "figures" / (key + ".png")
     raw = image.read_bytes()
     if sha256(raw).hexdigest() != known[key]["sha256"]:
@@ -78,6 +81,7 @@ def build(appendix=None):
     known = json.loads((IMAGES / "window.json").read_text(encoding="utf8"))["figures"]
     known.update(json.loads((REVISION / "window.json").read_text(encoding="utf8"))["figures"])
     known.update(json.loads((PATHS / "window.json").read_text(encoding="utf8"))["figures"])
+    known.update(json.loads((WIRES / "window.json").read_text(encoding="utf8"))["figures"])
     lab = json.loads((LAB / "browser.json").read_text(encoding="utf8"))["screenshots"]
     known.update({"lab-"+key: {"sha256": value} for key, value in lab.items()})
     css = (TEXT / "guide.css").read_text(encoding="utf8")

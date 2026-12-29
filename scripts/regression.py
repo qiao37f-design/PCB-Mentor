@@ -46,6 +46,10 @@ PLAN = (
                                "--obstacle", "278", "-345", "320", "-305")),
     ("reopened", "已重开指示板的绕行证据", ("scripts/check_detour.py", "--out", "{out}")),
     ("review", "逐题复盘与受阻方案", ("scripts/route_review.py", "--out", "{out}.html")),
+    ("advisor", "已有板补线排序与分档", ("scripts/train_advisor.py", "--check", "--out", "{out}")),
+    ("wire", "交错障碍的自动补线", ("mentor.py", "--out", "{out}", "wire", "--example", "break", "--assist",
+                             "--obstacle", "288", "-694", "338", "-688", "--obstacle", "322", "-733", "599", "-727")),
+    ("wires", "三次实机补线复算", ("scripts/verify_wires.py",)),
     ("demo", "双击体验页来源复核", ("scripts/demo_page.py", "--check")),
 )
 LAB_FILES = {"pcb-lab.json", "results.json", "line.csv", "rf.csv", "supply.csv", "使用说明.txt", "index.html"}
@@ -252,7 +256,7 @@ def detour(out, log):
 
 
 def demo(log):
-    from scripts.demo_page import BOARD, EXTRA, PAGES
+    from scripts.demo_page import BOARD, EXTRA, PAGES, WIRES
 
     path = ROOT / "双击体验.html"
     html = page(path)
@@ -262,11 +266,11 @@ def demo(log):
     panels = re.findall(r'<iframe id="view-(\w+)"[^>]* srcdoc="([^"]*)"', html)
     require([(key, sha256(unescape(content).encode()).hexdigest()) for key, content in panels]
             == [(key, digest) for key, _, _, _, digest in PAGES] +
-               [(key, digest) for key, _, _, digest in EXTRA], "体验页内的教学报告缺失或内容不符")
+               [(key, digest) for key, _, _, digest in EXTRA] + [(key, digest) for key, _, digest in WIRES], "体验页内的教学报告缺失或内容不符")
     images = re.findall(r'<img [^>]*src="data:image/png;base64,([^"]+)"', html)
     require(len(images) == 1 and sha256(b64decode(images[0],validate=True)).hexdigest() == BOARD,
             "体验页内的实机板图不一致")
-    return f"改版图、两版量测、绕行、实机板图和训练复盘一致，共 {len(raw)} 字节"
+    return f"改版图、两版量测、绕行、实机板图、三组补线与训练复盘一致，共 {len(raw)} 字节"
 
 
 def evidence(key, stage, log, old):
@@ -296,6 +300,51 @@ def evidence(key, stage, log, old):
         return rank(out, log)
     if key == "detour":
         return detour(out, log)
+    if key == "advisor":
+        outputs(out, ("route_advisor.json", "advisor.json"))
+        params = read(out/"route_advisor.json")
+        trials = read(out/"advisor.json")
+        require(canonical(params) == canonical(read(ROOT/"src/learning/route_advisor.json"))
+                and canonical(trials) == canonical(read(ROOT/"reports/route_learning/advisor.json")),
+                "本次补线模型或逐题结果不一致")
+        expected = {"samples": params["samples"], "pairs": params["pairs"]}
+        for group, count in (("validation", 72), ("challenge", 96)):
+            data = trials[group]
+            require(data["tasks"] == len(data["rows"]) == count, "补线评估缺题")
+            for mode in ("rules", "assist", "deployed"):
+                values = [item[mode] for item in data["rows"]]
+                summary = data["summary"][mode]
+                require(summary["checks"] == sum(x["checks"] for x in values) and
+                        summary["solved"] == sum(x["mm"] is not None for x in values), "精检计数与逐题记录不符")
+            expected[group] = data["summary"]
+        require(canonical(expected) == canonical(json.loads(log, object_pairs_hook=strict)), "重训摘要缺失或不一致")
+        return "144 题重训，72 题验证，96 题挑战，保留重排前后的长度与成本"
+    if key == "wire":
+        first, _, body = log.partition("\n")
+        info = read(out/"result.json")
+        require(first.strip() == "本次输出 " + str(out) and canonical(info) == canonical(json.loads(body,object_pairs_hook=strict)),
+                "补线样板输出目录或回执不符")
+        boxes = [[288.,-694.,338.,-688.],[322.,-733.,599.,-727.]]
+        from src.eda.local_route import dry_plan
+        sample_data = read(ROOT/"examples/case03/F3.json")
+        official = dry_plan(sample_data["sch"], sample_data["board"], assist=True, obstacles=boxes)
+        require(canonical(read(out/"example.json")) == canonical(dict(official,stage="example",verified=False))
+                and info["wire"] == "example" and info["wire_verified"] is False
+                and info["wire_nets"] == ["BUS_B"] and info["wire_tracks"] == 5 and info["wire_mm"] == 3.939032
+                and info["wire_maze_nodes"] == official["summary"]["maze_nodes"] > 0
+                and info["wire_ranked"] == official["summary"]["ranked"] > 0 and info["wire_obstacles"] == boxes
+                and not info["report_errors"] and not (out/"proposal.json").exists(), "交错障碍预演或权限异常")
+        require("未连接编辑器" in page(out/"route-plan.html")
+                and read(out/"inspect/measurement.json")["initial"]["kind"] == "missing", "缺失原板量测或状态说明")
+        page(out/"inspect/pinmap.html")
+        return "BUS_B 仅预演增加 5 段 3.939032 mm，原量测仍断开"
+    if key == "wires":
+        from scripts.verify_wires import verify
+        data = json.loads(log, object_pairs_hook=strict)
+        require(canonical(data) == canonical(verify(ROOT/"reports/wires"))
+                and len(data) == 3 and all(row["connected"] == row["total"] and row["drc"] == 0 for row in data),
+                "实机补线复算缺例、未连或原生检查未通过")
+        return "单障碍、三网整板、双障碍三组实机记录按原线、新增铜、孔径和重开回执复核"
     if key == "reopened":
         outputs(out, ("route-plan.html", "verification.json"))
         report = read(out / "verification.json")

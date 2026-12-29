@@ -75,15 +75,16 @@ nav,input,label{display:none}svg{height:218px}th,td{padding:3px}#old:checked~.co
 
 
 def render(path, stage, before, plan, proof, pages, compared):
-    done=stage=="applied"
-    check(stage in ("example","plan","applied"),"未知报告来源")
+    done=stage in ("applied","archive")
+    check(stage in ("example","plan","applied","archive"),"未知报告来源")
     s,ops=plan["summary"],plan["ops"]
     check(len(ops)==s["tracks"] and ops and (not done or
           (proof["verified"] is True and proof["accepted"] is True and proof["summary"]==s
            and proof["connected"]==proof["total"] and proof["drc"]==0)), "缺少成品核对证据")
     rule=rules(before)
     old=len(before["lines"])
-    label={"example":"离线练习 · 未连接编辑器","plan":"工程副本 · 只读预览","applied":"验收副本 · 已保存重开"}[stage]
+    label={"example":"离线练习 · 未连接编辑器","plan":"工程副本 · 只读预览","applied":"验收副本 · 已保存重开",
+           "archive":"历史教学板 · 保存重开记录"}[stage]
     summary=(f'{proof["connected"]} / {proof["total"]} 个网络连通，原线与器件未变。'
              if done else "只做几何和铜连接预检。新路线未写入工程，尚未运行原生检查。")
     count=str(len(before["drc"]["issues"]))+(" → 0" if done else "（改前）")
@@ -99,7 +100,9 @@ def render(path, stage, before, plan, proof, pages, compared):
         extra=(f'<p>本轮禁行矩形 {boxes} mil。新增铜边距矩形最近 {gap:.5f} mil。'
                '矩形仅作用于本次规划，不写进工程。</p>')
     if plan.get("drill_notes"):
-        extra += '<p><strong>请复核通孔尺寸。</strong> ' + "。".join(escape(v) for v in plan["drill_notes"]) + '</p>'
+        extra += '<p><strong>请复核通孔尺寸。</strong> ' + "".join(escape(v) for v in plan["drill_notes"]) + '</p>'
+    if stage=="archive" and plan.get("history"):
+        extra+='<p>'+escape(plan["history"])+'</p>'
     links=[]
     if pages.get("paths"):
         links.append('<a href="inspect/paths.html">量测走线</a>')
@@ -134,7 +137,7 @@ def render(path, stage, before, plan, proof, pages, compared):
 <section><h2>{escape(s["method"])}</h2>
 <p>精确检查 {s["expanded"]} 次，上限 {s["budget"]} 次。本机学习模型评分 {s["ranked"]} 次。{why}</p>
 <p>采用工程规则 {escape(str(rule["source"]))}。默认线宽 {rule["width"]:g} mil，线间净距至少 {rule["clearance"]:.5f} mil。每种焊盘另查对应间距。</p>{extra}</section>
-<footer>板图只示意受支持的顶层线路和焊盘。{'量测来自此次成品，编辑后须重新检查。' if done else '量测和引脚页为补线前的记录。'} 不包含信号、电源、热或实物验证。</footer>
+<footer>板图只示意受支持的顶层线路和焊盘。{'仅展示已存读数，未在本页操作 EDA。' if stage=='archive' else '量测来自此次成品，编辑后须重新检查。' if done else '量测和引脚页为补线前的记录。'} 不包含信号、电源、热或实物验证。</footer>
 </main></body></html>"""
     with path.open("x",encoding="utf8",newline="\n") as stream:
         stream.write(body)

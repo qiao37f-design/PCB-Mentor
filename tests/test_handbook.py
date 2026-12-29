@@ -42,7 +42,7 @@ class HandbookTests(unittest.TestCase):
 
     def test_all_public_pages_reachable(self):
         pages = [a["id"] for a in self.tags["article"]]
-        self.assertEqual(pages, ["p" + str(i) for i in range(1, 20)])
+        self.assertEqual(pages, ["p" + str(i) for i in range(1, 23)])
         links = {a["href"] for a in self.tags["a"]}
         self.assertEqual(links, {"#" + k for k in pages})
 
@@ -50,6 +50,7 @@ class HandbookTests(unittest.TestCase):
         rows = json.loads((handbook.IMAGES / "window.json").read_text(encoding="utf8"))["figures"]
         rows.update(json.loads((handbook.REVISION / "window.json").read_text(encoding="utf8"))["figures"])
         rows.update(json.loads((handbook.PATHS / "window.json").read_text(encoding="utf8"))["figures"])
+        rows.update(json.loads((handbook.WIRES / "window.json").read_text(encoding="utf8"))["figures"])
         known = {r["sha256"] for r in rows.values()}
         known.update(json.loads((handbook.LAB / "browser.json").read_text(encoding="utf8"))["screenshots"].values())
         captures = [a for a in self.tags["img"] if "src" in a]

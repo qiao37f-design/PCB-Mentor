@@ -33,6 +33,11 @@ EXTRA = (
      "abd687863ce3e3a2d20e70258e1e024b392001b41faf1615829a92cd3e2047e6"),
 )
 BOARD = "e984dc93562a676b9ce2bfe4bdd17d63b161703d7b7670470ccc679800917330"
+WIRES = (
+    ("boxes", "双障碍", "09c8fbe7b901b760bdd6c92f79b781ca2e8510fd0991f06571ca9c648857728b"),
+    ("single", "单障碍", "4e45ab040428babe6b87b6df2c0f2f918b52b595ecdf0033c00d645e450743eb"),
+    ("multi", "三网整板", "211bc8800ee50c608aea25f6cc7dbf9bfc68cfec4b6719c67f9300ab2415f7be"),
+)
 
 
 def approved(relative, expected):
@@ -86,6 +91,18 @@ def render(folder):
             f'<iframe id="view-{key}" title="{title}" sandbox="{permissions}" '
             f'srcdoc="{escape(page, quote=True)}"></iframe></section>'
         )
+    from scripts.wire_pages import build as draw_wires
+    with TemporaryDirectory(prefix="独立工程走线复核 ") as tmp:
+        cases = draw_wires(Path(tmp))
+    for key, title, digest in WIRES:
+        raw = cases[key]
+        if sha256(raw).hexdigest() != digest:
+            raise ValueError("实机补线报告与登记结果不符 " + title)
+        panels.append(
+            f'<section id="panel-{key}" aria-label="{title}" hidden>'
+            f'<iframe id="view-{key}" title="{title}" sandbox="" '
+            f'srcdoc="{escape(raw.decode("utf8"), quote=True)}"></iframe></section>'
+        )
     return Template(template).substitute(
         image=b64encode(approved("reopened/board.png", BOARD)).decode("ascii"),
         signatures=" ".join(signatures), tabs="\n".join(tabs),
@@ -94,7 +111,7 @@ def render(folder):
 
 
 def generate():
-    # 每次从当前源码独立计算。禁止从已有运行目录、外部网页或工程中导入内容。
+    # 每次从当前源码独立计算。只接收经过登记的匿名样板，保持所有工程只读。
     with TemporaryDirectory(prefix="PCB 教学样板 ") as temp:
         folder = Path(temp).resolve() / "断线补回"
         subprocess.run(
@@ -107,6 +124,8 @@ def generate():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
     parser.add_argument("--check", action="store_true", help="重新生成并逐字节比对，不修改现有文件")
     args = parser.parse_args()
     if OUTPUT.is_symlink() or (OUTPUT.exists() and not OUTPUT.is_file()):

@@ -204,7 +204,12 @@ function summary(row){
 }
 function resultDialog(row){
     const d=row.result;
-    dialog(d?.title||"任务未完成",summary(row)+(d?metrics(d):"")+`<div class="row">${links(row)}</div>`+(d?trace(d):""));
+    const adjust=current==="led"&&row.zoneRequest&&row.zoneRequest.text===draft.text&&outcome?.result?.verdict==="ok";
+    const command=d?.preview_command?`<details><summary>用源码复算这次离线结果</summary><p>在源码根目录运行，仅做试算。</p>
+        <pre id="zoneCommand">${esc(d.preview_command)}</pre>${button("zone-copy","复制命令","lite")}</details>`:"";
+    const edit=adjust?button("zone-adjust","调整矩形","lite",row.id):"";
+    dialog(d?.title||"任务未完成",summary(row)+(d?metrics(d):"")+`<div class="row">${links(row)}${edit}</div>`+command+(d?trace(d):""));
+    $("modal").scrollTop=0;
 }
 function metrics(d){
     return `<dl>${d.metrics.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
@@ -303,18 +308,83 @@ function projectPage(){
 function routingOptions(active,includeTemplate){
     const profiles=includeTemplate?[["template","基准路线"]]:[];
     profiles.push(["learned","自主搜索 · 无附加禁区"],["avoid","自主搜索 · 避开教学禁区"]);
+    if(!includeTemplate)profiles.push(["custom","自定义矩形禁行区 · 仅试算"]);
     return `<label class="sub" for="routeProfile">布线方式</label>
         <select id="routeProfile">${profiles.map(([v,l])=>`<option value="${v}" ${active===v?"selected":""}>${l}</option>`).join("")}</select>
-        <p class="hint">自主搜索比较短线、固定规则和学习排序，先检查硬约束。教学禁区是 (278, −345) 到 (320, −305) mil 的矩形，只要求走线避让，不会写成板上图元。</p>`;
+        <p class="hint" id="routeHint">自主搜索比较短线、固定规则和学习排序，先检查硬约束。教学禁区是 (278, −345) 到 (320, −305) mil 的矩形，只要求走线避让，不会写成板上图元。</p>`;
 }
-function tryRouting(){
+const zoneFields=[["x","距左边","7"],["y","距上边","7.75"],["width","宽度","1.2"],["height","高度","1"]];
+function zonePanel(values){
+    const board=catalog.boards[outcome.result.current+"mA"];
+    const tracks=board.lines.map(({a,b,w,net})=>`<line x1="${a[0]}" y1="${-a[1]}" x2="${b[0]}" y2="${-b[1]}" stroke-width="${w}" stroke="${net==="LED_A"?"#00d5bb":"#8dc7f7"}"/>`);
+    const pads=board.pads.map(p=>`<rect x="${p.x-p.w/2}" y="${-p.y-p.h/2}" width="${p.w}" height="${p.h}" rx="${p.round?Math.min(p.w,p.h)/2:0}" fill="#ffc56b"/>`);
+    const input=zoneFields.map(([key,name,initial])=>`<label>${name}<input type="text" inputmode="decimal" id="zone-${key}" value="${esc(values?.[key]??initial)}" autocomplete="off" aria-describedby="zoneStatus"></label>`);
+    return `<div id="routeZone" hidden>
+        <div class="zone-editor"><figure>
+        <svg id="zoneMap" role="img" aria-label="教学板原路线与禁行区，从左上角向右和向下量" viewBox="0 0 600 560">
+        ${tracks.join("")}${pads.join("")}
+        <g fill="#fff" font-size="35" text-anchor="middle"><text x="300" y="82">J1</text><text x="200" y="415">R1</text><text x="400" y="415">D1</text></g>
+        <g id="zoneOverlay"></g></svg><figcaption>原路线 · 红框内禁行</figcaption></figure>
+        <div><strong>从板框左上角量起（mm）</strong>
+        <div class="zone-fields">${input.join("")}</div>
+        <small>板宽 15.24，高 14.224。矩形四边不能贴边。最多四位小数。</small></div></div>
+        <div id="zoneStatus" role="status" aria-live="polite"></div></div>`;
+}
+function readZone(){
+    if(!$("routeZone"))return;
+    const custom=$("routeProfile").value==="custom";
+    const submit=$("modal").querySelector('[data-action="route-example"]');
+    submit.disabled=false;
+    $("routeHint").hidden=custom;
+    $("routeIntro").hidden=custom;
+    $("routeZone").hidden=!custom;
+    $("zoneOverlay").replaceChildren();
+    $("zoneStatus").textContent="";
+    if(!custom)return;
+    const box={}, ticks={}, bad=new Set();
+    // 在万分之一毫米的整数上比较边界，输入无效时不留下上一块矩形或可执行请求。
+    for(const [key] of zoneFields){
+        const field=$("zone-"+key), text=field.value;
+        field.removeAttribute("aria-invalid");
+        const match=/^([0-9]{1,2})(?:\.([0-9]{1,4}))?$/.exec(text);
+        if(!match){bad.add(key);continue}
+        ticks[key]=Number(match[1])*10000+Number((match[2]||"").padEnd(4,"0"));
+        if(ticks[key]<=0)bad.add(key);
+        box[key]=text;
+    }
+    let message="四项都要填写大于零的毫米数，最多四位小数。";
+    if(!bad.size){
+        if(ticks.x+ticks.width>=152400)bad.add("x").add("width");
+        if(ticks.y+ticks.height>=142240)bad.add("y").add("height");
+        message="请将矩形移入板内。距左加宽要小于 15.24，距上加高要小于 14.224 mm。";
+    }
+    $("zoneStatus").classList.toggle("invalid",!!bad.size);
+    if(bad.size){
+        for(const key of bad)$("zone-"+key).setAttribute("aria-invalid","true");
+        $("zoneStatus").textContent=message;
+        submit.disabled=true;
+        return;
+    }
+    const {margin_mil:gap}=catalog.boards[outcome.result.current+"mA"];
+    const [x,y,w,h]=zoneFields.map(([k])=>ticks[k]/254);
+    $("zoneOverlay").innerHTML=`<path d="M0 ${y}H${x}V0" stroke="#fff" stroke-dasharray="10 8" stroke-width="3" fill="none"/>
+        <rect x="${x-gap}" y="${y-gap}" width="${w+2*gap}" height="${h+2*gap}" rx="${gap}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="5 5"/>
+        <rect x="${x}" y="${y}" width="${w}" height="${h}" stroke="#ff8792" stroke-width="5" fill="#ee4559" fill-opacity=".6"/>`;
+    $("zoneStatus").textContent=`白色虚框标出中心线退让范围。所需间距约 ${(gap*.0254).toFixed(6)} mm（半线宽加线间距）。`;
+    return box;
+}
+function tryRouting(previous){
     if(current!=="led"||![2,4].includes(outcome?.result?.current))return;
-    dialog("试布线 · "+outcome.result.current+" mA 指示板",`<p>在已保存的教学底板上比较原路线和新方案。试试避开 LED_A 原路线上的矩形，看看要多走多远。</p>
-        ${routingOptions("avoid",false)}
-        <div class="tip">本次仅在本机计算，不打开 EDA，不创建工程。原生规则检查要等实机保存重开后再看。</div>
+    dialog("试布线 · "+outcome.result.current+" mA 指示板",`<p id="routeIntro">在已保存的教学底板上比较走线。看看避开 LED_A 上的矩形要多走多远。</p>
+        ${routingOptions(previous?"custom":"avoid",false)}${zonePanel(previous)}
+        <div class="tip">仅离线试算，不打开 EDA，不创建工程。自定义条件不会带入新建工程。</div>
         <div class="row">${button("route-example","比较走线","primary")}${button("close","取消","lite")}</div>`);
+    readZone();
+    $("modal").scrollTop=0;
+    if(previous)$("zone-x").focus();
 }
 function prepare(selected="template"){
+    if(!["template","avoid","learned"].includes(selected))throw Error("自定义矩形只用于离线比较。");
     dialog("生成可编辑的指示板",`<p>${esc(draft.text)}</p>${metrics(outcome.result)}
         ${routingOptions(selected,true)}
         ${selection("eda","专业版程序","选择官方 lceda-pro.exe")}${selection("projects","全离线默认工程目录","请与专业版设置中的目录一致")}
@@ -443,6 +513,7 @@ async function perform(op,data={},id=""){
     try{row=await send(op,{data,id})}finally{clearInterval(clock);$("waiting").close()}
     if(row.cancelled){notify("已取消本次操作");return}
     row.context=op==="case"?actTitle()[2]:({"route-example":"试布线",revision:"版本对比","revision-example":"版本对比样板",verify:"一键验收",pairs:"双模型对照",doctor:"检测环境","pin-example":"断线板试读","path-example":"量测样板",inspect:"只读检查",build:"生成指示板",edit:"打开编辑副本"})[op];
+    if(op==="route-example"&&data.routing==="custom")row.zoneRequest=data;
     historyRows.unshift(row);
     if(op==="case"){
         outcome=row;compare=false;layer="vector";focus="";
@@ -516,12 +587,27 @@ async function click(el){
     case "try-route":tryRouting();break;
     case "route-example":{
         const routing=$("routeProfile").value;
-        $("modal").close();await perform(a,{text:draft.text,routing});break;
+        const payload={text:draft.text,routing};
+        if(routing==="custom"){
+            payload.rectangle=readZone();
+            if(!payload.rectangle)return;
+        }
+        $("modal").close();await perform(a,payload);break;
+    }
+    case "zone-adjust":{
+        const req=historyRows.find(r=>r.id===v)?.zoneRequest;
+        if(req&&req.text===draft.text)tryRouting(req.rectangle);
+        break;
+    }
+    case "zone-copy":{
+        const copied=await send("copy",{text:$("zoneCommand").textContent});
+        el.textContent=copied.copied?"已复制离线试算命令":"请选中命令手动复制";break;
     }
     case "prepare":prepare();break;
     case "editor":$("modal").close();await perform("edit",{},v);break;
     case "build":{
         const routing=$("routeProfile").value;
+        if(!["template","avoid","learned"].includes(routing))throw Error("请返回新建窗口选择已登记的布线方式。");
         $("modal").close();await perform(a,{text:draft.text,routing});break;
     }
     case "choose":{
@@ -573,10 +659,12 @@ async function start(){
         case "lock":changed();draft.locked=e.target.checked;redraw();break;
         case "net":focus=e.target.value;paint();break;
         case "source":sourceChanged();break;
+        case "routeProfile":readZone();break;
         }
     });
     document.addEventListener("input",e=>{
         const {id,value}=e.target;
+        if(id.startsWith("zone-")){readZone();return}
         if(id==="search"){search(value);return}
         if(id==="filter"){refreshLog(value);return}
         if(id!=="request"&&id!=="cap")return;

@@ -410,3 +410,19 @@ dd{white-space:normal;overflow-wrap:anywhere}
 .rev-conditions input[aria-invalid=true]{border-color:#be460e;background:#fff1e9}
 #revIssue{color:#9f3b14;font-size:13px}
 @media(max-width:920px){.rev-pair{grid-template-columns:1fr;gap:0}}
+/* 自定义禁行区只在试布线窗口显示，窄窗口把图放到参数之后。 */
+.zone-editor{display:grid;grid-template-columns:166px minmax(0,1fr);gap:18px;align-items:center;margin:14px 0 8px}
+.zone-editor figure{margin:0}
+.zone-editor figcaption{font-size:12px;text-align:center;color:var(--muted)}
+#zoneMap{display:block;width:100%;background:var(--canvas);border-radius:4px;margin-bottom:4px}
+.zone-fields{display:grid;grid-template-columns:1fr 1fr;gap:7px 12px;margin:6px 0}
+.zone-fields label{font-size:13px;color:var(--muted);min-width:0}
+.zone-fields input{display:block;margin-top:2px;width:100%;padding:6px 9px;border:1px solid #b1c8d4;border-radius:6px;color:var(--ink);font-size:14px}
+.zone-fields input[aria-invalid=true]{border-color:#b44735;background:#fff3ed}
+#zoneStatus{color:#205d56;font-size:13px}
+#zoneStatus.invalid{color:#963226}
+#zoneCommand{white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
+@media(max-width:535px){
+ .zone-editor{grid-template-columns:minmax(0,1fr);gap:10px}
+ .zone-editor figure{order:1;max-width:158px;justify-self:center}
+}

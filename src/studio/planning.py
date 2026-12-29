@@ -63,6 +63,8 @@ def try_routes(data, out, progress):
     _, spec = led_input(data)
     current = spec["requirements"]["limit_ma"]
     check(current in (2, 4), "仅 2 mA 和 4 mA 有对应的实测教学底板")
+    # 只在确认是两份原始样板之一后规范数字表示，使复制命令能逐字节复算。
+    current = int(current)
     progress("核对指示板的元件、焊盘与原路线")
     progress("比较候选并检查间距、板边、连通和禁行区")
     obstacles = selected["obstacles"]

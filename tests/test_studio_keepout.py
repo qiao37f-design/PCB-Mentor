@@ -83,6 +83,7 @@ class KeepoutPreview(TestCase):
             self.assertFalse(item.get("design"))
             self.assertEqual(item["rectangle"], DEFAULT)
             self.assertEqual(plan["current_ma"], current)
+            self.assertIs(type(plan["current_ma"]), int)
             self.assertEqual(plan["original"]["conflicts"], ["LED_A"])
             self.assertFalse(plan["verified"])
             args = item["preview_command"].split()

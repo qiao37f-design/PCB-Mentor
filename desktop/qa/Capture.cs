@@ -289,6 +289,27 @@ internal sealed partial class Studio
                     throw new InvalidDataException("布线页路径不符");
                 await Act("close");
             }
+            await Act("try-route");
+            await Eval("$('routeProfile').value='custom';$('routeProfile').dispatchEvent(new Event('change',{bubbles:true}))");
+            await Expect("!$('routeZone').hidden&&$('zoneOverlay').children.length===3&&$('zone-x').value==='7'&&!document.querySelector('[data-action=route-example]').disabled&&$('modal').scrollWidth<=$('modal').clientWidth","10-zone");
+            foreach (string invalid in new [] {"", "0", "1e-4", "8.23999", "8.24"}) {
+                await Eval("$('zone-width').value='"+invalid+"';$('zone-width').dispatchEvent(new Event('input',{bubbles:true}))");
+                await WaitFor("!$('zoneOverlay').childElementCount&&$('zone-width').getAttribute('aria-invalid')==='true'&&document.querySelector('[data-action=route-example]').disabled",3);
+            }
+            await Save("10-zone-invalid");
+            await Eval("$('zone-width').value='1.2';$('zone-width').dispatchEvent(new Event('input',{bubbles:true}))");
+            await Act("route-example");
+            await Expect("historyRows[0].result?.route_profile==='custom'&&historyRows[0].result.rectangle.width==='1.2'&&$('zoneCommand')?.textContent.includes('indicator-plan --ma 2 --obstacle')&&"+VisibleActions,"10-zone-routed");
+            await Act("zone-adjust");
+            await Eval("['x','y','width','height'].forEach((k,i)=>$('zone-'+k).value=['0.254','7.112','14.732','0.254'][i]);$('zone-y').dispatchEvent(new Event('input',{bubbles:true}))");
+            await Act("route-example");
+            await Expect("historyRows[0]?.error?.includes('缩小或移动')&&!$('zoneCommand')&&!$('modal').querySelector('[data-value=routing]')","10-zone-blocked");
+            await Act("zone-adjust");
+            await WaitFor("$('zone-width').value==='14.732'&&$('zone-y').value==='7.112'",4);
+            await Eval("$('routeProfile').value='learned';$('routeProfile').dispatchEvent(new Event('change',{bubbles:true}))");
+            await Act("route-example");
+            await Expect("historyRows[0].result?.route_profile==='learned'&&!historyRows[0].result.rectangle&&!$('zoneCommand')","10-zone-cleared");
+            await Act("close");
             await Act("prepare");
             await Expect("$('routeProfile').value==='template'&&$('routeProfile').options.length===3","11-keep-template");
             await Eval("$('routeProfile').value='avoid'");

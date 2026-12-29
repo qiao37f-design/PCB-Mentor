@@ -114,3 +114,52 @@ class Registration(TestCase):
             log.write_text("\n".join(bad), encoding="utf8")
             with self.assertRaises(Refusal):
                 blind.seal(self.registration, [first], self.sealed)
+
+    def test_reference_never_opened_before_verification(self):
+        blind.register(self.brief, self.registration)
+        blind.seal(self.registration, [self.stage()], self.sealed)
+        (self.sealed/"seal.json").write_bytes(b"{}")
+        reference = self.runs / "unseen.json"
+        with patch.object(blind, "_bytes", wraps=blind._bytes) as access, self.assertRaises(Refusal):
+            blind.compare(self.sealed, self.runs / "comparison", reference)
+        self.assertNotIn(reference, [call.args[0] for call in access.call_args_list])
+
+    def test_unknown_reference_and_incompatible_units(self):
+        blind.register(self.brief, self.registration)
+        blind.seal(self.registration, [self.stage()], self.sealed)
+        empty = blind.compare(self.sealed, self.runs / "empty")
+        self.assertEqual(empty["comparable"], [])
+        reference = self.runs / "metrics.json"
+        save(reference, dict(source="https://example.org/measurements", measurements={
+            "layers": dict(value=6, unit="count"), "length": dict(value=25, unit="mil")}))
+        result = blind.compare(self.sealed, self.runs / "comparison", reference)
+        self.assertEqual(result["comparable"], ["layers"])
+        self.assertEqual(result["measures"]["layers"]["delta"], -2)
+        self.assertIsNone(result["measures"]["length"]["delta"])
+        self.assertEqual(result["self_review"]["status"], "partial")
+        candidate = blind._json(self.runs / "comparison" / "candidate-lesson.json")
+        self.assertFalse(candidate["adopted"])
+
+    def test_position_requires_confirmed_coordinates(self):
+        blind.register(self.brief, self.registration)
+        stage = self.stage()
+        path = stage / "re-pcb.json"
+        data = blind._json(path)
+        data["frames"] = [dict(source=[0,0,"L",0,80,80,80,80,0,0,0])]
+        for component in data["components"]:
+            component.update(supplier="mock", part="pin", footprint=dict(name="mock-pad"))
+        data["lines"] = [dict(layer=1, width=2, start=[0,0], end=[10,0], net="A")]
+        path.write_text(json.dumps(data), encoding="utf8")
+        blind.seal(self.registration, [stage], self.sealed)
+        data["components"][0]["x"] += 1
+        save(self.runs / "alternate.json", data)
+        for flag in (False, True):
+            ref = self.runs / f"ref{flag}.json"
+            save(ref, dict(source="https://example.org/readout", pcb="runs/alternate.json", same_frame=flag))
+            result = blind.compare(self.sealed, self.runs / f"compare{flag}", ref)
+            self.assertEqual(result["details"]["pin_networks"]["same_labels"], 2)
+            if flag:
+                self.assertEqual(result["details"]["placement"]["changed"], ["J1"])
+                self.assertEqual(result["details"]["straight_segments"]["common"], 1)
+            else:
+                self.assertIsNone(result["details"]["placement"])

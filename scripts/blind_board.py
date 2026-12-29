@@ -319,6 +319,102 @@ def verify(seal, seal_sha256=None):
     return dict(record["summary"], seal_sha256=digest, sealed_at=record["sealed_at"])
 
 
+def _features(board, other, aligned):
+    from collections import Counter
+
+    def components(b):
+        return {c["ref"]: c for c in b["components"]}
+
+    def part(c):
+        return (c.get("supplier"), c.get("part"), c.get("footprint", {}).get("name"))
+
+    def placement(c):
+        return tuple(c[k] for k in ("x", "y", "rot", "layer"))
+
+    def tracks(b):
+        return Counter((s["net"], s["layer"], s["width"], tuple(sorted((tuple(s["start"]), tuple(s["end"])))))
+                       for s in b["lines"])
+
+    left, right = components(board), components(other)
+    same = [ref for ref in sorted(left.keys() & right.keys()) if all(part(left[ref])) and
+            part(left[ref]) == part(right[ref])]
+    result = dict(matched_parts=same, placement=None, pin_networks=None, straight_segments=None)
+    if same:
+        sets = []
+        for table in (left, right):
+            points = [(ref, p["n"], p["net"]) for ref in same for p in table[ref]["pads"]]
+            check(len({(r,n) for r,n,_ in points}) == len(points), "引脚身份不唯一")
+            sets.append(set(points))
+        a, b = sets
+        if a and b:
+            result["pin_networks"] = dict(same_labels=len(a & b), own_only=len(a-b), reference_only=len(b-a))
+    frame = lambda b: [v.get("source") for v in b["frames"]]
+    if aligned and frame(board) == frame(other) and frame(board) and all(frame(board)):
+        if same:
+            result["placement"] = dict(matched=len(same),
+                                       changed=[ref for ref in same if placement(left[ref]) != placement(right[ref])])
+        a, b = tracks(board), tracks(other)
+        if a and b:
+            result["straight_segments"] = dict(common=sum((a & b).values()), own_only=sum((a-b).values()),
+                                               reference_only=sum((b-a).values()))
+    return result
+
+
+def compare(seal, out, reference=None, seal_sha256=None):
+    # 必须在读取甚至解析参考路径之前验证封存，避免无效封存触碰答案文件。
+    record, digest = _verified(seal, seal_sha256)
+    target = _local(out, new=True)
+    _separate(target, [_local(seal)])
+    board = _parse(record["stages"][-1]["files"]["re-pcb.json"].encode())
+    mine = record["summary"]["metrics"]
+    descriptor = _bytes(reference) if reference else None
+    ref = _parse(descriptor) if descriptor is not None else {}
+    check(set(ref) <= {"source", "measurements", "pcb", "same_frame"}, "参考记录字段不符")
+    details, other_hash, source = None, None, ref.get("source")
+    if ref:
+        _url(source)
+    if "pcb" in ref:
+        check("measurements" not in ref and type(ref.get("same_frame", False)) is bool,
+              "参考板和手工指标请分别核对")
+        raw = _bytes(ref["pcb"])
+        other_hash = _digest(raw)
+        other = _parse(raw)
+        values = {k: dict(value=v, unit=UNITS[k]) for k,v in _metrics(other).items()}
+        details = _features(board, other, ref.get("same_frame", False))
+    else:
+        values = ref.get("measurements", {})
+        check(isinstance(values, dict) and set(values) <= set(UNITS), "参考指标未登记")
+    rows = {}
+    for key, unit in UNITS.items():
+        entry = values.get(key)
+        status, delta = "缺少参考", None
+        if entry is not None:
+            check(type(entry) is dict and set(entry) == {"value", "unit"}, "参考指标需要数值与单位")
+            value = entry["value"]
+            check(type(value) in (int, float) and isfinite(value) and value >= 0
+                  and (entry["unit"] != "count" or type(value) is int), "参考读数无效")
+            if unit != entry["unit"]:
+                status = "单位不一致"
+            elif key not in mine:
+                status = "自身读数不足"
+            else:
+                status, delta = "仅作差异对照", round(mine[key]-value, 6)
+        rows[key] = dict(own=mine.get(key), unit=unit, reference=entry, delta=delta, status=status)
+    usable = [k for k, v in rows.items() if v["delta"] is not None]
+    report = dict(checked_at=_now(), seal_sha256=digest, source=source, reference_pcb_sha256=other_hash,
+                  reference_json_sha256=_digest(descriptor) if descriptor is not None else None,
+                  self_review=record["summary"], comparable=usable, measures=rows, details=details,
+                  conclusion="只记录可比差异，验收仍待独立核对" if usable else "无可比参考，暂不判断")
+    check(_verified(seal, digest)[1] == digest, "封存发生变化")
+    target.mkdir()
+    _write_record(target, "comparison", report)
+    # 候选经验不写入模型或规则库，也不自动外发。
+    save(target/"candidate-lesson.json", dict(status="待人工复核", seal_sha256=digest, source=source,
+                                            differences=[k for k in usable if rows[k]["delta"] != 0],
+                                            missing=[k for k in rows if k not in usable], adopted=False))
+    return report
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     commands = parser.add_subparsers(dest="action", required=True)
@@ -333,9 +429,14 @@ def main():
     verify_cmd = commands.add_parser("verify", allow_abbrev=False)
     verify_cmd.add_argument("--seal", required=True)
     verify_cmd.add_argument("--seal-sha256")
+    compare_cmd = commands.add_parser("compare", allow_abbrev=False)
+    compare_cmd.add_argument("--seal", required=True)
+    compare_cmd.add_argument("--seal-sha256")
+    compare_cmd.add_argument("--reference")
+    compare_cmd.add_argument("--out", required=True)
     args = vars(parser.parse_args())
     try:
-        result = {"register": register, "seal": seal, "verify": verify}[args.pop("action")](**args)
+        result = {"register": register, "seal": seal, "verify": verify, "compare": compare}[args.pop("action")](**args)
     except (Refusal, OSError, ValueError, TypeError, KeyError, IndexError, AttributeError) as exc:
         parser.error(str(exc) if isinstance(exc, Refusal) else "输入或回执无效，请核对本机文件。")
     print(json.dumps(result, ensure_ascii=False))

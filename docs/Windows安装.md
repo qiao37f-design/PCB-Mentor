@@ -2,7 +2,7 @@
 
 ## Windows 桌面程序
 
-把 `智绘PCB-v1.1.0-preview.3-Windows-x64.zip` 完整解压到新的本地目录。保留原来的参赛候选，不要混用文件。双击「智绘PCB.exe」，不要单独移动可执行文件。解压后的目录应同时看到 `resources`、`先读我.txt`、`图文使用手册.html`、`信号与电源练习.html`、`新版同题记录.html`。可用浏览器直接打开手册，或在程序的「使用指南」中打开。从程序打开这些文件时，会核对同版文件长度与 SHA-256 摘要。要单独做理想模型练习，可在本机浏览器打开 `信号与电源练习.html`，这一步无需安装 Windows 程序。无需管理员权限或系统 Python。需要 Windows 10/11 x64、.NET Framework 4.8 和 Microsoft Edge WebView2 运行时。若运行时缺失，可本人从[微软 WebView2 下载页](https://developer.microsoft.com/microsoft-edge/webview2/)选择 x64 常青版。没有自动安装、自动升级或发布步骤。程序尚未进行发行者签名，请核实来源和随附摘要。
+把 `智绘PCB-v1.1.0-preview.4-Windows-x64.zip` 完整解压到新的本地目录。保留原来的参赛候选，不要混用文件。双击「智绘PCB.exe」，不要单独移动可执行文件。解压后的目录应同时看到 `resources`、`先读我.txt`、`图文使用手册.html`、`信号与电源练习.html`、`新版同题记录.html`。可用浏览器直接打开手册，或在程序的「使用指南」中打开。从程序打开这些文件时，会核对同版文件长度与 SHA-256 摘要。要单独做理想模型练习，可在本机浏览器打开 `信号与电源练习.html`，这一步无需安装 Windows 程序。无需管理员权限或系统 Python。需要 Windows 10/11 x64、.NET Framework 4.8 和 Microsoft Edge WebView2 运行时。若运行时缺失，可本人从[微软 WebView2 下载页](https://developer.microsoft.com/microsoft-edge/webview2/)选择 x64 常青版。没有自动安装、自动升级或发布步骤。程序尚未进行发行者签名，请核实来源和随附摘要。
 
 第一次点「跟着做」或「运行分析」。要查看全部实机记录复算结果，点右上角「一键验收」。见[桌面操作卡](桌面使用.md)。
 

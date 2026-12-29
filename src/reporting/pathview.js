@@ -3,6 +3,8 @@ const nets=snapshot.nets;
 const value=(id,text)=>$(id).textContent=text;
 const label=p=>p.ref+" · "+p.pin;
 const num=(x,places=6)=>Number(x.toFixed(places)).toString();
+// 小于 0.0000001 的合法线宽也按普通小数回填，避免重置时变成不接受的科学计数法。
+const widthText=x=>x.toFixed(8).replace(/0+$/,"").replace(/\.$/,"");
 const pt=p=>"("+num(p.x*.0254)+", "+num(p.y*.0254)+")";
 const option=(select,text,key)=>select.add(new Option(text,String(key)));
 const names={length:"长度上限",width:"最小线宽",vias:"跨层过孔上限"};
@@ -14,13 +16,14 @@ function inputLimits(){
     const limits={},errors=[];
     for(const k of fields){
         const s=$(k).value.trim();
-        const valid=!s||(k==="vias"?/^[0-9]{1,6}$/.test(s):/^(?:[0-9]{1,6}(?:\.[0-9]{1,6})?|\.[0-9]{1,6})$/.test(s)&&Number(s)>0);
+        const mm=k==="width"?/^(?:[0-9]{1,6}(?:\.[0-9]{1,8})?|\.[0-9]{1,8})$/:/^(?:[0-9]{1,6}(?:\.[0-9]{1,6})?|\.[0-9]{1,6})$/;
+        const valid=!s||(k==="vias"?/^[0-9]{1,6}$/.test(s):mm.test(s)&&Number(s)>0);
         $(k).setAttribute("aria-invalid",String(!valid));
         if(!valid)errors.push(names[k]);
         limits[k]=s?Number(s):null;
     }
     $("invalid").hidden=!errors.length;
-    value("invalid",errors.length?errors.join("、")+"格式有误。毫米数填正数，最多六位小数。孔数填非负整数。":"");
+    value("invalid",errors.length?errors.join("、")+"格式有误。毫米数填正数，长度最多六位小数，线宽最多八位。孔数填非负整数。":"");
     return errors.length?null:limits;
 }
 function chooseNet(preferred,a,b){
@@ -56,7 +59,10 @@ function choosePair(a,b){
 }
 function reset(){
     $("search").value="";
-    for(const k of fields)$(k).value=snapshot.limits[k]??"";
+    for(const k of fields){
+        const x=snapshot.limits[k];
+        $(k).value=x===null?"":k==="width"?widthText(x):x;
+    }
     chooseNet(...(snapshot.initial||[]));
 }
 function walk(adj,start){
@@ -284,7 +290,7 @@ function steps(r){
         if(i&&net.edges[r.steps[i-1]].layer!==edge.layer)tags.push(p.kind==="via"?"过孔换层":"焊盘换层");
         if(p.degree>2)tags.push("分支");
         const tr=body.insertRow();
-        const row=["",edge.layer,pt(p),pt(q),num(edge.length_pm/1e9),edge.width===null?"待确认":num(edge.width),tags.join(" · ")||"—"];
+        const row=["",edge.layer,pt(p),pt(q),num(edge.length_pm/1e9),edge.width===null?"待确认":widthText(edge.width),tags.join(" · ")||"—"];
         row.forEach((t,j)=>{
             const td=tr.insertCell();td.dataset.col=cols[j];td.textContent=t;
             if(j)return;
@@ -326,12 +332,12 @@ function refresh(){
         const card=html("div","",$("stats"));
         html("span",title,card);
         if(r.over.includes(key))card.className="over";
-        const strong=html("strong",x===null?"—":num(x),card);
+        const strong=html("strong",x===null?"—":key==="width"?widthText(x):num(x),card);
         if(x!==null)html("small",unit,strong);
     }
     if(r.hint)value("picked","定位 "+pt(net.nodes[r.hint.a])+" → "+pt(net.nodes[r.hint.b])+" mm");
     else if(r.endpoints)value("picked",r.endpoints.map(p=>pt(net.nodes[p.node])).join(" → ")+" mm");
-    const checks=fields.filter(k=>limits[k]!==null).map(k=>names[k]+" "+limits[k]+(k==="vias"?" 个":" mm"));
+    const checks=fields.filter(k=>limits[k]!==null).map(k=>names[k]+" "+(k==="width"?widthText(limits[k]):limits[k])+(k==="vias"?" 个":" mm"));
     value("meta","本次条件　"+(checks.join("　")||"未设限制")+"　·　全网 "+net.tracks+" 段原始直线");
 }
 function exportRecord(){

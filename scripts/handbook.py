@@ -13,7 +13,7 @@ IMAGES = ROOT / "reports/guided"
 REVISION = ROOT / "reports/revision"
 PATHS = ROOT / "reports/paths"
 LAB = ROOT / "reports/lab"
-VERSION = "v1.1.0-preview.3"
+VERSION = "v1.1.0-preview.4"
 
 
 def mark(text):
@@ -96,7 +96,7 @@ def build(appendix=None):
 <h1>{escape(title)}</h1>
 <p class="lead">{mark(intro)}</p>
 <section>{contents}</section>
-<footer><span>PCB-MENTOR　{VERSION}　　2026 年 12 月 28 日</span>
+<footer><span>PCB-MENTOR　{VERSION}　　2026 年 12 月 29 日</span>
 <span>{header}　 <b>{i:02}</b> / {len(pages):02}</span></footer>
 </article>""")
     return f"""<!doctype html>

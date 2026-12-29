@@ -52,7 +52,7 @@ def main(folder):
                 raise ValueError("随包量测复算不一致 " + key)
         for i, (key, width, only, expected, drc) in enumerate([
                 ("part", "", "R1", "warn", [0,0]), ("part", "", "D1", "stop", [0,0]),
-                ("part", ".255", "", "stop", [0,0]), ("move", "", "", "info", [0,0]),
+                ("part", ".25400001", "", "stop", [0,0]), ("move", "", "", "info", [0,0]),
                 ("open", "", "", "stop", [0,2]), ("fault", "", "", "info", [2,0]),
                 ("copper", "", "", "warn", [0,0])]):
             out = root / f"版本{i}"
@@ -61,6 +61,16 @@ def main(folder):
             if not (row["revision"] and detail["drc"] == drc and row["verdict"] == expected and
                     (not width or detail["narrow"] == [7,7]) and (not only or detail["plan"]["requested"] == [only])):
                 raise ValueError("改版复核未满足条件 " + key)
+            for n, (side, label) in enumerate((("before","改前"),("after","改后"))):
+                sub = out / (side + "-paths")
+                view = json.loads((sub / "paths.json").read_text(encoding="utf8"))
+                first = json.loads((sub / "measurement.json").read_text(encoding="utf8"))["initial"]
+                if not (row["path_pages"][side] and (sub / "paths.html").is_file() and
+                        view["title"].startswith(label + " · 教学样板") and view["drc"] == drc[n] and
+                        (not width or first["limits"]["width"] == float(width) and first["over"] == ["width"]) and
+                        (key not in ("fault","open") or first["net"] == "BUS_B" and
+                         first["kind"] == ("missing" if drc[n] else "unique"))):
+                    raise ValueError("版本量测方向或条件不符 " + key + side)
         pair = run(folder, root / "同题", {"op": "pairs"})
         if pair.get("experiment", {}).get("external_calls") != 0 or pair["metrics"][-1][1] != "2 题":
             raise ValueError("同题复核的调用边界或早期拦截项有变")

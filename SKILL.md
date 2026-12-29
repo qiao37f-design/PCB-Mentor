@@ -5,7 +5,13 @@ description: 中文 PCB 设计助手。用于嘉立创 EDA 专业版全离线样
 
 # 智绘 PCB
 
-工作目录是本文件所在目录。按需查 [使用手册](docs/用户手册.md)、[真实证据](TEST_REPORT.md) 与 [公开模型任务](reports/model/README.md)。仅 Python 标准库即可复算。先用 `py -3 -X utf8 mentor.py --help` 确认命令。以下 `mentor` 表示 `py -3 -X utf8 mentor.py`。每次使用全新输出目录，省略 `--out` 时自动生成。命令通用参数在子命令前。
+工作目录是本文件所在目录。按需查 [使用手册](docs/用户手册.md)、[真实证据](TEST_REPORT.md) 与 [公开模型任务](reports/model/README.md)。核心案例可用 Python 标准库复算。完整 15 项复验还需 Node.js。先用 `py -3 -X utf8 mentor.py --help` 确认命令。以下 `mentor` 表示 `py -3 -X utf8 mentor.py`。每次使用全新输出目录，省略 `--out` 时自动生成。命令通用参数在子命令前。
+
+## 尽量复用同一次读取
+
+- 想查两个版本的走线差异，先明确同一网、两端位号与焊盘号。用一次 `mentor revision`，核对两份来源摘要都未变，再从 `before-paths/paths.html`、`after-paths/paths.html` 选择相同端点。只比较有充分依据的路径，勿把未知值当作零。
+- 桌面生成指示板后，直接使用验收板量测和引脚表。快照只代表重开时刻。编辑后另存独立副本，关闭工程再只读检查。附加页失败时单查该侧，不重复建板。
+- 先看 `result.json` 的摘要、可用页面与异常，再按需查看局部明细。若只需要复算公开案例，先用教学样板。完整离线核验见[离线复验](docs/离线复验.md)。
 
 ## 先划定边界
 

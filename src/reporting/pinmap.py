@@ -72,7 +72,7 @@ def render(data):
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'sha256-{digest}';base-uri 'none';form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>引脚与焊盘对照　智绘 PCB</title><style>{CSS}</style></head><body>
-<main><header>智绘 PCB　工程只读检查</header>
+<main><header>智绘 PCB　{escape(data.get("origin", "工程只读检查"))}</header>
 <h1>引脚与焊盘对照</h1><p>{message}。本页对照原理图导出的网表与 PCB 器件焊盘。</p>
 <dl><div><dt>网名一致</dt><dd>{data['matched']}</dd></div><div><dt>网名不同</dt><dd>{differences}</dd></div>
 <div><dt>待确认</dt><dd>{pending}</dd></div><div><dt>两侧未分网</dt><dd>{data['empty']}</dd></div></dl>

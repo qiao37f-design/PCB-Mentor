@@ -107,9 +107,11 @@ def compare(sch, board):
                 by_net=by_net, issues=notes)
 
 
-def inspect(sch, board, out):
+def inspect(sch, board, out, *, origin=None):
     from src.reporting.pinmap import render
     data = compare(sch, board)
+    if origin:
+        data["origin"] = origin
     data["drc_items"] = len(items(board["drc"], "issues"))
     data["sch_items"] = len(sch["drc"])
     save(out / "pinmap.json", data)

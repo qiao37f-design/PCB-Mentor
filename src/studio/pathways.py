@@ -39,6 +39,33 @@ def report(sch,board,folder,title,focus=None,bounds=None):
     return reading
 
 
+def side_reports(base, destination, title, source, *, width=None, focus=None, pins=False):
+    """从本次任务取一次读数。附加页单独记录失败，不能诱导用户重做已完成的实机操作。"""
+    pages = {"paths": False}
+    if pins:
+        pages["pins"] = False
+    failures = {}
+    try:
+        folder = plain(base) / destination
+        # 新目录独占创建，即使已有同名目录或联接也不跟随或覆盖。
+        folder.mkdir()
+        sch, board = source()
+    except Exception as error:
+        return pages, {"source": type(error).__name__}
+    for key in pages:
+        try:
+            if key == "paths":
+                report(sch, board, folder, title, focus, limits(width=width))
+            else:
+                from src.inspection.pinmap import inspect
+                inspect(sch, board, folder, origin=title)
+            pages[key] = True
+        except Exception as error:
+            # 记录失败阶段和类型，不把路径或私有工程数据放进摘要。
+            failures[key] = type(error).__name__
+    return pages, failures
+
+
 def register(sub):
     p = sub.add_parser("paths",help="在离线图中选择两个焊盘测平面走线")
     source = p.add_mutually_exclusive_group(required=True)

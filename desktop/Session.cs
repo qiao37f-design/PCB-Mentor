@@ -25,6 +25,7 @@ internal sealed class Session
     internal string Eda = "", Project = "", Candidate = "", Projects = "";
     private readonly Map records = new Map();
     private readonly Map designs = new Map();
+    private readonly Map pathPages = new Map();
 
     internal Session(string home)
     {
@@ -128,6 +129,21 @@ internal sealed class Session
             }
         }
         records.Add(id, output);
+        if (Object.Equals(last["ok"],true) && last.ContainsKey("result")) {
+            var result = last["result"] as Map;
+            if (result != null) {
+                var sides = result.ContainsKey("path_pages") ? result["path_pages"] as Map : null;
+                // 页面失败时可能已经留下部分文件，只有工作进程明确返回成功的页面才可打开。
+                var pages = new Map();
+                if (result.ContainsKey("paths")) pages["paths"] = result["paths"];
+                if (result.ContainsKey("pins")) pages["pinmap"] = result["pins"];
+                if (sides != null) {
+                    foreach (string side in new [] {"before","after"})
+                        if (sides.ContainsKey(side)) pages[side+"-paths"] = sides[side];
+                }
+                pathPages.Add(id, pages);
+            }
+        }
         if (Field(packet,"op") == "build" && Object.Equals(last["ok"],true))
             designs.Add(id, Field(packet,"eda"));
         last["id"] = id;
@@ -162,7 +178,7 @@ internal sealed class Session
     }
 
     // 旧记录只允许打开固定任务目录。本次产生的报告仍需登记后才能直接打开。
-    internal void Open(string id, string which)
+    internal string Destination(string id, string which)
     {
         if (!RecentTasks.Plain(Root)) throw new InvalidDataException();
         string destination = Root;
@@ -174,8 +190,18 @@ internal sealed class Session
             string folder = (string)records[id];
             switch (which) {
                 case "report": destination = Path.Combine(folder, "report.html"); break;
-                case "paths": destination = Path.Combine(folder, "inspect", "paths.html"); break;
-                case "pinmap": destination = Path.Combine(folder, "inspect", "pinmap.html"); break;
+                case "paths":
+                case "pinmap":
+                case "before-paths":
+                case "after-paths":
+                    // 只用本次成功登记的固定方向，拒绝失败页面、历史任务和任意文件名。
+                    var pages = pathPages.ContainsKey(id) ? (Map)pathPages[id] : null;
+                    if (pages == null || !pages.ContainsKey(which) || !Object.Equals(pages[which], true))
+                        throw new InvalidDataException();
+                    destination = which == "pinmap" || which == "paths"
+                        ? Path.Combine(folder, "inspect", which+".html")
+                        : Path.Combine(folder, which, "paths.html");
+                    break;
                 case "checks": destination = Path.Combine(folder, "checks", "index.html"); break;
                 case "stack": destination = Path.Combine(folder, "stack", "index.html"); break;
                 case "folder": destination = folder; break;
@@ -185,10 +211,16 @@ internal sealed class Session
                 default: throw new InvalidDataException();
             }
         }
-        if (which == "report" || which == "checks" || which == "stack" || which == "pinmap" || which == "paths") {
+        if (which == "report" || which == "checks" || which == "stack" || which == "pinmap" || which == "paths"
+            || which == "before-paths" || which == "after-paths") {
             if (!RecentTasks.Plain(Path.GetDirectoryName(destination)) || !File.Exists(destination) ||
                 (File.GetAttributes(destination) & FileAttributes.ReparsePoint) != 0) throw new FileNotFoundException();
         } else if (!RecentTasks.Plain(destination)) throw new DirectoryNotFoundException();
-        Process.Start(new ProcessStartInfo(destination) { UseShellExecute=true });
+        return destination;
+    }
+
+    internal void Open(string id, string which)
+    {
+        Process.Start(new ProcessStartInfo(Destination(id, which)) { UseShellExecute=true });
     }
 }

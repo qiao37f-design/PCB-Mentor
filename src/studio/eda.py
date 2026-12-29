@@ -137,12 +137,24 @@ def run(req, out, progress):
     check(d["accepted"], "成品复验未通过，未创建编辑副本")
     progress("保存验收记录，单独准备可编辑副本")
     editable(board)
+    # 只使用已验收、已重开的成品。editable 从交接起可能已被修改。
+    from .pathways import EXAMPLES, side_reports
+    progress("复用成品重开读数，生成量测和引脚报告")
+    title = "生成时重开的验收板 · 编辑副本变更后请重新只读检查"
+    pages, failures = side_reports(out, "inspect", title,
+        lambda: (load(plain(board / "re-sch.json")), load(plain(board / "re-pcb.json"))),
+        focus=EXAMPLES["led"][2:], pins=True)
+    followup = "量测和引脚报告来自生成时重开的验收板。编辑后请重新只读检查。"
+    if failures:
+        missing = "、".join(label for k, label in (("paths","量测"),("pins","引脚")) if not pages[k])
+        followup = f"{missing}报告未生成，成品仍可编辑。请对编辑副本做只读检查，无需重新建板。"
     chosen = next(c for c in spec["candidates"] if c["eligible"])
     return result("已生成可编辑的 LED 指示板",
-                  "点“在 EDA 中编辑”打开独立副本。原理图和 PCB 已保存重开，验收板另行保留。",
+                  "点“在 EDA 中编辑”打开独立副本。" + followup,
                   [["R1", "%g kΩ" % (chosen["ohm"]/1000)], ["连通网络", "%d / 3" % d["connected"]],
                    ["DRC 明细", str(d["drc"])]],
                   ["实测 %d 个器件、%d 个焊盘和 %d 层铜。" % (d["parts"], d["pads"], d["layers"]),
                    "电流保守上界 %g mA。电源、二极管极性、排针钻孔仍需人工核对。" % chosen["i_upper_ma"],
                    "全离线默认工程位置中的 PM- 开头目录为独立空白底稿，请从本次结果打开成品。"],
-                  title="两层指示灯板 · 生成并重开", scope="本次 EDA 实机运行", agent=None, design=True)
+                  title="两层指示灯板 · 生成并重开", scope="本次 EDA 实机运行", agent=None, design=True,
+                  report_errors=failures, **pages)

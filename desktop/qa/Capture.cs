@@ -57,6 +57,20 @@ internal sealed partial class Studio
         await Task.Delay(120);
     }
 
+    // 仅存在于文档树并不能保证首次打开时能点到，需同时穿过滚动容器和遮挡检查。
+    const string VisibleActions = @"(()=> {
+        const panel = $('modal').querySelector('.modal-content');
+        if (!panel || panel.scrollTop) return false;
+        const box = panel.getBoundingClientRect();
+        const buttons = Array.from(panel.querySelectorAll('button[data-action=open]'));
+        return buttons.length > 0 && buttons.every(b=>{
+            const r=b.getBoundingClientRect();
+            return !b.disabled && r.width && r.height && r.left>=box.left && r.right<=box.right
+                && r.top>=box.top && r.bottom<=box.bottom
+                && b.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+        });
+    })()";
+
     async Task Expect(string expr, string label)
     {
         await WaitFor("!pending && !$('waiting').open && (" + expr + ")", 120);
@@ -116,6 +130,69 @@ internal sealed partial class Studio
             if(await page.ExecuteScriptAsync(check)!="true")throw new InvalidDataException("三页读数不符");
             Trace("通过 练习页实读与跨页输入");
         } finally { view.Close(); }
+    }
+
+    // 按原生白名单解出刚完成的两份页面，用独立隐藏视图实读，不启动系统浏览器。
+    async Task CheckVersionPaths(bool width)
+    {
+        string id = Session.Serializer().Deserialize<string>(await Eval("historyRows[0].id"));
+        // 即便目录下留下同名文件，也不能把未登记的引脚页或量测页当成成功结果打开。
+        if (width) {
+            string extra = Directory.CreateDirectory(Path.Combine(session.Root,id,"inspect")).FullName;
+            foreach (var key in new [] {"paths","pinmap"}) {
+                using (File.Open(Path.Combine(extra,key+".html"), FileMode.CreateNew)) {}
+                try {
+                    session.Destination(id,key);
+                    throw new InvalidOperationException("错误信任未登记页面");
+                } catch (InvalidDataException) {}
+            }
+            Trace("通过 拒绝未登记的同名量测与引脚文件");
+        }
+        foreach (var key in new [] {"before-paths", "after-paths"}) {
+            bool before = key == "before-paths";
+            var path = session.Destination(id, key);
+            if (path != Path.Combine(session.Root,id,key,"paths.html"))
+                throw new InvalidDataException("两版量测目录不符");
+            var view = await web.CoreWebView2.Environment.CreateCoreWebView2ControllerAsync(Handle);
+            try {
+                view.IsVisible = false;
+                view.Bounds = new Rectangle(0,0,1180,820);
+                var page = view.CoreWebView2;
+                // 独立控制器可能先发出空白页的导航事件。只等待本次指定文件的回执。
+                var loaded = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+                string target = new Uri(path).AbsoluteUri;
+                ulong? expected = null;
+                var started = System.Diagnostics.Stopwatch.StartNew();
+                page.NavigationStarting += (sender,e) => {
+                    if (new Uri(e.Uri).Equals(new Uri(target))) expected = e.NavigationId;
+                };
+                page.NavigationCompleted += (sender,e) => {
+                    if (expected != e.NavigationId) return;
+                    Trace(key + " 导航 " + e.WebErrorStatus + "，耗时 " + started.ElapsedMilliseconds + " ms");
+                    loaded.TrySetResult(e.IsSuccess);
+                };
+                page.Navigate(target);
+                if (await Task.WhenAny(loaded.Task,Task.Delay(45000)) != loaded.Task)
+                    throw new InvalidDataException(key + (expected.HasValue ? " 导航未完成" : " 导航未开始"));
+                if (!loaded.Task.Result) throw new InvalidDataException(key + " 量测页打开失败");
+                string side = before ? "改前" : "改后";
+                string kind = before ? "unique" : "missing";
+                string test = width ? @"(()=>{
+                    const set=x=>{$('width').value=x;$('width').dispatchEvent(new Event('input'))};
+                    if(reading.net!=='LED_A'||$('width').value!=='0.25400001'||!$('meta').innerText.includes('0.25400001 mm')||
+                       reading.over.join()!=='width'||reading.minimum_mm!==0.254||
+                       !document.querySelector('#stats .over strong').innerText.includes('0.254')||
+                       ![...document.querySelectorAll('tbody tr')].every(r=>r.cells[5].innerText==='0.254'))return false;
+                    set('0.254');if(reading.over.length)return false;
+                    set('0.254000001');if(reading||$('invalid').hidden)return false;
+                    $('restore').click();
+                    return $('width').value==='0.25400001'&&reading.over.join()==='width'
+                })()" : "reading.net==='BUS_B'&&reading.kind==='"+kind+"'&&reading.endpoints.map(p=>p.ref+'.'+p.pin).join()==='J1.2,R3.2'";
+                if(await page.ExecuteScriptAsync("$('title').innerText.startsWith('"+side+" · 教学样板')&&("+test+")")!="true")
+                    throw new InvalidDataException(side+"量测端点、线宽或恢复初值不符");
+            } finally { view.Close(); }
+        }
+        Trace("通过 "+(width ? "两版八位线宽、超限和重置" : "两版断线方向、网名和两端"));
     }
 
     void CheckBinding()
@@ -228,11 +305,16 @@ internal sealed partial class Studio
             await Act("go","project");
             await Save("15-project");
             await Act("pin-example");
-            await Expect("$('modal').open&&historyRows[0]?.result?.pins&&historyRows[0].result.verdict==='warn'&&$('modal').querySelector('[data-value=pinmap]')&&$('modal').querySelector('[data-value=paths]')","15-pin-example");
+            await Expect("$('modal').open&&historyRows[0]?.result?.pins&&historyRows[0].result.verdict==='warn'&&$('modal').querySelector('[data-value=pinmap]')&&$('modal').querySelector('[data-value=paths]')&&" + VisibleActions,"15-pin-example");
+            string pinTask = Session.Serializer().Deserialize<string>(await Eval("historyRows[0].id"));
+            foreach (string key in new [] {"paths","pinmap"}) {
+                if (session.Destination(pinTask,key) != Path.Combine(session.Root,pinTask,"inspect",key+".html"))
+                    throw new InvalidDataException("只读量测或引脚页面未正确登记");
+            }
             await Act("close");
             await Eval("$('pathSample').value='stack'");
             await Act("path-example");
-            await Expect("$('modal').open&&historyRows[0].result?.paths&&$('modal').innerText.includes('八层电源')&&$('modal').innerText.includes('量测走线')","15-path-example");
+            await Expect("$('modal').open&&historyRows[0].result?.paths&&$('modal').innerText.includes('八层电源')&&$('modal').innerText.includes('量测走线')&&" + VisibleActions,"15-path-example");
             await Act("close");
             await Act("go","versions");
             await Expect("$('widthLimit')&&$('revReason')&&$('revSample').value==='part'&&!$('modal').open","15-revision");
@@ -242,6 +324,12 @@ internal sealed partial class Studio
             await Act("revision-example");
             await Expect("$('modal').open&&historyRows[0].result?.revision&&$('modal').innerText.includes('C21190')&&$('modal').innerText.includes('查看差异图表')","15-revision-part");
             await Act("close");
+            await Eval("$('widthLimit').value='.25400001';revisionInput();");
+            await Act("revision-example");
+            await Expect("$('modal').open&&historyRows[0].result?.verdict==='stop'&&$('modal').innerText.includes('0.25400001')&&" + VisibleActions,"15-revision-width");
+            await CheckVersionPaths(true);
+            await Act("close");
+            await Eval("$('widthLimit').value='';revisionInput();");
             await Eval("$('onlyParts').value='R1,R1';revisionInput();");
             await Expect("!$('revIssue').hidden&&document.querySelector('[data-action=revision]').disabled","15-plan-bad");
             await Eval("$('onlyParts').value='D1';revisionInput();");
@@ -252,6 +340,8 @@ internal sealed partial class Studio
             await Eval("$('revSample').value='open';$('revSample').dispatchEvent(new Event('change',{bubbles:true}));");
             await Act("revision-example");
             await Expect("$('modal').open&&historyRows[0].result?.verdict==='stop'&&$('modal').innerText.includes('0 → 2')","15-revision-break");
+            await Expect("['before-paths','after-paths'].every(k=>$('modal').querySelector('[data-value='+k+']')?.dataset.id===historyRows[0].id)&&" + VisibleActions,"15-revision-paths");
+            await CheckVersionPaths(false);
             await Act("close");
             await Eval("$('revSample').value='copper';$('revSample').dispatchEvent(new Event('change',{bubbles:true}));");
             await Act("revision-example");

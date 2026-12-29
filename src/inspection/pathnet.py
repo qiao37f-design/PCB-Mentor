@@ -323,6 +323,8 @@ def select(data,name=None,start=None,end=None):
 
 
 def limits(length=None,width=None,vias=None):
+    # 对比页和量测页使用同一线宽规则，保持用户给出的八位小数边界。
+    from .revision import limit_mm
     def val(text,is_via=False):
         if text is None or (isinstance(text,str) and not text.strip()):
             return None
@@ -331,7 +333,8 @@ def limits(length=None,width=None,vias=None):
         v = Decimal(text.strip())
         check(is_via or v>0,"长度和线宽限制必须为正，跨层过孔数量可填零")
         return int(v) if is_via else float(v)
-    return dict(length=val(length),width=val(width),vias=val(vias,True))
+    threshold = limit_mm(width)
+    return dict(length=val(length),width=float(threshold) if threshold is not None else None,vias=val(vias,True))
 
 
 def distance_hint(nodes,adj,first,second):

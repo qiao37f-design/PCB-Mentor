@@ -1,0 +1,121 @@
+"""只在临时目录检查复验入口，不从单测嵌套运行整套验收。"""
+import json
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+from scripts import regression as reg
+
+
+class RegressionTests(unittest.TestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name).resolve()
+        self.runs = self.root / "runs"
+        self.runs.mkdir()
+        self.folder = self.runs / "new"
+        self.folder.mkdir()
+        self.plan = {item[0]: item for item in reg.PLAN}
+        self.enterContext(patch.object(reg, "ROOT", self.root))
+        self.call = self.enterContext(patch.object(reg.subprocess, "run", return_value=subprocess.CompletedProcess([], 0)))
+
+    def test_empty_missing_duplicate_and_failed_results(self):
+        self.assertEqual(len(self.plan), 15)
+        rows = [dict(key=k, title=k, passed=True, seconds=1, result="成功", error="") for k in self.plan]
+        for subset in ([], rows[:-1], rows[:-1]+[rows[0]], rows[::-1]):
+            self.assertFalse(reg.report(self.folder, subset))
+        self.assertTrue(reg.report(self.folder, rows))
+        rows[-1].update(passed=False, result="", error="失败示例")
+        self.assertFalse(reg.report(self.folder, rows))
+        self.assertFalse(reg.read(self.folder / "summary.json")["ok"])
+        self.assertIn("失败示例", (self.folder / "README.md").read_text(encoding="utf8"))
+
+    def test_success_code_without_files(self):
+        row = reg.run_step(self.plan["compare"], self.folder)
+        self.assertFalse(row["passed"])
+        self.assertEqual(row["exit"], 0)
+        self.assertIn("report.html", row["error"])
+
+    def test_nonzero_code_overrides_evidence(self):
+        self.call.return_value.returncode = 2
+        with patch.object(reg, "evidence") as check:
+            row = reg.run_step(self.plan["fixed"], self.folder)
+            self.assertFalse(row["passed"])
+            self.assertEqual(row["exit"], 2)
+            check.assert_not_called()
+
+    def test_missing_node(self):
+        with patch.object(reg.shutil, "which", return_value=None):
+            row = reg.run_step(self.plan["lab"], self.folder)
+        self.assertFalse(row["passed"])
+        self.assertIn("Node.js", row["error"])
+        self.call.assert_not_called()
+
+    def test_timeout_and_old_directory(self):
+        self.call.side_effect = subprocess.TimeoutExpired("模拟", 1)
+        self.assertIn("超过", reg.run_step(self.plan["pair"], self.folder)["error"])
+        self.assertFalse(reg.run_step(self.plan["pair"], self.folder)["passed"])
+        self.call.assert_called_once()
+
+    def test_old_and_unrelated_reports(self):
+        old = self.runs / "verify-old"
+        old.mkdir()
+        with patch.object(reg, "checked_page") as check:
+            for source in (old, self.root / "verify-other", self.folder):
+                with self.assertRaises(ValueError):
+                    reg.accepted("本次独立目录 " + str(source), self.folder, {old})
+            check.assert_not_called()
+
+    def test_empty_skipped_and_mixed_test_logs(self):
+        source = self.runs / "verify-fake"
+        source.mkdir()
+        with patch.object(reg, "checked_page"):
+            for summary in ("Ran 0 tests in 1s\nOK", "Ran 4 tests in 1s\nOK (skipped=1)",
+                            "Ran 1 test in 1s\nFAILED\nRan 2 tests in 1s\nOK"):
+                (source / "tests.txt").write_text(summary, encoding="utf8")
+                with self.assertRaises(ValueError):
+                    reg.accepted("本次独立目录 " + str(source), self.folder, set())
+
+    def test_missing_case_external_call_and_execution(self):
+        dest = self.folder / "mentor-answers-test"
+        dest.mkdir()
+        cases = {f"M{i:02}": dict(exit=0, authorized=True, executed=False, matched=True) for i in range(1, 7)}
+        data = dict(cases=cases, replay_external_calls=0, matched=6, total=6)
+
+        def check():
+            (dest / "audit.json").write_text(json.dumps(data), encoding="utf8")
+            return reg.receipts("guided", self.folder)
+
+        self.assertTrue(check())
+        for obj, change in ((data, {"replay_external_calls": 1}), (cases["M03"], {"executed": True}),
+                            (cases["M03"], {"authorized": False})):
+            with patch.dict(obj, change), self.assertRaises(ValueError):
+                check()
+        cases.pop("M03")
+        with self.assertRaises(ValueError):
+            check()
+
+    def test_both_sides_required_and_precision_preserved(self):
+        (self.folder / "report.html").write_text("<body></body></html>", encoding="utf8")
+        data = dict(verdict="stop", narrow=[7, 7], plan=dict(unverified=["D1"], unexpected=["R1 物料"]))
+        (self.folder / "revision.json").write_text(json.dumps(data), encoding="utf8")
+        row = dict(net="LED_A", over=["width"], status="stop", minimum_mm=.254, limits=dict(width=.25400001))
+        with patch.object(reg, "measurement", side_effect=[row, dict(row, limits=dict(width=.254))]) as measure:
+            with self.assertRaisesRegex(ValueError, "after"):
+                reg.compare(self.folder)
+            self.assertEqual([call.args[0].name for call in measure.call_args_list], ["before-paths", "after-paths"])
+
+    def test_lab_file_omission_and_mismatch(self):
+        with self.assertRaises(ValueError):
+            reg.lab_files(self.folder)
+        original = self.root / "training"
+        original.mkdir()
+        for name in reg.LAB_FILES:
+            (original / name).write_bytes(b"abc")
+            (self.folder / name).write_bytes(b"abc")
+        (self.folder / "rf.csv").write_bytes(b"abd")
+        with self.assertRaisesRegex(ValueError, "rf.csv"):
+            reg.lab_files(self.folder, original)

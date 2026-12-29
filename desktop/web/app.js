@@ -180,10 +180,12 @@ function links(row){
     if(!row.result)return row.id?action("查看记录","folder"):"";
     const d=row.result;
     return (d.design?button("editor","在 EDA 中编辑","primary",row.id)+action(I("folder","工程目录"),"design"):"")+
-        (d.paths?action("量测走线","paths","primary"):"")+
+        (d.paths?action(d.design?"量测验收板":"量测走线","paths",d.design?"lite":"primary"):"")+
         (d.pins?action("引脚与焊盘","pinmap"):"")+
         (d.details?action("查看核心报告","checks","primary")+action("多层对照","stack"):"")+
-        (d.revision?action(I("doc","查看差异图表"),"report","primary"):action(I("doc","打开报告"),"report"))+action("记录目录","folder","link");
+        (d.revision?action(I("doc","查看差异图表"),"report","primary"):action(I("doc","打开报告"),"report"))+
+        (d.path_pages?.before?action("量测改前","before-paths"):"")+
+        (d.path_pages?.after?action("量测改后","after-paths"):"")+action("记录目录","folder","link");
 }
 function trace(d){
     const a=d.agent;
@@ -201,7 +203,7 @@ function summary(row){
 }
 function resultDialog(row){
     const d=row.result;
-    dialog(d?.title||"任务未完成",summary(row)+(d?metrics(d)+trace(d):"")+`<div class="row">${links(row)}</div>`);
+    dialog(d?.title||"任务未完成",summary(row)+(d?metrics(d):"")+`<div class="row">${links(row)}</div>`+(d?trace(d):""));
 }
 function metrics(d){
     return `<dl>${d.metrics.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;

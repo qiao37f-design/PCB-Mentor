@@ -34,10 +34,13 @@ py -3 -X utf8 mentor.py --out runs/part-test revision --example part --only-part
 py -3 -X utf8 mentor.py --out runs/wire-test revision --example part --min-width-mm .255
 ```
 
-可选的 `--example` 为 part、move、open、fault、copper。每次请使用新结果目录。下列命令只适用于已授权的两个实际副本。把示意路径换成实际位置，结果目录必须位于两份来源之外。
+可选的 `--example` 为 part、move、open、fault、copper。每次请使用新结果目录。下列命令只适用于已授权的两个实际副本。按提示粘贴完整路径，不加引号。结果目录必须位于两份来源之外。
 
 ```powershell
-py -3 -X utf8 mentor.py --exe "D:\EDA-V4\lceda-pro\lceda-pro.exe" --out runs/real-review revision --before "D:\板卡A\演示板.eprj3" --after "D:\板卡B\演示板.eprj3" --reason "校核本次变更"
+$exe = Read-Host "专业版 lceda-pro.exe 的完整路径"
+$before = Read-Host "改前副本的 .eprj3 完整路径"
+$after = Read-Host "改后副本的 .eprj3 完整路径"
+py -3 -X utf8 mentor.py --exe $exe --out runs/real-review revision --before $before --after $after --reason "校核本次变更"
 ```
 
 命令成功只表示对照报告成功生成。需另读 `verdict`、`plan`、`levels` 和 `rows`。输出按只读原则保留两个来源的读取记录。执行中断要先检查任务记录及本轮窗口，不要关闭原有会话。

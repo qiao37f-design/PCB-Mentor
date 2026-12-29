@@ -1,15 +1,17 @@
 # Windows 安装与首次运行
 
-## Windows 桌面程序
+源码仓库不附带编译好的 Windows 程序。首次使用可先[离线复算](#从源码先离线看案例)，需要图形窗口时请看[桌面构建步骤](#可选的-windows-便携版构建)。
 
-把 `智绘PCB-v1.1.0-preview.4-Windows-x64.zip` 完整解压到新的本地目录。保留原来的参赛候选，不要混用文件。双击「智绘PCB.exe」，不要单独移动可执行文件。解压后的目录应同时看到 `resources`、`先读我.txt`、`图文使用手册.html`、`信号与电源练习.html`、`新版同题记录.html`。可用浏览器直接打开手册，或在程序的「使用指南」中打开。从程序打开这些文件时，会核对同版文件长度与 SHA-256 摘要。要单独做理想模型练习，可在本机浏览器打开 `信号与电源练习.html`，这一步无需安装 Windows 程序。无需管理员权限或系统 Python。需要 Windows 10/11 x64、.NET Framework 4.8 和 Microsoft Edge WebView2 运行时。若运行时缺失，可本人从[微软 WebView2 下载页](https://developer.microsoft.com/microsoft-edge/webview2/)选择 x64 常青版。没有自动安装、自动升级或发布步骤。程序尚未进行发行者签名，请核实来源和随附摘要。
+## 使用已构建的桌面程序
+
+可直接使用构建输出目录，或将自行打包的 ZIP 完整解压到新的本地目录。请勿混用不同版本的文件。双击「智绘PCB.exe」，不要单独移动可执行文件。解压后的目录应同时看到 `resources`、`先读我.txt`、`图文使用手册.html`、`信号与电源练习.html`、`新版同题记录.html`。可用浏览器直接打开手册，或在程序的「使用指南」中打开。从程序打开这些文件时，会核对同版文件长度与 SHA-256 摘要。要单独做理想模型练习，可在本机浏览器打开 `信号与电源练习.html`，这一步无需安装 Windows 程序。运行已构建的桌面版无需管理员权限或系统 Python。需要 Windows 10/11 x64、.NET Framework 4.8 和 Microsoft Edge WebView2 运行时。若运行时缺失，可本人从[微软 WebView2 下载页](https://developer.microsoft.com/microsoft-edge/webview2/)选择 x64 常青版。没有自动安装、自动升级或发布步骤。程序尚未进行发行者签名，请核实来源和随附摘要。
 
 第一次点「跟着做」或「运行分析」。要查看全部实机记录复算结果，点右上角「一键验收」。见[桌面操作卡](桌面使用.md)。
 
 ## 从源码先离线看案例
 
 1. 将完整源代码解压到可写的本机独立目录。保留 examples、knowledge、rules、reports、scripts、src 和 tests 的相对位置。压缩包内不能直接运行。
-2. 在 PowerShell 执行 `py -3 -V`。支持 Python 3.12 或以上版本，开发机实测为 3.14。缺少运行环境时可从 [Python 官方 Windows 下载页](https://www.python.org/downloads/windows/) 选择合适版本，请本人决定安装。离线核心仅使用标准库，无需安装其他 Python 包、Node、Git、模型或编辑器。
+2. 在 PowerShell 执行 `py -3 -V`。支持 Python 3.12 或以上版本，开发机实测为 3.14。缺少运行环境时可从 [Python 官方 Windows 下载页](https://www.python.org/downloads/windows/) 选择合适版本，请本人决定安装。离线核心仅使用 Python 标准库，无需 Node.js、Git、在线模型或编辑器。完整的 [15 项复验](离线复验.md) 另需能直接执行的 `node` 命令。
 3. 双击根目录的“验收.cmd”，或执行 `py -3 -X utf8 scripts/accept.py`。终端会给出实际路径，保存 tests.txt、final/summary.json 和 final/index.html。脚本不清理旧输出。若只有 python 命令，可将 `py -3 -X utf8` 改成经版本核对的 `python -X utf8`。
 4. 仅需页面时执行 `py -3 -X utf8 mentor.py --out runs/view01 verify`。打开 runs/view01/index.html。具体读法见[用户手册](用户手册.md)。
 

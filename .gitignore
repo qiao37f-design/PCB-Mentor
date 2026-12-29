@@ -14,3 +14,22 @@ __pycache__/
 .local/
 runs/
 private/
+
+# 防止将本地构建、凭据和个人交付资料误加入源码。
+*.exe
+*.dll
+*.pdb
+*.nupkg
+*.pfx
+*.p12
+*.pem
+*.key
+*.7z
+*.rar
+*.epro*
+*.esc
+/本地交付/
+/本地演示工程/
+/项目报告/
+智绘PCB-总功能和使用报告.*
+智绘PCB-*.mp4

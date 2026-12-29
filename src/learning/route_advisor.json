@@ -1,0 +1,22 @@
+{
+  "model": "pairwise-linear-1",
+  "features": [
+    "extra_length",
+    "turns",
+    "near_boxes",
+    "sample_hits",
+    "sample_near"
+  ],
+  "weights": [
+    0.012719357,
+    0.11052899,
+    0.463816395,
+    1.317423095,
+    0.592049409
+  ],
+  "pairs": 1663,
+  "epochs": 40,
+  "task": "partial-track-1",
+  "samples": 144,
+  "input_sha256": "61fa05d6f9cdccd59fdaa920cc8d3210153e4cdc079a019a584228166ff45f3e"
+}

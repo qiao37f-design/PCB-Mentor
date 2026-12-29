@@ -10,6 +10,7 @@ from src.inspection.review import audit_board,report
 from src.inspection.silk import inspect
 from src.optimization.gate import state_delta
 from src.schematic.indicator import design,generate
+from . import indicator_search as search
 from .actions import (MIL,rules,pins,apply,move,by_ref,policy,line,xy,candidate,trusted_design)
 
 
@@ -83,11 +84,22 @@ def choices(board,spec,bodies):
     return sorted(options,key=lambda v:v["predicted_mm"])
 
 
-def layout(cli,source):
-    start=monotonic()
+def source_design(source):
     data=load(HOME/"examples/indicator.json")
-    data["request"]=load(source/"intent.json")["request"]
-    spec=design(data)
+    intent=load(source/"intent.json")
+    check(isinstance(intent,dict) and isinstance(intent.get("request"),str),"请提供指示板的原始底稿目录")
+    data["request"]=intent["request"]
+    return design(data)
+
+
+def layout(cli,source,*,strategy="template",obstacles=()):
+    start=monotonic()
+    boxes=search.options(strategy,obstacles)
+    learned=strategy=="learned"
+    spec=source_design(source)
+    if learned:
+        # 单独从已确认的底稿进入时也要先拒绝已知无解条件。
+        search.preflight(spec["requirements"]["limit_ma"],obstacles=boxes)
     index=trusted_design(source,spec)
     prior=load(source/"re-pcb.json")
     check(not prior["frames"] and not prior["lines"] and not prior["vias"] and prior["count"]==2,
@@ -96,7 +108,9 @@ def layout(cli,source):
     root=cli.output
     save(root/"options.json",rows)
     target=rows[0]["targets"]
+    plan=None
     def build(win,board,out):
+        nonlocal plan
         check(not state_delta(prior,board),"布线起点发生变化")
         rule=rules(board)
         width=rule["width"]
@@ -108,7 +122,14 @@ def layout(cli,source):
         save(out/"placed.json",placed)
         verify_placement(placed,spec,target)
         points={label:xy(pin) for label,pin in pins(placed).items()}
-        paths=route(spec,points,width)
+        baseline=route(spec,points,width)
+        if learned:
+            search.check_frame(board,placed)
+            plan=search.propose(placed,spec,boxes)
+            save(out/"route-proposal.json",plan)
+            paths=plan["ops"]
+        else:
+            paths=baseline
         # 文字统一正向并置于器件下方。D1 封装本身必须保持真实引脚所需的 180 度。
         labels=[dict(kind="label",ref=r,id=by_ref(placed)[r]["id"],to=[target[r][0]-28,target[r][1]-100])
                 for r in ("R1","D1")]
@@ -129,7 +150,15 @@ def layout(cli,source):
                     clearance=rule["pad_clearance"] if b.pin else rule["clearance"]
                     check(a.gap(b)>=clearance-1e-7,f"{a.net} 从 {a.a} 到 {a.b} 与 {b.pin or b.net} 间距不足")
         apply(win,placed,paths+labels,permit)
-    path,after=candidate(cli,index,spec,build,render=[-185,785,80,-640],gerber=True)
+        if learned:
+            # 回执不足或当前读数不符时在保存前停止，不重发 edit。
+            drawn=win.step("pcb")
+            save(out/"drawn.json",drawn)
+            verify_placement(drawn,spec,target)
+            search.confirm(placed,drawn,spec,plan,boxes)
+    expected=load(source/"design-hashes.json")["reopened"] if learned else None
+    path,after=candidate(cli,index,spec,build,render=[-185,785,80,-640],gerber=True,
+                         expected_source=expected)
     review=audit_board(path,spec,load(root/"re-sch.json"),after)
     source_hash=load(root/"source-hashes.json")
     drills=manufacture(root,path,after)
@@ -137,7 +166,15 @@ def layout(cli,source):
     save(root/"review.json",review)
     report(review,root/"review.md")
     verify_placement(after,spec,target)
-    check(verify_routes(after,spec)==review["length_mm"],"重开后的实测长度复核不符")
+    if learned:
+        placed=load(root/"placed.json")
+        check(plan==load(root/"route-proposal.json"),"保存的布线提案与本次操作不符")
+        for actual in (load(root/"saved.json"),after):
+            verify_placement(actual,spec,target)
+            check(search.confirm(placed,actual,spec,plan,boxes)==review["length_mm"],
+                  "重开后的实测长度复核不符")
+    else:
+        check(verify_routes(after,spec)==review["length_mm"],"重开后的实测长度复核不符")
     silk=inspect(root,path,after)
     save(root/"silk.json",silk)
     check(silk["ok"] and sorted(v["text"] for v in after["silk"])==["3V3","GND","PCB-MENTOR"],
@@ -156,6 +193,11 @@ def layout(cli,source):
                 led_pin_2=pins(after)["D1.2"]["net"],candidates=len(rows),length_mm=review["length_mm"],
                 vias=review["vias"],tracks=len(after["lines"]),reopen_changes=delta,
                 elapsed_s=round(monotonic()-start,2),resistor=next(p["supplier"] for p in spec["parts"] if p["ref"]=="R1"))
+    if learned:
+        # 只有所有原验收项和新策略核对均通过，才标记为实机重开成功。
+        baseline=route(spec,{k:xy(p) for k,p in pins(placed).items()},rules(placed)["width"])
+        result["routing"]=search.finish(root,placed,spec["requirements"]["limit_ma"],
+                                        baseline,plan,boxes,reopened=True)
     save(root/"result.json",result)
     from src.reporting.indicator import render
     render(root,root/"indicator.md",probe)
@@ -173,7 +215,11 @@ def verify_placement(board,spec,target):
           and actual["D1.1"]["x"]<actual["D1.2"]["x"],"极性或焊盘网络不符")
 
 
-def full(cli,projects,data):
+def full(cli,projects,data,*,strategy="template",obstacles=()):
+    boxes=search.options(strategy,obstacles)
+    if strategy=="learned":
+        search.preflight(design(data)["requirements"]["limit_ma"],obstacles=boxes)
     seed=Client(fresh_dir(cli.output/"logic"),cli.exe)
     generate(seed,projects,data)
-    return layout(Client(fresh_dir(cli.output/"board"),cli.exe),seed.output)
+    return layout(Client(fresh_dir(cli.output/"board"),cli.exe),seed.output,
+                  strategy=strategy,obstacles=boxes)

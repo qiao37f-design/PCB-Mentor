@@ -16,6 +16,8 @@ from .eda import DesktopClient
 from .pathways import side_reports
 
 DETOUR = ((320, -717, 340, -699),)
+CHALLENGES = {"double": ((288,-694,338,-688),(322,-733,599,-727)),
+              "blocked": ((1,-710,599,-708),)}
 OPS = {"wire-example", "wire-plan", "wire-apply"}
 
 
@@ -37,9 +39,11 @@ def request(req, destination):
     data = req.get("data")
     check(op in OPS and type(data) is dict, "布线请求格式不正确")
     if op == "wire-example":
-        check(set(req) == {"op", "data"} and set(data) <= {"assist", "detour"}
-              and type(data.get("assist")) is bool and type(data.get("detour", False)) is bool,
-              "离线练习仅可切换辅助排序和教学障碍")
+        valid = ((set(data) <= {"assist", "detour"} and type(data.get("detour", False)) is bool)
+                 or (set(data) == {"assist", "challenge"} and type(data["challenge"]) is str
+                     and data["challenge"] in CHALLENGES))
+        check(set(req) == {"op", "data"} and valid and type(data.get("assist")) is bool,
+              "离线练习仅可切换辅助排序和已登记的教学障碍")
         return
     common = {"op", "data", "approved", "eda", "project"}
     check(req.get("approved") is True, "需要本人在本机确认使用已关闭的工程副本")
@@ -135,6 +139,12 @@ def publish(out, stage, plan, proof, before, sch, *, after=None, last_sch=None, 
              + (f"本机排序器给 {stats['ranked']} 条候选评分。" if stats["ranked"] else "本轮没有调用学习排序器。"),
              "已核对全部网络和原生 DRC。请另做电气与实物复核。" if done else
              "量测与引脚页显示补线前的状态。新路线只做几何和连接预检，尚无新板的原生 DRC。"]
+    channel = stats.get("channel", {})
+    if channel.get("fallback"):
+        steps.append(f'通道试算未完成，丢弃临时走线后按完整规则预算重新搜索。试算检查 {channel["checks"]} 次。')
+    elif channel.get("chosen"):
+        steps.append(f'采用学习模型推荐的通道。另做 {channel["cleanup_checks"]} 次折线复核，'
+                     f'比整理前缩短 {channel["saved_mm"]:.6f} mm，减少 {channel["removed_bends"]} 个折点。')
     if stats.get("maze_nodes"):
         steps.append(f"常规路径受阻，A* 搜索展开 {stats['maze_nodes']} 个节点，检查 {stats['maze_edges']} 条边。")
     steps.extend(plan.get("drill_notes", []))
@@ -150,6 +160,8 @@ def publish(out, stage, plan, proof, before, sch, *, after=None, last_sch=None, 
                   wire_ai=stats["assist"], wire_ranked=stats["ranked"], wire_examined=stats["expanded"],
                   wire_obstacles=plan["obstacles"], wire_verified=done,
                   wire_maze_nodes=stats.get("maze_nodes", 0),
+                  wire_channel_used=bool(channel.get("chosen")), wire_trim_mm=channel.get("saved_mm", 0.),
+                  wire_shortcuts=channel.get("removed_bends", 0),
                   report_errors=failures, design=False, **pages)
 
 
@@ -160,7 +172,8 @@ def run(req, out, progress, *, obstacles=None):
         progress("读取 F3 断线样板，复核未连网络和规则")
         sample = load(HOME/"examples/case03/F3.json")
         sch, board = sample["sch"], sample["board"]
-        boxes = obstacles if obstacles is not None else (DETOUR if data.get("detour") else ())
+        default = CHALLENGES.get(data.get("challenge"), DETOUR if data.get("detour") else ())
+        boxes = obstacles if obstacles is not None else default
         plan = local_route.dry_plan(sch, board, assist=data["assist"], obstacles=boxes)
         save(out/"example.json", dict(plan, stage="example", verified=False))
         return publish(out, "example", plan, None, board, sch)

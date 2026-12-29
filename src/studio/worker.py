@@ -43,6 +43,10 @@ def execute(req, out, progress):
         result = cases.run(data, out)
         if result.get("agent"):
             result["lesson"] = LESSONS[result["agent"]["sample"]]
+    elif op == "train-local":
+        check(set(req) == {"op", "data"} and not data, "本机训练只使用固定自建几何，不能指定工程或模型文件")
+        from src.learning.channel_training import desktop
+        result = desktop(out, progress)
     elif op in ("wire-example", "wire-plan", "wire-apply"):
         from .wiring import run as wire
         result = wire(req, out, progress)
@@ -68,7 +72,7 @@ def execute(req, out, progress):
         result = eda.run(req, out, progress)
     result["time"] = now()
     save(out / "result.json", result)
-    if op not in ("revision", "revision-example"):
+    if op not in ("revision", "revision-example", "train-local"):
         receipt(out, result)
     return result
 

@@ -98,7 +98,9 @@ src/inspection/silk.py
 src/inspection/stack.py
 src/inspection/stack_export.py
 src/inspection/suite.py
+src/learning/channel_training.py
 src/learning/cli.py
+src/learning/hint_rank.json
 src/learning/demo.py
 src/learning/route_advisor.json
 src/learning/route_advisor.py
@@ -118,6 +120,8 @@ src/pcb/controller.py
 src/pcb/defects.py
 src/pcb/indicator.py
 src/pcb/indicator_search.py
+src/reporting/channel_training.html
+src/reporting/channel_training.py
 src/reporting/dashboard.html
 src/reporting/dashboard.py
 src/reporting/evidence.py
@@ -132,9 +136,11 @@ src/reporting/revision.py
 src/reporting/stack.py
 src/reporting/wiring.py
 src/routing/acquisition.py
+src/routing/channel_pass.py
 src/routing/clearance.py
 src/routing/controller.py
 src/routing/learned.py
+src/routing/learned_hints.py
 src/routing/local_geometry.py
 src/routing/local_maze.py
 src/routing/local_route.py

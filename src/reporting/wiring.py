@@ -112,6 +112,14 @@ def render(path, stage, before, plan, proof, pages, compared):
         links.append('<a href="comparison/report.html">查看版本差异</a>')
     why=("常规候选仅在相近长度内排序，交错障碍下也可辅助决定同代价节点的检查顺序。评分不改变布线规则。"
          if s["ranked"] else "未使用学习评分。第一条可走时不需要辅助排序。")
+    if (trial:=s.get("channel")):
+        if trial["fallback"]:
+            why=(f'通道试探独立检查 {trial["checks"]} 次，未能完成整板。已丢弃试探走线并按原规则重新搜索。')
+        elif trial["chosen"]:
+            why=(f'采用 {trial["chosen"]} 处学习建议。整理时另外核对 {trial["cleanup_checks"]} 个局部替换，'
+                 f'比整理前少 {trial["removed_bends"]} 个折点，缩短 {trial["saved_mm"]:.6f} mm。')
+        else:
+            why="首选路线通过，无需学习建议。"
     if s.get("maze_nodes"):
         extra += (f'<p>常规路线受阻，转入 A* 绕行。共展开 {s["maze_nodes"]} 个节点，'
                   f'检查 {s["maze_edges"]} 条边，其中剩余走向评分 {s.get("maze_ranked",0)} 次。</p>')

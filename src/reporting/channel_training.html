@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'sha256-@@SHA@@';style-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>智绘 PCB · 通道训练报告</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#0e3045;--jade:#006c5e;--soft:#526b7a;--line:#cedce3}
+body{margin:0;background:#f2f6f8;color:var(--ink);font:15px/1.63 "Segoe UI","Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+header{color:white;background:#0f2c41}
+header>div,main{width:min(1120px,94%);margin:auto}
+.bar,.row,.tools{display:flex;gap:8px 15px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.bar{padding:13px 0}main{padding:22px 0 40px}h1,h2,p{margin:0}h1{font-size:clamp(23px,3.1vw,32px);letter-spacing:-.4px}
+h2{font-size:18px}small{font-size:13px}p,.muted{color:var(--soft)}header small{color:#9ae9db}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0 22px}
+article,.stats div,details{min-width:0;padding:14px 18px;background:white;border:1px solid var(--line);border-radius:14px}
+.stats span{display:block;color:var(--soft);font-size:14px}.stats b{font-size:25px}
+.stats div:nth-child(2){color:#004e44;background:#e0f6ef;border-color:#9dcfc5}
+.stats div:nth-child(2) span{color:var(--jade)}
+select,button{font:inherit;color:inherit;background:white;border:1px solid #9eb7c4;border-radius:8px;padding:6px 11px;cursor:pointer;max-width:100%}
+button:hover{background:#ebf6f5}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #478bb8;outline-offset:2px}
+.tools{gap:6px}#pos{min-width:105px;text-align:right;font-weight:600;margin-left:auto}
+#labels{display:flex;flex-wrap:wrap;align-items:center;gap:5px 16px;color:var(--soft);margin:12px 0;font-size:13px}
+#labels b{display:inline-block;border-radius:3px;width:13px;height:10px;margin-right:5px}
+.chart{display:block;width:100%;height:260px;margin:11px 0 8px;background:#0e2b3e;border-radius:11px}
+article p{font-size:14px;margin-top:7px}.verdict{font-weight:650;color:var(--jade);background:#def4ed;border-radius:5px;font-size:13px;padding:2px 9px}
+.stop{background:#ffece6;color:#aa371e}.none{color:#526879;background:#eff4f7}
+#reason{border-left:4px solid #007c69;background:#e6f3f0;padding:10px 14px;margin:15px 0;color:#133f40}
+summary{cursor:pointer;font-weight:650}details p{margin-top:9px}
+footer{font-size:13px;color:#4f6470;margin-top:13px}
+@media(max-width:810px){.stats{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.chart{height:218px}#pos{order:-1;min-width:auto}.tools{width:100%}#pick{flex:1}}
+@media(max-width:540px){.stats div,article,details{padding:11px}.stats b{font-size:21px}.stats span{font-size:13px}#mode{width:100%}#pick{flex-basis:50%;min-width:0}.tools button,select{font-size:14px;padding:7px 5px}.bar{gap:0 10px}main{padding:13px 0}h2{font-size:16px}}
+@page{size:A4;margin:11mm}
+@media print{body{font-size:10pt;background:white}header>div,main{width:100%}.stats{grid-template-columns:repeat(4,1fr)}.grid{grid-template-columns:1fr 1fr}.tools,details{display:none}.chart{height:190px}article{break-inside:avoid}*{print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header><div class="bar"><b>智绘 PCB　 /　 本机训练</b><small>固定合成题 · 参数另存 · 未改工程</small></div></header>
+<main>
+<h1>同一组候选，先检查哪条线？</h1>
+<p id="intro"></p>
+<div class="stats">
+<div><span>最短优先 · 首条通过</span><b id="short"></b></div>
+<div><span>学习排序 · 首条通过</span><b id="lead"></b></div>
+<div><span>前八条至少一条通过</span><b id="eight"></b></div>
+<div><span>前八条未命中</span><b id="miss"></b></div>
+</div>
+<div class="row">
+<h2 id="case" aria-live="polite"></h2>
+<div class="tools"><select id="mode" aria-label="按结果筛选"></select>
+<button id="prev" aria-label="上一题">←</button><select id="pick" aria-label="选择题号"></select><button id="next" aria-label="下一题">→</button></div>
+<span id="pos"></span>
+</div>
+<div id="labels"><span><b style="background:#ffcc76"></b>两端</span><span><b style="background:#cb6570"></b>禁行区或邻铜</span><span><b style="background:#598fc7"></b>同网旧线</span><span><b style="background:#259b77"></b>通过</span><span><b style="background:#e9792a"></b>拒绝</span></div>
+<div class="grid">
+<article><div class="row"><h2>按最短优先</h2><span class="verdict" id="v0"></span></div><svg class="chart" id="c0" role="img" aria-label="最短优先的第一条候选"></svg><strong id="read0"></strong><p id="note0"></p></article>
+<article><div class="row"><h2>按学习评分</h2><span class="verdict" id="v1"></span></div><svg class="chart" id="c1" role="img" aria-label="模型排在第一的候选"></svg><strong id="read1"></strong><p id="note1"></p></article>
+</div>
+<p id="reason"></p>
+<details><summary>训练方法、参数与局限</summary>
+<p id="params"></p>
+<p>同一对端点内，先判定合规，再比较线长和折点。按成对逻辑回归学习七个系数。评分不能覆盖板框、铜间距、已有走线和锁定检查。图中未画出净距扩张带，橙色路线即使没有肉眼可见的相交，也可能净距不足。</p>
+<p>这里单独对照通道建议，不运行整板搜索。前八条没有命中不能证明板子无解。已有板工作流另有直连、通道建议余量、折点合并和规则回退。实际布线需要受支持的工程、用户授权和保存重开复核。</p>
+</details>
+<footer>仅供几何训练 · 未启动编辑器或在线模型 · 新参数保存在 candidate.json，校验读数在 validation.json。</footer>
+</main>
+<script id="data" type="application/json">@@DATA@@</script>
+<script>
+"use strict";
+const el=x=>document.getElementById(x), data=JSON.parse(el("data").textContent), rows=data.items, size=rows.length;
+const ok=r=>Boolean(r&&r.ok),na=rows.filter(r=>!r.count).length, none=rows.filter(r=>r.count&&!r.valid).length;
+const label=n=>n+" / "+size;
+el("short").textContent=label(data.shortest);el("lead").textContent=label(data.first);
+el("eight").textContent=label(data.eight);el("miss").textContent=(size-data.eight)+" 题";
+el("intro").textContent="用 "+data.train+" 题训练，换 "+size+" 题比较。没有生成候选的 "+na+" 题、精检全部拒绝的 "+none+" 题都计入分母。";
+el("params").textContent=data.pairs+" 对偏好，32 轮。按绕行、折点、穿越风险、拥挤程度、短线、板边、触边顺序，系数为 "+data.weights.map(x=>x.toFixed(4)).join("、")+"。";
+function draw(item,which,trial){
+ const svg=el("c"+which), [x,y,u,v]=item.frame;
+ svg.replaceChildren();
+ const margin=Math.max(u-x,v-y)*.040;
+ svg.setAttribute("viewBox",[x-margin,-v-margin,u-x+margin*2,v-y+margin*2].join(" "));
+ function part(kind,attrs){
+  const node=document.createElementNS("http://www.w3.org/2000/svg",kind);
+  for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);
+  svg.append(node);
+ }
+ part("rect",{x,y:-v,width:u-x,height:v-y,stroke:"#7998a5","stroke-width":1.5,fill:"#163948"});
+ for(const obj of item.fixed){
+  const [a,b]=obj.a,[c,d]=obj.b;
+  if(obj.rect)part("rect",{x:Math.min(a,c),y:-Math.max(b,d),width:Math.abs(a-c),height:Math.abs(d-b),fill:"#bd5c69"});
+  else part("line",{x1:a,y1:-b,x2:c,y2:-d,"stroke-linecap":"round","stroke-width":obj.radius*2,stroke:obj.connection?"#83bdf2":"#e58587"});
+ }
+ if(trial)part("polyline",{points:trial.points.map(p=>[p[0],-p[1]].join(",")).join(" "),fill:"none",stroke:trial.ok?"#53efba":"#ff9f55","stroke-width":item.width,"stroke-linecap":"round","stroke-linejoin":"round"});
+ for(const [j,p] of [item.start,item.end].entries()){
+  part("circle",{cx:p[0],cy:-p[1],r:Math.max(item.width*.76,7),stroke:"#ffecc5","stroke-width":1.4,fill:"#fbc45e"});
+ }
+ const verdict=el("v"+which);
+ verdict.className="verdict"+(!trial?" none":trial.ok?"":" stop");
+ verdict.textContent=!trial?"无建议":trial.ok?"通过精检":"精检拒绝";
+ el("read"+which).textContent=trial?trial.mm.toFixed(4)+" mm　·　"+trial.bends+" 个折点":"本题没有生成候选";
+ el("note"+which).textContent=trial?(trial.ok?"该局部候选满足几何检查条件。":trial.reason):"端点之间未生成可比较的通道。";
+}
+const groups=[["全部验证题",x=>true],["学习首选改善",x=>ok(x.learned)&&!ok(x.shortest)],["学习首选退步",x=>!ok(x.learned)&&ok(x.shortest)],["两种首选都通过",x=>ok(x.learned)&&ok(x.shortest)],["两种首选都未通过",x=>!ok(x.learned)&&!ok(x.shortest)],["候选全被拒绝",x=>x.count&&!x.valid],["没有建议",x=>!x.count]];
+for(const [i,[name,test]] of groups.entries()){
+ const n=rows.filter(test).length, option=new Option(name+" · "+n,i);
+ option.disabled=!n;el("mode").add(option);
+}
+let subset=[];
+function show(){
+ const k=el("pick").selectedIndex,item=subset[k];
+ el("case").textContent="第 "+item.id+" 题 · "+item.groups+" 组主障碍";
+ el("pos").textContent=(k+1)+" / "+subset.length;
+ draw(item,0,item.shortest);draw(item,1,item.learned);
+ let caption=!item.count?"本轮没有建议。":!item.valid?"候选都不合格。":ok(item.learned)&&!ok(item.shortest)?"学习排序将一条合规路线提到了第一位。":!ok(item.learned)&&ok(item.shortest)?"本题最短优先更好。":ok(item.learned)?"两条首选都符合局部规则。":"首选都未通过，需继续检查其它候选。";
+ el("reason").textContent=caption+" 本题 "+item.count+" 条候选，"+item.valid+" 条合规。线宽 "+item.width+" mil。局部命中率不代表整板布通率。";
+}
+function choose(){
+ subset=rows.filter(groups[Number(el("mode").value)][1]);el("pick").replaceChildren();
+ for(const r of subset)el("pick").add(new Option("第 "+r.id+" 题",r.id));
+ show();
+}
+function step(d){el("pick").selectedIndex=(el("pick").selectedIndex+d+subset.length)%subset.length;show()}
+el("mode").onchange=choose;el("pick").onchange=show;el("prev").onclick=()=>step(-1);el("next").onclick=()=>step(1);
+choose();
+const hit=rows.findIndex(groups[1][1]);if(hit>=0){el("pick").selectedIndex=hit;show()}
+</script>
+</body>
+</html>

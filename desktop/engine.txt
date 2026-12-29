@@ -136,6 +136,7 @@ src/routing/clearance.py
 src/routing/controller.py
 src/routing/learned.py
 src/routing/local_geometry.py
+src/routing/local_maze.py
 src/routing/local_route.py
 src/routing/search.py
 src/schematic/indicator.py

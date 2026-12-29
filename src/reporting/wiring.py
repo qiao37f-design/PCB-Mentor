@@ -107,10 +107,11 @@ def render(path, stage, before, plan, proof, pages, compared):
         links.append('<a href="inspect/pinmap.html">核对引脚</a>')
     if done and compared:
         links.append('<a href="comparison/report.html">查看版本差异</a>')
-    why=("只在首选受阻后，在长度相近的同组候选中调整先后。评分不改变间距、板框和连通要求。"
+    why=("常规候选仅在相近长度内排序，交错障碍下也可辅助决定同代价节点的检查顺序。评分不改变布线规则。"
          if s["ranked"] else "未使用学习评分。第一条可走时不需要辅助排序。")
     if s.get("maze_nodes"):
-        extra += f'<p>复杂障碍搜索扩展了 {s["maze_nodes"]} 个节点。</p>'
+        extra += (f'<p>常规路线受阻，转入 A* 绕行。共展开 {s["maze_nodes"]} 个节点，'
+                  f'检查 {s["maze_edges"]} 条边，其中剩余走向评分 {s.get("maze_ranked",0)} 次。</p>')
     rows=[]
     for net in plan["nets"]:
         items=[op for op in ops if op["net"]==net]

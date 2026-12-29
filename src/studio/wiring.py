@@ -135,6 +135,8 @@ def publish(out, stage, plan, proof, before, sch, *, after=None, last_sch=None, 
              + (f"本机排序器给 {stats['ranked']} 条候选评分。" if stats["ranked"] else "本轮没有调用学习排序器。"),
              "已核对全部网络和原生 DRC。请另做电气与实物复核。" if done else
              "量测与引脚页显示补线前的状态。新路线只做几何和连接预检，尚无新板的原生 DRC。"]
+    if stats.get("maze_nodes"):
+        steps.append(f"常规路径受阻，A* 搜索展开 {stats['maze_nodes']} 个节点，检查 {stats['maze_edges']} 条边。")
     steps.extend(plan.get("drill_notes", []))
     if plan["obstacles"]:
         steps.append("禁行矩形只限制这次求解，不写为工程规则。")
@@ -147,6 +149,7 @@ def publish(out, stage, plan, proof, before, sch, *, after=None, last_sch=None, 
                   wire_digest=digest, wire_tracks=count, wire_mm=stats["added_mm"], wire_nets=targets,
                   wire_ai=stats["assist"], wire_ranked=stats["ranked"], wire_examined=stats["expanded"],
                   wire_obstacles=plan["obstacles"], wire_verified=done,
+                  wire_maze_nodes=stats.get("maze_nodes", 0),
                   report_errors=failures, design=False, **pages)
 
 

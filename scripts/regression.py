@@ -12,7 +12,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from time import perf_counter
+from time import perf_counter, sleep
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -426,6 +426,31 @@ def run_step(spec, folder):
     return row
 
 
+def publish(path, body):
+    """只重试本轮报告文件的原子改名。禁止因此重新运行任一项测试或 EDA 操作。"""
+    tmp = path.with_name(path.name + ".tmp")
+    payload = (body + "\n").encode("utf8")
+    with tmp.open("xb") as stream:
+        stream.write(payload)
+    # Windows 上读者短暂持有不共享删除的句柄时无法替换。先回读，永久拒绝须保留两份现场。
+    delays = iter((.04, .08, .16, .28, .48, .8, 1.2))
+    while True:
+        try:
+            tmp.replace(path)
+            return
+        except PermissionError as exc:
+            if getattr(exc, "winerror", None) not in (5, 32, 33):
+                raise
+            if not tmp.exists():
+                if path.is_file() and not path.is_symlink() and path.read_bytes() == payload:
+                    return
+                raise
+            wait = next(delays, None)
+            if wait is None or tmp.is_symlink() or tmp.read_bytes() != payload:
+                raise
+            sleep(wait)
+
+
 def report(folder, rows):
     rows = [row.copy() for row in rows]
     for row in rows:
@@ -443,9 +468,7 @@ def report(folder, rows):
                      + (row["result"] or row["error"]))
     for name, body in (("README.md", "\n".join(lines)),
                        ("summary.json", json.dumps(data, ensure_ascii=False, indent=2))):
-        tmp = folder / (name + ".tmp")
-        tmp.write_text(body + "\n", encoding="utf8")
-        tmp.replace(folder / name)
+        publish(folder / name, body)
     return ok
 
 

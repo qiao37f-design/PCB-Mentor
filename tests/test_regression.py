@@ -40,6 +40,51 @@ class RegressionTests(unittest.TestCase):
         self.assertFalse(reg.read(self.folder / "summary.json")["ok"])
         self.assertIn("失败示例", (self.folder / "README.md").read_text(encoding="utf8"))
 
+    def test_temporary_windows_reader_does_not_rerun_steps(self):
+        target = self.folder / "summary.json"
+        target.write_text("旧报告", encoding="utf8")
+        replace = Path.replace
+        attempts = []
+        def busy(source, dest):
+            attempts.append(source.read_bytes())
+            if len(attempts) < 3:
+                error = PermissionError("被读取中")
+                error.winerror = 5
+                raise error
+            return replace(source, dest)
+        with patch.object(Path, "replace", busy), patch.object(reg, "sleep") as pause:
+            reg.publish(target, "新报告")
+        self.assertEqual(target.read_bytes(), "新报告\n".encode())
+        self.assertEqual(pause.call_count, 2)
+        self.assertEqual(len(set(attempts)), 1)
+        self.call.assert_not_called()
+
+    def test_permanent_denial_keeps_both_records(self):
+        target = self.folder / "summary.json"
+        target.write_bytes(b"prior")
+        error = PermissionError("持续拒绝")
+        error.winerror = 32
+        with patch.object(Path, "replace", side_effect=error), patch.object(reg, "sleep") as pause:
+            with self.assertRaises(PermissionError):
+                reg.publish(target, "new")
+        self.assertGreater(pause.call_count, 0)
+        self.assertLess(pause.call_count, 10)
+        self.assertEqual(target.read_bytes(), b"prior")
+        self.assertEqual((self.folder/"summary.json.tmp").read_bytes(), b"new\n")
+
+    def test_replaced_before_exception_is_not_repeated(self):
+        target = self.folder / "summary.json"
+        rename = Path.replace
+        def moved(source, destination):
+            rename(source, destination)
+            error = PermissionError("回执不明")
+            error.winerror = 33
+            raise error
+        with patch.object(Path, "replace", moved), patch.object(reg, "sleep") as pause:
+            reg.publish(target, "done")
+        pause.assert_not_called()
+        self.assertEqual(target.read_bytes(), b"done\n")
+
     def test_success_code_without_files(self):
         row = reg.run_step(self.plan["compare"], self.folder)
         self.assertFalse(row["passed"])

@@ -144,3 +144,7 @@ git archive 从 386532530ca782bebbfe832e12928cb38b9a7a7d 导出 341 份文件，
 工作区 py -3 -X utf8 scripts/accept.py 共 319 项通过，核心 6/6。scripts/lab_crosscheck.py 对照 204 组输入。scripts/replay_astra.py 逐题核对 3865325 时采集的两家真实首答，各 6/6。仅为六道公开教学题的离线复核，未据此判定量测或专项练习能力。
 
 隔离窗口实读三页教学模型，前后共 60 处检查标记。发现快速说明漏算一份 HTML、窄窗口侧栏紧贴滚动条，以及旧答卷与新记录入口说明不清，已修正并重新编译。scripts/pack_windows.py 正式包 207 份文件，独立解压复验通过。最终随包网页在 Chrome 159 下三页各测 11 种宽度，三份打印文件各一页，6 份错误输入均拒绝。图文手册 19 页、9 种宽度通过。恢复后复查日志并实点解压程序「双模型对照」与「我的工程 → 试读断线样板」，两个新增入口可见、量测按钮和回图核对提示均出现，退出码 0。无新增 EDA 运行、仿真或实物测试。详见[测试记录](reports/lab/README.md)和[同题范围](reports/astra/README.md)。
+
+## 2026-12-29　v1.1.0-preview.3 冻结复验
+
+12 月 28 日 23:34，git archive 导出 e89495b3b625eef74ee2d6b09be07744c9faaf3e 的 378 份源码与证据文件。独立解压后 scripts/accept.py 319 项、核心 6/6，依次复核早期答卷、操作引导、版本差异、手册、换料错位、多层、走线量测和三组路径、scripts/lab_crosscheck.py、scripts/replay_astra.py、mentor.py lab 及 -m src.lab。共 15 条命令成功。保留 stop 与 missing 反例。138 份引擎文件对照源码有 40 份只差换行，其余一致。次日回读 15 份命令输出和 11 份摘要，另行校验配套视频附件。未重问模型或启动工程。源码 SHA-256 为 7264ed129dcbddb796ef0387af4d11dca5e486eeaeadb0d3d399850b9287ef9a。

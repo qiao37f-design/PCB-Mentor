@@ -7,6 +7,7 @@ from pathlib import Path
 from src.eda.client import Refusal, check, clone, load, manifest, plain, save
 from src.eda.flow import describe, inspect_copy
 from src.geometry.contact import connectivity, rectangle
+from src.geometry.drill import file_view
 from src.optimization.gate import signature
 from src.pcb.actions import apply, candidate, policy, rules, validate
 from src.schematic.nets import extract, parse_pads
@@ -162,11 +163,86 @@ def _copper(board):
             for k, v in board.items() if k not in ("pads", "drc")}
 
 
-def _review(source, files, tree, sch, board, plan, folder):
+def _packages(index):
+    # file_view 从 API 标成有孔的引脚出发。反查封装的每个焊盘，才能发现 API 漏孔、重号及偏心孔。
+    docs = list(plain(index).parent.rglob("*.epcb2"))
+    check(len(docs) == 1, "无法唯一确定封装来源")
+    parts = {}
+    pads = None
+    with plain(docs[0]).open(encoding="utf-8-sig") as stream:
+        for line in stream:
+            if "||" not in line or not line.rstrip().endswith("|"):
+                continue
+            head, raw = line.rstrip()[:-1].split("||", 1)
+            kind = json.loads(head)["type"]
+            if kind == "DOCHEAD":
+                doc = json.loads(raw)
+                pads = None
+                if doc["docType"] == "FOOTPRINT":
+                    fp = doc["uuid"]
+                    check(fp and fp not in parts, "封装来源重复或缺失")
+                    parts[fp] = pads = {}
+            elif kind == "PAD" and pads is not None:
+                data = json.loads(raw)
+                number = str(data["num"])
+                check(number and number not in pads, "同一封装出现重复焊盘")
+                pads[number] = data
+    return parts
+
+
+def _drills(index, board):
+    try:
+        packages = _packages(index)
+        checked, readings = file_view(index, board)
+        records = {r["pin"]: r for r in readings}
+        check(len(records) == len(readings), "引脚孔径记录重复")
+        seen = set()
+        for part, copy in zip(board["components"], checked["components"], strict=True):
+            fp = part["footprint"]["uuid"]
+            pads = packages[fp]
+            check(set(pads) == {p["n"] for p in part["pads"]}, "封装与编辑器引脚不完全对应")
+            for pin, target in zip(part["pads"], copy["pads"], strict=True):
+                label = part["ref"] + "." + pin["n"]
+                original = pin["drill"]
+                data = pads[pin["n"]]
+                hole = data["hole"]
+                if original is None and hole is None:
+                    check(pin["layer"] == data["layerId"] == 1, "非顶层焊盘缺少钻孔信息")
+                    continue
+                check(pin["layer"] == data["layerId"] == 12 and pin["plated"] is data["plated"] is True
+                      and data["padOffsetX"] == data["padOffsetY"] == 0
+                      and isinstance(original, list) and len(original) == 3 and original[0] == "ROUND"
+                      and all(_positive(x) for x in original[1:]) and original[1] == original[2]
+                      and hole and hole["holeType"] == "ROUND" and _positive(hole["width"])
+                      and _positive(hole["height"]) and hole["width"] == hole["height"],
+                      "无法确认两份同心金属化圆孔读数 " + label)
+                row = records[label]
+                diameter = max(original[1], hole["width"])
+                shape = data["defaultPad"]
+                check(row["api_raw"] == original and row["library_mil"] == hole["width"]
+                      and target["drill"] == ["ROUND", hole["width"], hole["height"]]
+                      and diameter < min(*pin["shape"][1:3], shape["width"], shape["height"])
+                      and tuple(row["position_mil"]) not in seen, "孔重叠、越出焊盘或复核不一致 " + label)
+                seen.add(tuple(row["position_mil"]))
+                row["checked_mil"] = diameter
+                target["drill"] = ["ROUND", diameter, diameter]
+        check(len(seen) == len(readings), "存在未能对应的钻孔")
+        return checked, sorted(readings, key=lambda row: row["pin"])
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, OverflowError) as exc:
+        raise Refusal("无法从独立副本唯一核对全部封装孔，停止布线") from exc
+
+
+def _notes(drills):
+    return [f"{r['pin']} 接口 {r['api_raw'][1]} mil，封装 {r['library_mil']} mil，"
+            f"按较大孔径 {r['checked_mil']} mil 检查。制板前另核钻孔表。"
+            for r in drills if r["api_raw"][1] != r["library_mil"]]
+
+
+def _review(source, files, tree, sch, board, plan, folder, drills):
     data = dict(plan, stage="preview", verified=False, total=len(board["nets"]),
                 drc=len(board["drc"]["issues"]), source_digest=_digest(files),
                 origin=_digest(str(source)), preview_folder=_digest(str(folder)),
-                drawing_digest=_drawing(sch, board, tree))
+                drawing_digest=_drawing(sch, board, tree), drill_digest=_digest(drills), drill_notes=_notes(drills))
     return dict(data, review_digest=_digest(data))
 
 
@@ -174,8 +250,10 @@ def preview(cli, index, *, assist=False, obstacles=()):
     source, out, files = _start(cli, index)
     inspect_copy(cli, source)
     sch, board = load(out / "sch.json"), load(out / "pcb.json")
-    plan = dry_plan(sch, board, assist=assist, obstacles=obstacles)
-    data = _review(source, files, load(out / "tree.json"), sch, board, plan, out)
+    checked, drills = _drills(out / "design" / source.stem / source.name, board)
+    save(out / "drills.json", drills)
+    plan = dry_plan(sch, checked, assist=assist, obstacles=obstacles)
+    data = _review(source, files, load(out / "tree.json"), sch, board, plan, out, drills)
     cli.check_closed(source)
     check(files == manifest(source.parent) == load(out / "source-hashes.json")["before"]
           == manifest(out / "design" / source.stem), "只读检查期间原件或副本发生变化")
@@ -206,6 +284,8 @@ def _approval(approved, expected, source, out, files):
               and envelope["stage"] == "preview", "提案或原工程已变化，请重新预览")
         # 审批必须来自完整预览，独立拷贝一份 JSON 不能成为第二次执行许可。
         folder = path.parent
+        check("drill_digest" in envelope and _digest(load(plain(folder / "drills.json"))) == envelope["drill_digest"],
+              "缺少有效封装孔径复核记录，请重新预览")
         sch, board = load(plain(folder / "sch.json")), load(plain(folder / "pcb.json"))
         tree, hashes = load(plain(folder / "tree.json")), load(plain(folder / "source-hashes.json"))
         check(hashes["before"] == hashes["after"] == files
@@ -239,12 +319,21 @@ def execute(cli, index, approved, *, proposal_sha256=None):
     check(not marker.exists(), "此提案已经进入写入流程，请先回读原任务，禁止重发")
     receipts = []
     plan = {}
+    before = None
+
+    def checked_board(index, raw, prefix):
+        checked, drills = _drills(index, raw)
+        save(out / (prefix + "-drills.json"), drills)
+        check(_digest(drills) == envelope["drill_digest"], "原始钻孔读数或封装孔变化，停止交付")
+        return checked, drills
 
     def build(win, board, root):
+        nonlocal before
         sch = load(root / "before-sch.json")
         check(spec == _spec(sch, board), "写前器件或网络变化")
-        plan.update(dry_plan(sch, board, assist=envelope["summary"]["assist"], obstacles=envelope["obstacles"]))
-        current = _review(source, files, load(root / "tree.json"), sch, board, plan, path.parent)
+        before, drills = checked_board(win.index, board, "before")
+        plan.update(dry_plan(sch, before, assist=envelope["summary"]["assist"], obstacles=envelope["obstacles"]))
+        current = _review(source, files, load(root / "tree.json"), sch, board, plan, path.parent, drills)
         check(review == current["review_digest"], "重新生成的走线、规则或图纸与批准内容不同")
         access = policy(board, nets=plan["nets"], kinds=["line"])
         save(root / "operations.json", dict(review_digest=review, access=access, ops=plan["ops"]))
@@ -263,10 +352,13 @@ def execute(cli, index, approved, *, proposal_sha256=None):
         receipts.extend(r["id"] for r in receipt["results"])
         actual = win.step("pcb")
         save(root / "written.json", actual)
-        _check_after(board, actual, spec, plan, receipts)
+        written, _ = checked_board(win.index, actual, "written")
+        _check_after(before, written, spec, plan, receipts)
 
     design, reopened = candidate(cli, source, spec, build, expected_source=files)
-    before, saved = load(out / "before-pcb.json"), load(out / "saved.json")
+    # candidate 已逐文件核对保存与重开后的副本字节相同，分别用各次 API 原值复核同一份封装。
+    saved, _ = checked_board(design, load(out / "saved.json"), "saved")
+    reopened, _ = checked_board(design, reopened, "re")
     schematic = load(out / "re-sch.json")
     check(_schematic(schematic) == _schematic(load(out / "before-sch.json"))
           and _spec(schematic, reopened) == spec, "保存重开后原理图或物料发生变化")
@@ -284,6 +376,7 @@ def execute(cli, index, approved, *, proposal_sha256=None):
     result = dict(stage="reopened", verified=True, accepted=True, nets=plan["nets"], summary=plan["summary"],
                   connected=physical["matched"], total=physical["total"], drc=len(reopened["drc"]["issues"]),
                   source_digest=envelope["source_digest"], review_digest=review, proposal_sha256=digest,
+                  drill_digest=envelope["drill_digest"], drill_notes=envelope["drill_notes"],
                   editable=editable.relative_to(out).as_posix())
     save(out / "wire-result.json", result)
     return result

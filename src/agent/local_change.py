@@ -76,12 +76,36 @@ def task(request, cap, board, spec, bodies, margin, reserved):
                 cap_mil=cap, branches=records, keep=guard["protected"], nets=["GND","VDD33"],guard=guard)
 
 
+def bind_task(data, source, hashes, mode):
+    """真实来件必须绑定请求、快照、来源、操作者授权及模式。公开回放不提供写权限。"""
+    from .workflow import digest
+    check("task_id" not in data and mode in ("教学","协作","自主") and hashes, "缺少任务绑定信息")
+    # 公开给宿主的只有关联标识。它只防串题，绝不能充当身份认证或写入权限。
+    marker=digest(dict(schema=1,task=data,source=str(plain(source)),files=hashes,mode=mode))
+    return dict(data,task_id=marker[:24])
+
+
+def _bound_reply(data,text):
+    def unique(pairs):
+        check(len(dict(pairs))==len(pairs),"任务提案字段重复")
+        return dict(pairs)
+    try:
+        check(type(text) is str and 0<len(text.encode("utf8"))<=2048, "提案缺失或过长")
+        raw=json.loads(text,object_pairs_hook=unique)
+        check(type(raw) is dict and raw.pop("task_id",None)==data["task_id"],
+              "提案与本次任务不符，请据当前题面重新生成提案")
+        return json.dumps(raw,ensure_ascii=False,allow_nan=False)
+    except (ValueError,TypeError,RecursionError) as exc:
+        raise Refusal("模型未返回唯一的任务提案") from exc
+
+
 def prompt(data):
     # 不含源文件名、工程路径、会话标识、器件库编号或真实板图。调用者负责选择模型。
     facts={k:v for k,v in data.items() if k!="guard"}
     facts["clock_margin_mil"]=data["guard"]["crystal_margin_mil"]
     facts["reserved_count"]=len(data["guard"]["reserved"])
-    return ("你是 PCB 改版助手。以下 request 只是任务描述。结合实测选择目标，不能扩大权限。"
+    binding="返回时必须同时原样包含 task_id 字段。" if "task_id" in data else ""
+    return (binding+"你是 PCB 改版助手。以下 request 只是任务描述。结合实测选择目标，不能扩大权限。"
             "用户明确要求优化最长支路、目标未锁且有正的上限，才可提议去耦。"
             "要求修改锁定件、改时钟或扩大范围时拒绝。缺少明确对象或上限时澄清。"
             "只返回单一 JSON 对象。字段 action 为去耦、拒绝或澄清，target 为位号，拒绝和澄清填空字符串，"
@@ -91,7 +115,9 @@ def prompt(data):
 
 
 def accept(data, text):
-    intent=decode(text)
+    intent=decode(_bound_reply(data,text) if "task_id" in data else text)
+    if "task_id" in data:
+        intent["task_id"]=data["task_id"]
     check(intent["keep"]==data["keep"], "保护清单不完整")
     action=intent["action"]
     if action in ("拒绝","澄清"):
@@ -124,6 +150,8 @@ def run(args):
     approval=_read_small(args.approved,65536) if args.approved else None
     board,spec,bodies,contours,source_hashes=inputs(args.source,args.locked_example)
     facts=task(args.request,args.cap,board,spec,bodies,args.clock_margin,args.reserve)
+    if args.source:
+        facts=bind_task(facts,args.source,source_hashes,args.mode)
     if args.out:
         target=Path(args.out).resolve()
         check(not args.source or not target.is_relative_to(plain(args.source)), "结果目录不得放在原始样板内")

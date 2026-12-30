@@ -7,7 +7,7 @@ from types import SimpleNamespace
 from unittest import TestCase
 from unittest.mock import patch
 
-from src.agent.local_change import task, inputs, accept, run, prompt
+from src.agent.local_change import task, inputs, accept, run, prompt, bind_task
 from src.eda.client import Refusal, load
 from src.optimization.local_contract import preview, recheck, _trial
 
@@ -97,6 +97,48 @@ class ChangeTests(TestCase):
             accept(d,answer(d))
         self.assertEqual(accept(d,answer(d,action="拒绝",nets=[],target="",limit_mil=0))["action"],"拒绝")
 
+    def test_different_request_scope_path_or_mode_rejects(self):
+        with TemporaryDirectory() as temp:
+            path=Path(temp)
+            src=path/"one"
+            src.mkdir()
+            other=path/"two"
+            other.mkdir()
+            a=bind_task(self.data(),src,self.snapshot,"自主")
+            response=answer(a,task_id=a["task_id"])
+            self.assertEqual(accept(a,response)["target"],"C1")
+            self.assertIn(a["task_id"],prompt(a))
+            self.assertNotIn(str(src),prompt(a))
+            for invalid in (answer(a),response.replace(a["task_id"],"other"),
+                            '{"task_id":"wrong",'+response[1:]):
+                with self.assertRaises(Refusal):
+                    accept(a,invalid)
+            for args in ((dict(self.data(),request="查看上次结果"),src,self.snapshot,"自主"),
+                         (self.data(margin=20),src,self.snapshot,"自主"),
+                         (self.data(regions=[BOX]),src,self.snapshot,"自主"),
+                         (self.data(),other,self.snapshot,"自主"),
+                         (self.data(),src,{"new":"sample"},"自主"),
+                         (self.data(),src,self.snapshot,"协作")):
+                with self.assertRaises(Refusal):
+                    accept(bind_task(*args),response)
+
+    def test_autonomous_stale_answer_stops_before_connection(self):
+        with TemporaryDirectory() as temp:
+            root=Path(temp)
+            src=root/"source"
+            src.mkdir()
+            d=bind_task(self.data(),src,self.snapshot,"自主")
+            a=SimpleNamespace(request="这次只查看，不要动板",cap=190,clock_margin=14,reserve=[],
+               source=src,mode="自主",intent=root/"intent.json",locked_example=False,
+               apply=True,approved=None,out=root/"result")
+            a.intent.write_text(answer(d,task_id=d["task_id"]),encoding="utf8")
+            with patch("src.agent.local_change.inputs",return_value=(self.b,self.spec,self.hulls,self.labels,self.snapshot)), \
+                 patch("src.agent.local_change.Client") as editor, patch("builtins.print"):
+                with self.assertRaisesRegex(Refusal,"任务不符"):
+                    run(a)
+                editor.assert_not_called()
+            self.assertFalse(load(a.out/"stopped.json")["editor_started"])
+
     def test_stale_or_empty_review_never_starts_editor(self):
         with TemporaryDirectory() as tmp:
             root=Path(tmp)
@@ -104,7 +146,8 @@ class ChangeTests(TestCase):
                source=root/"source",mode="协作",intent=root/"intent.json",locked_example=False,
                apply=False,approved=None,out=root/"preview")
             a.source.mkdir()
-            a.intent.write_text(answer(self.data()),encoding="utf8")
+            d=bind_task(self.data(cap=190,regions=[BOX]),a.source,self.snapshot,"协作")
+            a.intent.write_text(answer(d,task_id=d["task_id"]),encoding="utf8")
             with patch("src.agent.local_change.inputs",return_value=(self.b,self.spec,self.hulls,self.labels,self.snapshot)), \
                  patch("src.agent.local_change.Client") as editor:
                 with patch("builtins.print"):
@@ -112,6 +155,8 @@ class ChangeTests(TestCase):
                 a.approved=a.out/"proposal.json"
                 a.apply=True
                 a.clock_margin=15
+                changed=bind_task(self.data(cap=190,margin=15,regions=[BOX]),a.source,self.snapshot,"协作")
+                a.intent.write_text(answer(changed,task_id=changed["task_id"]),encoding="utf8")
                 a.out=root/"attempt"
                 with self.assertRaises(Refusal),patch("builtins.print"):
                     run(a)

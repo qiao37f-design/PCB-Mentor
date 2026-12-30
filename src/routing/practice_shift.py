@@ -5,7 +5,7 @@ from math import dist
 
 from src.eda.client import Refusal, check
 from src.geometry.contact import Copper, EPS
-from src.inspection.differential import gap_hits, inspect, match_drc, signed_delta
+from src.inspection.differential import distance, gap_hits, inspect, match_drc, signed_delta
 from src.pcb.actions import by_ref, pins, policy, trim, validate
 from src.routing.local_geometry import number
 from src.routing.practice_geometry import Field
@@ -37,7 +37,7 @@ def _forward(old, new):
     return direction is not None and _line(old)[:2] == direction[:2] and dist(new["start"], new["end"]) > EPS
 
 
-def _moves(group, affected, fixed, radius):
+def _moves(group, affected, fixed, radius, scale):
     # 以实际端点找邻线。分支点、落孔处和焊盘内拐点都不能当作自由折点。
     ends = defaultdict(list)
     for item in group:
@@ -66,8 +66,8 @@ def _moves(group, affected, fixed, radius):
         ids = {s["id"] for s in triple}
         if len(ids) != 3 or not ids & affected:
             continue
-        for amount in range(1, radius+1):
-            for offset in (amount, -amount):
+        for amount in range(1, radius*scale+1):
+            for offset in (amount/scale, -amount/scale):
                 moved = (*trace[:2], trace[2]+offset)
                 a, b = _join(_line(left), moved), _join(_line(right), moved)
                 if a is None or b is None:
@@ -77,7 +77,7 @@ def _moves(group, affected, fixed, radius):
                     yield {s["id"]:s for s in changed}
 
 
-def _landings(group, affected, fixed, radius, allowed):
+def _landings(group, affected, fixed, radius, allowed, scale):
     """许可焊盘内的落点须完全容纳线端，中心偏差最多为半线宽。"""
     if not allowed:
         return
@@ -113,9 +113,10 @@ def _landings(group, affected, fixed, radius, allowed):
             if t[k] != vertex or t["locked"] or not _line(t):
                 continue
             a, b, _ = _line(s)
-            for dx, dy in ((dx,dy) for dx in range(-radius,radius+1) for dy in range(-radius,radius+1)
-                           if 0 < dx*dx + dy*dy <= radius*radius):
-                q = [point[0]+dx, point[1]+dy]
+            steps = radius * scale
+            for dx, dy in ((dx,dy) for dx in range(-steps,steps+1) for dy in range(-steps,steps+1)
+                           if 0 < dx*dx + dy*dy <= steps*steps):
+                q = [point[0]+dx/scale, point[1]+dy/scale]
                 if not inside(q) or dist(q,center) > r + EPS:
                     continue
                 bend = _join((a,b,a*q[0]+b*q[1]), _line(t))
@@ -145,7 +146,8 @@ def _displacement(start, now):
     return max(dist(start[s["id"]][k], s[k]) for s in now for k in ("start", "end"))
 
 
-def _solve(board, nets, pair, rule, blocks, radius, skew, series, allowed):
+def _solve(board, nets, pair, rule, blocks, radius, skew, series, allowed, margin):
+    scale = 2 if margin else 1
     p, m = pair["positiveNet"], pair["negativeNet"]
     source = [s for s in board["lines"] if s["net"] in (p, m)]
     others = [s for s in board["lines"] if s["net"] not in (p, m)]
@@ -159,8 +161,8 @@ def _solve(board, nets, pair, rule, blocks, radius, skew, series, allowed):
         search = {}
         for current, hits in states:
             targets = {h[k] for h in hits for k in ("positive","negative")}
-            for update in chain(_moves(current, targets, field, radius),
-                                _landings(current, targets, field, radius, allowed)):
+            for update in chain(_moves(current, targets, field, radius, scale),
+                                _landings(current, targets, field, radius, allowed, scale)):
                 tested += 1
                 lines = [update.get(s["id"], s) for s in current]
                 motion = _displacement(before, lines)
@@ -178,7 +180,11 @@ def _solve(board, nets, pair, rule, blocks, radius, skew, series, allowed):
                 key = tuple((k, tuple(s["start"]), tuple(s["end"])) for k, s in sorted(edits.items()))
                 if key in search or not _local_ok(field, geometry, lines, edits, blocks):
                     continue
-                score = (len(gaps), len(edits), round(motion, 7), round(worst, 7), key)
+                # 先保留更多原线。只对违规位置争取明确要求的额外余量，不得为此放宽硬净距。
+                by_id = {s["id"]:s for s in lines}
+                short = sum(distance(by_id[h["positive"]],by_id[h["negative"]]) < rule["gap"]+margin-EPS
+                            for h in pair["hits"]) if margin else 0
+                score = (len(gaps),len(edits),short,round(motion,7),round(worst,7),key)
                 search[key] = score, lines, [dict(positive=x,negative=y) for x,y,_ in gaps]
         if not search:
             break
@@ -186,15 +192,18 @@ def _solve(board, nets, pair, rule, blocks, radius, skew, series, allowed):
         best, chosen, rest = pool[0]
         if not rest:
             return ({s["id"]:s for s in chosen if s != before[s["id"]]},
-                    dict(name=pair["name"], tested=tested, moved=best[1], motion_mil=best[2], worst_mil=best[3]))
+                    dict(name=pair["name"], tested=tested, moved=best[1], under_goal=best[2],
+                         motion_mil=best[3], worst_mil=best[4]))
         states = [(rows, gaps) for _, rows, gaps in pool[:10]]
     raise Refusal("限定范围内未找到合法的局部改法 " + pair["name"])
 
 
-def propose(board, nets, config, *, zones, skew_mil, series=(), radius=9, allow_landings=()):
+def propose(board, nets, config, *, zones, skew_mil, series=(), radius=9, allow_landings=(), margin_mil=0):
     """输入经 Field 适配的走线视图。面铜、禁区和受保护路径由调用端核验后显式传入。"""
     check(type(radius) is int and 1 <= radius <= 12 and number(skew_mil) and skew_mil > 0,
           "调整幅度或长度目标无效")
+    check(number(margin_mil) and 0 <= margin_mil <= 1 and (not margin_mil or radius <= 4),
+          "附加余量只适合小范围局部试走")
     field = Field(board, nets, None, ())
     check(type(zones) in (list,tuple) and len(zones) <= 256 and
           all(isinstance(z,Copper) and z.layers and z.layers <= field.active and
@@ -223,7 +232,7 @@ def propose(board, nets, config, *, zones, skew_mil, series=(), radius=9, allow_
         mate = mates.get(name)
         offset = pairs[mate]["signed_mil"] if mate else 0
         updates, progress = _solve(current, nets, pair, initial["limit_mil"], zones, radius, skew_mil,
-                                   offset, allow_landings)
+                                   offset, allow_landings, margin_mil)
         changed.update(updates)
         steps.append(progress)
         current["lines"] = [changed.get(s["id"], s) for s in board["lines"]]

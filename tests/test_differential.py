@@ -136,6 +136,19 @@ class DifferentialTests(TestCase):
         self.assertEqual(result["policy"]["nets"],["P"])
         self.assertEqual((pad["pads"][0]["x"],pad["pads"][0]["y"]),(300,400))
 
+    def test_optional_margin_keeps_hard_rules_and_scope(self):
+        board=pair_board()
+        solution=propose(board,ledger(board),config(),zones=[],skew_mil=5,radius=3,margin_mil=.25)
+        self.assertEqual(solution["steps"][0]["motion_mil"],2.5)
+        self.assertEqual(solution["steps"][0]["under_goal"],0)
+        self.assertEqual(len(solution["ops"]),3)
+        self.assertEqual(solution["predicted"]["issues"],0)
+        self.assertEqual(solution["predicted"]["limit_mil"],limits(config()))
+        self.assertEqual(solution["before"]["limit_mil"],limits(config()))
+        for extra in (-.2,1.25,True,float("nan")):
+            with self.assertRaises(Refusal):
+                propose(board,ledger(board),config(),zones=[],skew_mil=5,radius=3,margin_mil=extra)
+
     def test_refuse_stale_or_unfixable(self):
         for mutate in (lambda b:b["drc"]["issues"].pop(),
                        lambda b:b["drc"]["issues"][0].update(rule="other"),

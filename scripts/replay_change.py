@@ -30,7 +30,23 @@ def _answers(data, case_ids):
     return result
 
 
-def replay(base):
+def _inline(argv):
+    """双击复验不必启动八个解释器。仍逐题经过公开参数解析、权限和几何检查。"""
+    from contextlib import redirect_stdout
+    from io import StringIO
+    from src.agent.local_change import register, run
+    parser=argparse.ArgumentParser(allow_abbrev=False)
+    parser.add_argument("--out", type=Path, required=True)
+    register(parser.add_subparsers(dest="action",required=True))
+    args=parser.parse_args(argv)
+    check(args.action=="change" and not args.apply and not args.source and not args.approved,
+          "离线样板禁止连接实际工程或申请操作")
+    with redirect_stdout(StringIO()):
+        result=run(args)
+    check(result["executed"] is False,"回放不能编辑工程")
+
+
+def replay(base, *, inline=False):
     fixture=load(ROOT/"reports/agent_change/answers.json")
     check(fixture["schema"]==1 and len(fixture["cases"])==4, "同题记录格式不符")
     questions={}
@@ -56,7 +72,7 @@ def replay(base):
             intent=out/(key+".json")
             save(intent,answers[key])
             # 复用公开入口的权限与输出约定，禁止绕过宿主提案直接拼操作。
-            call=[sys.executable,"-B","-X","utf8","mentor.py","--out",str(out/key),
+            call=["--out",str(out/key),
                   "change","--request",row["request"],"--clock-margin",str(row["clock_margin"]),
                   "--intent",str(intent)]
             if row["cap"] is not None:
@@ -65,8 +81,12 @@ def replay(base):
                 call.append("--locked-example")
             for box in row["reserve"]:
                 call.extend(["--reserve",*map(str,box)])
-            run=subprocess.run(call,capture_output=True,encoding="utf8",cwd=ROOT,timeout=60)
-            check(run.returncode==0, "同题复核失败 "+key+" "+run.stderr[:180])
+            if inline:
+                _inline(call)
+            else:
+                run=subprocess.run([sys.executable,"-B","-X","utf8","mentor.py",*call],
+                                   capture_output=True,encoding="utf8",cwd=ROOT,timeout=60)
+                check(run.returncode==0, "同题复核失败 "+key+" "+run.stderr[:180])
             result=load(out/key/"result.json")
             check(result.get("executed") is False and not (out/key/"executed").exists(), "回放不得启动写入")
             answer=decode(intent.read_text("utf8"))
@@ -79,6 +99,8 @@ def replay(base):
               [r["movement"] for r in observed]==[144,None,None,85] and
               [r["reduction"] for r in observed]==[7.3152,None,None,4.318],"关键决策或几何变化")
         evidence[name]=observed
+        if inline:
+            print(vendor["model"],"已核对 4/4 条历史答复。",flush=True)
     check(set(evidence)=={"astra","gemini"},"模型复验不完整")
     report=dict(source=fixture["commit"],results=evidence,model_requests=0,edits=0)
     save(base/"summary.json",report)
@@ -101,11 +123,12 @@ def main():
             check(plain(out.parent).is_relative_to(root) and out.name not in ("",".",".."), "使用 runs 下的新目录")
             out.mkdir(exist_ok=False)
         print("本次只读复验",out,flush=True)
-        r=replay(plain(out))
+        r=replay(plain(out),inline=args.receipts)
         print("同版主辅模型各 4 题与本机复算一致。额外在线调用 0 次，工程写入 0 次。",r["source"][:7])
         print("装配预留区限制到 144 mil，锁定件拒绝，模糊请求先澄清，另一个任务限制到 85 mil。")
         if args.receipts:
             from scripts.verify_agent_receipts import audit
+            print("正在核对两次实机保存、重开与制造记录。",flush=True)
             actual=audit()
             save(out/"receipts.json",actual)
             print("另核两次已保存的嘉立创实机回执，均为 9/9 网络连通，原生 DRC 0→0。")

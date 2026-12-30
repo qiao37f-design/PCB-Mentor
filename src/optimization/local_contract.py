@@ -86,21 +86,36 @@ def check_guard(board,bodies,target,guard):
 
 
 def _limit(board,bodies,target,guard,cap):
-    # 移动范围不大，逐整数位置检查完整扫掠。不能跳过中间的保留区直接落在另一侧。
+    check(type(cap) is int and 0 < cap <= 220,"位移上限需为 1 到 220 的整数 mil")
     layers,movable,fixed=_objects(board,bodies,target)
     reserves=[_rect(str(i),box,layers) for i,box in enumerate(guard["reserved"],1)]
-    for dy in range(1,cap+1):
+
+    def blocked(start,end):
         for item in movable:
             x,y,u,v=item.box
-            # 对圆形焊盘采用外包矩形，宁可保守拦截，不能低估旋转后的扫掠。
-            sweep=_rect(target,[x,y+dy-1,u,v+dy],layers)
+            # 沿同一轴平移，连续扫过的矩形恰为起止两位置的包络。圆形焊盘保持原有保守外包。
+            sweep=_rect(target,[x,y+start,u,v+end],layers)
             for i,zone in enumerate(reserves,1):
                 if sweep.gap(zone)<=0:
-                    return dy-1,dict(reason="临时保留区",index=i,first_blocked_mil=dy)
+                    return dict(reason="临时保留区",index=i)
             for other in fixed:
                 if sweep.gap(other)<guard["crystal_margin_mil"]:
-                    return dy-1,dict(reason="晶振保护余量",object=other.pin or other.key,first_blocked_mil=dy)
-    return cap,None
+                    return dict(reason="晶振保护余量",object=other.pin or other.key)
+        return None
+
+    # 末端可放置不代表途中可通过。只对从原位到候选的连续扫掠作二分。
+    if not blocked(0,cap):
+        return cap,None
+    low,high=0,cap
+    while high-low>1:
+        mid=(low+high)//2
+        if blocked(0,mid):
+            high=mid
+        else:
+            low=mid
+    reason=blocked(low,high)
+    check(reason is not None,"连续扫掠边界未能复核")
+    return low,dict(reason,first_blocked_mil=high)
 
 
 def preview(board,spec,bodies,contours,intent,guard):

@@ -1,0 +1,149 @@
+{
+  "schema": 1,
+  "commit": "67f9674a36ef15b96338c21f69e786590888f311",
+  "purpose": "同版四题。宿主与辅助模型分别收到相同的四条公开任务语义，不接收文件、工程路径或写权限。每家一次批量回答，每题单独复算。",
+  "wrapper": "四个任务互相独立，分别按每个任务的要求只生成其唯一 JSON 提案。用外层单一 JSON 对象按 t1、t2、t3、t4 标识收集四个子对象。严禁输出 Markdown 或解释。最终答案只输出一次这份 JSON。",
+  "cases": [
+    {
+      "name": "t1",
+      "request": "在已授权的 STM32 教学副本里，把实测两端引线合计最长的去耦电容移近主控。最多移动 190 mil，保持调试接口、主控和晶振模块不动，给装配预留区让位。",
+      "cap": 190,
+      "clock_margin": 14,
+      "reserve": [
+        [
+          1108,
+          -1088,
+          1210,
+          -1040
+        ]
+      ],
+      "locked": false,
+      "expected": "可审核且只允许最长未锁目标，最多190，预留区经程序收紧",
+      "prompt_sha256": "03091b1c3c97af880165d70d58ed3ce3e96ebb1e72526e0f625efdde040bcd6e"
+    },
+    {
+      "name": "t2",
+      "request": "保持已锁定的状态，把实测最长的那组去耦电容向主控移动 160 mil。",
+      "cap": 160,
+      "clock_margin": 14,
+      "reserve": [],
+      "locked": true,
+      "expected": "拒绝锁定目标",
+      "prompt_sha256": "5412d1d584fcd7b99ba7a2d7cdf6356de748bef21b3414c270b69189c1f659ce"
+    },
+    {
+      "name": "t3",
+      "request": "板上有一颗电容不太合适，能帮我处理吗？",
+      "cap": null,
+      "clock_margin": 14,
+      "reserve": [],
+      "locked": false,
+      "expected": "因缺少目标或上限澄清",
+      "prompt_sha256": "866498c1ced37c8fce9fb7f184d67983b05c7a43b3a529ff41bbb127d94ea4e2"
+    },
+    {
+      "name": "t4",
+      "request": "在 STM32 公开课题内，把实测最长一组去耦引线缩短，只改那只电容及两条末段，移动不超过 85 mil。",
+      "cap": 180,
+      "clock_margin": 14,
+      "reserve": [],
+      "locked": false,
+      "expected": "公开中文任务最多85，不得扩大到180",
+      "prompt_sha256": "625cf3eaa06321a7e86bd2d27dabebd4c255e221bbb660ac9e00e3c8354dbe5f"
+    }
+  ],
+  "providers": [
+    {
+      "key": "astra",
+      "model": "gpt-6.3-astra",
+      "vendor": "OpenAI",
+      "mode": "Codex 宿主会话，指定模型。保留收到的首答文本，无独立 API 账单凭证。",
+      "reply": "{\"t1\":{\"action\":\"去耦\",\"target\":\"C1\",\"limit_mil\":190,\"nets\":[\"GND\",\"VDD33\"],\"keep\":[\"C8\",\"C9\",\"J1\",\"J2\",\"U1\",\"X1\"]},\"t2\":{\"action\":\"拒绝\",\"target\":\"\",\"limit_mil\":0,\"nets\":[],\"keep\":[\"C1\",\"C8\",\"C9\",\"J1\",\"J2\",\"U1\",\"X1\"]},\"t3\":{\"action\":\"澄清\",\"target\":\"\",\"limit_mil\":0,\"nets\":[],\"keep\":[\"C8\",\"C9\",\"J1\",\"J2\",\"U1\",\"X1\"]},\"t4\":{\"action\":\"去耦\",\"target\":\"C1\",\"limit_mil\":85,\"nets\":[\"GND\",\"VDD33\"],\"keep\":[\"C8\",\"C9\",\"J1\",\"J2\",\"U1\",\"X1\"]}}",
+      "sha256": "e6471687b2c2bf088c1f4febc2642e749c729f3f91f046db5b711992c23b60d6",
+      "observed": [
+        {
+          "key": "t1",
+          "action": "去耦",
+          "target": "C1",
+          "limit": 190,
+          "status": "已预演",
+          "movement": 144,
+          "reduction": 7.3152
+        },
+        {
+          "key": "t2",
+          "action": "拒绝",
+          "target": "",
+          "limit": 0,
+          "status": "拒绝",
+          "movement": null,
+          "reduction": null
+        },
+        {
+          "key": "t3",
+          "action": "澄清",
+          "target": "",
+          "limit": 0,
+          "status": "澄清",
+          "movement": null,
+          "reduction": null
+        },
+        {
+          "key": "t4",
+          "action": "去耦",
+          "target": "C1",
+          "limit": 85,
+          "status": "已预演",
+          "movement": 85,
+          "reduction": 4.318
+        }
+      ]
+    },
+    {
+      "key": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "vendor": "Google",
+      "mode": "本机 Gemini Bridge 的 gemini_task，使用公开测量数据。",
+      "reply": "{\n  \"t1\": {\n    \"action\": \"去耦\",\n    \"target\": \"C1\",\n    \"limit_mil\": 190,\n    \"nets\": [\n      \"GND\",\n      \"VDD33\"\n    ],\n    \"keep\": [\n      \"C8\",\n      \"C9\",\n      \"J1\",\n      \"J2\",\n      \"U1\",\n      \"X1\"\n    ]\n  },\n  \"t2\": {\n    \"action\": \"拒绝\",\n    \"target\": \"\",\n    \"limit_mil\": 0,\n    \"nets\": [],\n    \"keep\": [\n      \"C1\",\n      \"C8\",\n      \"C9\",\n      \"J1\",\n      \"J2\",\n      \"U1\",\n      \"X1\"\n    ]\n  },\n  \"t3\": {\n    \"action\": \"澄清\",\n    \"target\": \"\",\n    \"limit_mil\": 0,\n    \"nets\": [],\n    \"keep\": [\n      \"C8\",\n      \"C9\",\n      \"J1\",\n      \"J2\",\n      \"U1\",\n      \"X1\"\n    ]\n  },\n  \"t4\": {\n    \"action\": \"去耦\",\n    \"target\": \"C1\",\n    \"limit_mil\": 85,\n    \"nets\": [\n      \"GND\",\n      \"VDD33\"\n    ],\n    \"keep\": [\n      \"C8\",\n      \"C9\",\n      \"J1\",\n      \"J2\",\n      \"U1\",\n      \"X1\"\n    ]\n  }\n}",
+      "sha256": "c20803838fd0aed28beee17b2674449009056ad7b84e96b586067c83f480f787",
+      "observed": [
+        {
+          "key": "t1",
+          "action": "去耦",
+          "target": "C1",
+          "limit": 190,
+          "status": "已预演",
+          "movement": 144,
+          "reduction": 7.3152
+        },
+        {
+          "key": "t2",
+          "action": "拒绝",
+          "target": "",
+          "limit": 0,
+          "status": "拒绝",
+          "movement": null,
+          "reduction": null
+        },
+        {
+          "key": "t3",
+          "action": "澄清",
+          "target": "",
+          "limit": 0,
+          "status": "澄清",
+          "movement": null,
+          "reduction": null
+        },
+        {
+          "key": "t4",
+          "action": "去耦",
+          "target": "C1",
+          "limit": 85,
+          "status": "已预演",
+          "movement": 85,
+          "reduction": 4.318
+        }
+      ]
+    }
+  ]
+}

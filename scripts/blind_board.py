@@ -1,5 +1,6 @@
 """本机盲画登记、收据封存与封存后对照。没有网络或编辑器调用。"""
 import argparse
+from collections import Counter
 from datetime import datetime, timezone
 from hashlib import sha256
 import json
@@ -223,11 +224,53 @@ def _metrics(board):
     return result
 
 
-def _inspect(registration, stages, stamp):
+def _physical(board):
+    # 一个逻辑键可以拥有多个铜图元。只有图元 ID 可以作为逐孔核验的身份。
+    physical = {}
+    for c in [*board["components"], {"ref": None, "pads": board.get("standalone", [])}]:
+        for pad in c["pads"]:
+            uid = pad.get("id")
+            check(isinstance(uid, str) and uid.strip() and uid not in physical, "实体焊盘图元标识缺失或重复")
+            label = None if c["ref"] is None else c["ref"] + "." + pad["n"]
+            if pad.get("layer") == 12:
+                check(pad.get("drill"), "通孔焊盘缺少钻孔记录")
+            physical[uid] = (label, pad["net"], bool(pad.get("drill")))
+    check(len(physical) == board["padCount"], "实体焊盘数量与原生读数不符")
+    return physical
+
+
+def _network_report(sch, board, physical):
     from src.schematic.nets import extract, parse_pads
+    counts = Counter(label for label, _, _ in physical.values() if label is not None)
+    repeated = {k: v for k, v in counts.items() if v > 1}
+    report = dict(logical_pins=len(counts), physical_pads=len(physical), repeated=repeated,
+                  schematic_pads=False, board_pads=False, physical_membership=False, copper_verified=False)
+    if repeated:
+        report["review"] = "同号实体焊盘须逐一按图元标识检查每个物理孔的铜连通。网名一致不能证明连通。"
+    try:
+        nets = extract(sch["map"], "pins")
+        rows = [(c["ref"] + "." + p["n"], p["net"]) for c in sch["map"] for p in c["pins"]]
+        expected = dict(rows)
+        check(nets and len(rows) == len(expected) and all(isinstance(v, str) for _,v in rows),
+              "原理图逻辑引脚缺失或重复")
+        report["physical_membership"] = (set(counts) == set(expected) and
+            all(label is not None and net == expected[label] for label,net,_ in physical.values()))
+    except (Refusal, KeyError, TypeError, AttributeError):
+        return report
+    # 两份 PADS 是逻辑导出，每个接网引脚在每份导出仍须恰好一次，不能对导出内容去重。
+    for name, doc in (("schematic_pads", sch), ("board_pads", board)):
+        try:
+            report[name] = parse_pads(doc["pads"]) == nets
+        except (Refusal, KeyError, TypeError, AttributeError):
+            report[name] = False
+    return report
+
+
+def _inspect(registration, stages, stamp):
     _brief(registration["brief"])
     check(stages, "至少提供一个实机阶段")
     previous = None
+    prior_pads = None
     # 现有编辑器日志只精确到秒。比较时保留同一秒内的任务。
     earliest = _time(registration["registered_at"]).replace(microsecond=0)
     for item in stages:
@@ -249,6 +292,13 @@ def _inspect(registration, stages, stamp):
             check(origin and previous == (identity, origin["before"]), "阶段并非前一成品的同源副本")
         previous = identity, item["actual"]
         metrics = _metrics(board)
+        physical = _physical(board)
+        # 导入、候选写入与重开均应保留所有实体，即使漏掉一孔后逻辑网表仍能完全一致。
+        for name in ("pcb.json", "before-pcb.json", "saved.json"):
+            if name in data:
+                check(_physical(data[name]) == physical, "保存或重开前后焊盘身份、网络或钻孔发生变化")
+        check(prior_pads is None or prior_pads == physical, "前后阶段焊盘身份、网络或钻孔发生变化")
+        prior_pads = physical
     check(earliest <= _time(stamp), "成品回执时间晚于封存")
     issues = []
     if metrics["layers"] != registration["brief"]["layers"]:
@@ -261,14 +311,10 @@ def _inspect(registration, stages, stamp):
         issues.append("原理图检查存在问题")
     if not board["drc"]["pass"] or metrics["drc"]:
         issues.append("原生 PCB 检查未通过")
-    try:
-        nets = extract(sch["map"], "pins")
-        if not nets or not (nets == parse_pads(sch["pads"]) == parse_pads(board["pads"])
-                            == extract(board["components"], "pads")):
-            issues.append("图纸与焊盘网络不一致")
-    except (Refusal, KeyError, TypeError, AttributeError):
-        issues.append("网络证据未能核实")
-    return dict(metrics=metrics, hard_issues=issues, status="partial" if issues else "manual_review",
+    network = _network_report(sch, board, physical)
+    if not all(network[key] for key in ("schematic_pads", "board_pads", "physical_membership")):
+        issues.append("图纸、两份 PADS 或逐颗实体焊盘网络不一致或未能核实")
+    return dict(metrics=metrics, network=network, hard_issues=issues, status="partial" if issues else "manual_review",
                 pending=registration["brief"]["criteria"], stages=len(stages))
 
 
@@ -320,7 +366,6 @@ def verify(seal, seal_sha256=None):
 
 
 def _features(board, other, aligned):
-    from collections import Counter
 
     def components(b):
         return {c["ref"]: c for c in b["components"]}
@@ -340,14 +385,11 @@ def _features(board, other, aligned):
             part(left[ref]) == part(right[ref])]
     result = dict(matched_parts=same, placement=None, pin_networks=None, straight_segments=None)
     if same:
-        sets = []
-        for table in (left, right):
-            points = [(ref, p["n"], p["net"]) for ref in same for p in table[ref]["pads"]]
-            check(len({(r,n) for r,n,_ in points}) == len(points), "引脚身份不唯一")
-            sets.append(set(points))
-        a, b = sets
+        a, b = [Counter((label,net) for label,net,_ in _physical(board_data).values()
+                        if label and label.split(".", 1)[0] in same) for board_data in (board, other)]
         if a and b:
-            result["pin_networks"] = dict(same_labels=len(a & b), own_only=len(a-b), reference_only=len(b-a))
+            result["pin_networks"] = dict(same_labels=sum((a & b).values()), own_only=sum((a-b).values()),
+                                          reference_only=sum((b-a).values()))
     frame = lambda b: [v.get("source") for v in b["frames"]]
     if aligned and frame(board) == frame(other) and frame(board) and all(frame(board)):
         if same:

@@ -65,7 +65,8 @@ class Registration(TestCase):
         save(stage/"re-sch.json", dict(drc=[], map=pins, pads=ledger))
         board = dict(unit="mil", editor="mock", count=layers, layers=[dict(id=i+1) for i in range(layers)],
                      padCount=2, frames=[{}], pads=ledger, lines=[], vias=[], arcs=[], polylines=[],
-                     components=[dict(ref=c["ref"], pads=c["pins"], x=i, y=0, layer=1, rot=0)
+                     components=[dict(ref=c["ref"], pads=[dict(c["pins"][0], id="p"+str(i))],
+                                      x=i, y=0, layer=1, rot=0)
                                  for i,c in enumerate(pins)],
                      drc={"pass":False, "groups":[{"count":1}], "issues":[{"kind":"No Connection"}]})
         save(stage/"re-pcb.json", board)
@@ -163,3 +164,71 @@ class Registration(TestCase):
                 self.assertEqual(result["details"]["straight_segments"]["common"], 1)
             else:
                 self.assertIsNone(result["details"]["placement"])
+
+    def duplicate_pads(self, folder):
+        pcb = folder / "re-pcb.json"
+        data = blind._json(pcb)
+        one = data["components"][0]["pads"][0]
+        one.update(x=1, y=1, layer=12, plated=True, drill=["ROUND", 10, 10])
+        data["components"][0]["pads"].append(dict(one, id="second", y=30))
+        data["padCount"] += 1
+        pcb.write_text(json.dumps(data), encoding="utf8")
+        return data
+
+    def test_each_pad_checked_separately(self):
+        blind.register(self.brief, self.registration)
+        stage = self.stage()
+        self.duplicate_pads(stage)
+        report = blind.seal(self.registration, [stage], self.sealed)
+        network = report["network"]
+        self.assertEqual(network["repeated"], {"J1.1": 2})
+        self.assertEqual((network["logical_pins"], network["physical_pads"]), (2,3))
+        for key in ("schematic_pads", "board_pads", "physical_membership"):
+            self.assertTrue(network[key])
+        self.assertFalse(network["copper_verified"])
+        self.assertIn("物理孔", network["review"])
+        self.assertIn("原生 PCB 检查未通过", report["hard_issues"])
+        self.assertEqual(report, blind.verify(self.sealed))
+
+    def test_wrong_net_on_either_duplicate_never_passes(self):
+        stage = self.stage()
+        sch = blind._json(stage / "re-sch.json")
+        for index in (0,1):
+            for wrong in ("", "B"):
+                data = self.duplicate_pads(self.stage(f"bad{index}{wrong}"))
+                data["components"][0]["pads"][index]["net"] = wrong
+                network = blind._network_report(sch, data, blind._physical(data))
+                self.assertFalse(network["physical_membership"])
+
+    def test_no_deduplication_on_either_export(self):
+        stage = self.stage()
+        for side, key in ((0,"schematic_pads"), (1,"board_pads")):
+            for text in ("J1.1 J1.1", "J9.7"):
+                sch = blind._json(stage / "re-sch.json")
+                data = self.duplicate_pads(self.stage(f"export{side}{len(text)}"))
+                doc = (sch, data)[side]
+                doc["pads"] = doc["pads"].replace("J1.1", text)
+                report = blind._network_report(sch, data, blind._physical(data))
+                self.assertFalse(report[key])
+                self.assertTrue(report["physical_membership"])
+
+    def test_duplicate_identity_and_missing_drill_block_seal(self):
+        blind.register(self.brief, self.registration)
+        for i, change in enumerate(({"id":"p0"}, {"id":""}, {"drill":None})):
+            stage = self.stage(str(i))
+            data = self.duplicate_pads(stage)
+            data["components"][0]["pads"][1].update(change)
+            (stage / "re-pcb.json").write_text(json.dumps(data), encoding="utf8")
+            with self.assertRaises(Refusal):
+                blind.seal(self.registration, [stage], self.sealed)
+
+    def test_missing_physical_pad_even_after_count_changed(self):
+        blind.register(self.brief, self.registration)
+        prior = self.stage("first", layers=2)
+        self.duplicate_pads(prior)
+        last = self.stage("last", prior)
+        with self.assertRaisesRegex(Refusal,"前后阶段焊盘"):
+            blind.seal(self.registration, [prior,last], self.sealed)
+        save(last / "before-pcb.json", blind._json(prior / "re-pcb.json"))
+        with self.assertRaisesRegex(Refusal,"焊盘身份"):
+            blind.seal(self.registration, [last], self.sealed)

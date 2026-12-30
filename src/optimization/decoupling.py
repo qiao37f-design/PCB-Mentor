@@ -121,7 +121,7 @@ def review_plan(source,limit,root):
                 predicted_mm=chosen["predicted_mm"],edits=0)
 
 
-def optimize(cli,source,limit=220,approved=None):
+def optimize(cli,source,limit=220,approved=None,*,guarded=False):
     start=monotonic()
     spec,index,b,base,plan=prepare(source,limit)
     root=cli.output
@@ -129,6 +129,11 @@ def optimize(cli,source,limit=220,approved=None):
     best=plan["chosen"]
     check(best,"无适用方案，保留基准并查看 proposal.json")
     identity=load(source/"design-hashes.json")["reopened"]
+    if guarded:
+        from .local_contract import check_guard
+        check(approved and approved.get("guard") and approved.get("dy_mil")==best["dy_mil"]
+              and check_guard(b,base["bodies"],plan["target"],approved["guard"])==approved.get("clock_before"),
+              "局部保护条件已变化")
     if approved is not None:
         from src.agent.workflow import digest
         check(approved["operations"]==best["ops"] and approved["source_digest"]==digest(identity)
@@ -153,6 +158,9 @@ def optimize(cli,source,limit=220,approved=None):
         actual=measure(after,spec)
         save(root/"paths.json",actual)
         verify_gain(decision,plan,actual)
+        if guarded:
+            from .local_contract import recheck
+            decision["crystal_guard"]=recheck(b,after,base["bodies"],result["bodies"],approved)
         verify_exports(root,path,after,spec)
     except (Refusal,ValueError,OSError,KeyError) as exc:
         decision["reasons"].append("复查失败 "+str(exc))

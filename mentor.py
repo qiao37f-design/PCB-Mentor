@@ -23,6 +23,8 @@ def main():
     register_gemini(sub)
     from src.agent.workflow import register as register_agent
     register_agent(sub)
+    from src.agent.local_change import register as register_change
+    register_change(sub)
     from src.studio.revisions import register as register_revision
     register_revision(sub)
     from src.studio.pathways import register as register_paths
@@ -171,6 +173,9 @@ def main():
         root=fresh_dir(args.out)
         print("本次输出",root,flush=True)
         result=verify(root)
+    elif args.command=="change":
+        from src.agent.local_change import run as run_change
+        result=run_change(args)
     elif args.command=="agent":
         from src.agent.workflow import run as run_agent
         result=run_agent(args)

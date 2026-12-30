@@ -1,0 +1,125 @@
+"""模型只提出语义范围，几何、审批和回退由本机程序独立承担。"""
+from copy import deepcopy
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+from unittest import TestCase
+from unittest.mock import patch
+
+from src.agent.local_change import task, inputs, accept, run, prompt
+from src.eda.client import Refusal, load
+from src.optimization.local_contract import preview, recheck, _trial
+
+REQUEST="请把两端实际引线合计最长的去耦电容靠近主控，移动不超过 190 mil，保持晶体与调试口不变。"
+BOX=[1108,-1088,1210,-1040]
+
+
+def answer(data, **changes):
+    row=dict(action="去耦",target="C1",limit_mil=190,nets=["VDD33","GND"],keep=data["keep"])
+    return json.dumps(dict(row,**changes),ensure_ascii=False)
+
+
+class ChangeTests(TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.b,cls.spec,cls.hulls,cls.labels,cls.snapshot=inputs()
+
+    def data(self, cap=220, margin=14, regions=None):
+        return task(REQUEST,cap,self.b,self.spec,self.hulls,margin,regions or [])
+
+    def plan(self, data):
+        intent=accept(data,answer(data))
+        return preview(self.b,self.spec,self.hulls,self.labels,intent,data["guard"])
+
+    def test_request_only_narrows(self):
+        d=self.data()
+        self.assertEqual(d["cap_mil"],190)
+        self.assertEqual(self.plan(d)["dy_mil"],190)
+        for key in ("id","footprint","libraryUuid","source_path","sessionId","supplier","bodies"):
+            self.assertNotIn('"'+key+'"',prompt(d))
+        self.assertEqual(self.data(cap=100)["cap_mil"],100)
+        with self.assertRaises(Refusal):
+            accept(self.data(cap=100),answer(d))
+
+    def test_full_sweep_and_reopened_geometry(self):
+        old=deepcopy(self.b)
+        p=self.plan(self.data(regions=[BOX]))
+        self.assertEqual(p["dy_mil"],144)
+        self.assertEqual(p["clipped_by"]["first_blocked_mil"],145)
+        self.assertAlmostEqual(p["reduction_mm"],7.3152)
+        future,outline=_trial(self.b,self.hulls,"C1",144)
+        self.assertEqual(recheck(self.b,future,self.hulls,outline,p),p["clock_after"])
+        outline["C9"]=[10,10,30,30]
+        with self.assertRaises(Refusal):
+            recheck(self.b,future,self.hulls,outline,p)
+        self.assertEqual(self.b,old)
+
+    def test_stop_before_narrow_obstacle_even_if_final_pose_clear(self):
+        p=self.plan(self.data(regions=[[1155,-1170,1160,-1169]]))
+        self.assertLess(p["dy_mil"],75)
+        self.assertEqual(p["clipped_by"]["index"],1)
+
+    def test_clock_limit_is_part_of_authorization(self):
+        p=self.plan(self.data(margin=440))
+        self.assertLess(p["dy_mil"],190)
+        self.assertEqual(p["clipped_by"]["reason"],"晶振保护余量")
+        self.assertGreaterEqual(p["clock_after"]["minimum_mil"],440)
+        with self.assertRaises(Refusal):
+            self.plan(self.data(margin=600))
+
+    def test_bad_limits_and_boxes(self):
+        for cap in (True,0,-2,221,3.5):
+            with self.assertRaises(Refusal):
+                self.data(cap)
+        for m in (-1,True,0,float('nan'),float('inf')):
+            with self.assertRaises(Refusal):
+                self.data(margin=m)
+        for r in ([BOX,BOX],[[1,0,8,100]],[[1,1]],[[0,-200,float("nan"),-10]]):
+            with self.assertRaises(Refusal):
+                self.data(regions=r)
+
+    def test_bad_proposals(self):
+        d=self.data()
+        for patch_ in (dict(target="C2"),dict(limit_mil=191),dict(nets=["GND"]),
+                       dict(keep=["U1"]),dict(action="拒绝"),dict(apply=True),dict(limit_mil=True)):
+            with self.assertRaises(Refusal):
+                accept(d,answer(d,**patch_))
+        with self.assertRaises(Refusal):
+            accept(self.data(cap=None),answer(d))
+        self.assertEqual(accept(d,answer(d,action="澄清",nets=[],target="",limit_mil=0))["action"],"澄清")
+
+    def test_locked_rejection_no_writes(self):
+        b,s,h,_,_=inputs(locked=True)
+        d=task(REQUEST,190,b,s,h,14,[])
+        self.assertIn("C1",d["keep"])
+        with self.assertRaises(Refusal):
+            accept(d,answer(d))
+        self.assertEqual(accept(d,answer(d,action="拒绝",nets=[],target="",limit_mil=0))["action"],"拒绝")
+
+    def test_stale_or_empty_review_never_starts_editor(self):
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            a=SimpleNamespace(request=REQUEST,cap=190,clock_margin=14,reserve=[BOX],
+               source=root/"source",mode="协作",intent=root/"intent.json",locked_example=False,
+               apply=False,approved=None,out=root/"preview")
+            a.source.mkdir()
+            a.intent.write_text(answer(self.data()),encoding="utf8")
+            with patch("src.agent.local_change.inputs",return_value=(self.b,self.spec,self.hulls,self.labels,self.snapshot)), \
+                 patch("src.agent.local_change.Client") as editor:
+                with patch("builtins.print"):
+                    run(a)
+                a.approved=a.out/"proposal.json"
+                a.apply=True
+                a.clock_margin=15
+                a.out=root/"attempt"
+                with self.assertRaises(Refusal),patch("builtins.print"):
+                    run(a)
+                self.assertFalse(load(a.out/"stopped.json")["editor_started"])
+                a.clock_margin=14
+                a.out=root/"empty"
+                a.approved=root/"empty.json"
+                a.approved.write_text("  ",encoding="utf8")
+                with self.assertRaises(Refusal):
+                    run(a)
+                editor.assert_not_called()

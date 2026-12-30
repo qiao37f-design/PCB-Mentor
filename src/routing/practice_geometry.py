@@ -1,5 +1,6 @@
 """教学用多层几何。通孔贯穿所有铜层，禁止用单层净距代表孔的安全性。"""
 from collections import defaultdict
+from dataclasses import replace
 from itertools import product
 from math import dist, floor
 
@@ -99,6 +100,7 @@ class Field:
         self.cell = max(100., max(self.gaps.values()), (self.frame[2]-self.frame[0])/64, (self.frame[3]-self.frame[1])/64)
         self.range = max(self.gaps.values())
         self.bins = defaultdict(list)
+        self._profiles(board)
         self.blocks = []
         check(type(obstacles) in (tuple, list) and len(obstacles) <= 128, "最多接受 128 个分层禁行区")
         for i, item in enumerate(obstacles, 1):
@@ -122,12 +124,45 @@ class Field:
         for block in self.blocks:
             self.add(block)
 
+    def _profiles(self, board):
+        # 通用连通器使用原生焊盘外形。净距额外包住接口坐标取整、微小偏心和整个槽孔。
+        self.cover = {}
+        self.drilled = {}
+        parts = pins(board)
+        for obj in self.original:
+            if not obj.pin:
+                continue
+            p = parts[obj.pin]
+            profile = p.get("practice_hole")
+            if profile is None:
+                continue
+            t, w, h = profile["native"]
+            extra = profile["margin"]
+            check(t in ("ROUND", "SLOT") and all(number(v) and v > 0 for v in (w, h, extra))
+                  and obj.hole == min(w, h)/2 and (t == "SLOT" or w == h), "教学孔证据不符 "+obj.pin)
+            x, y = xy(p)
+            if round(p["rot"]/90) % 2:
+                w, h = h, w
+            if t == "SLOT":
+                self.drilled[obj.pin] = Copper(obj.key, obj.net, obj.layers,
+                    (x-w/2-extra, y-h/2-extra), (x+w/2+extra, y+h/2+extra), rect=True)
+            else:
+                self.drilled[obj.pin] = Copper(obj.key, obj.net, obj.layers, (x, y), (x, y), w/2+extra)
+            if obj.rect:
+                self.cover[obj.pin] = replace(obj, a=tuple(v-extra for v in obj.a), b=tuple(v+extra for v in obj.b))
+            else:
+                self.cover[obj.pin] = replace(obj, radius=obj.radius+extra)
+
+    def drill(self, obj):
+        return self.drilled[obj.pin] if obj.pin in self.drilled else hole(obj)
+
     def cells(self, box, extra=0):
         x, y, u, v = box
         return product(range(floor((x-extra)/self.cell), floor((u+extra)/self.cell)+1),
                        range(floor((y-extra)/self.cell), floor((v+extra)/self.cell)+1))
 
     def add(self, obj):
+        obj = self.cover.get(obj.pin, obj)
         for cell in self.cells(obj.box):
             self.bins[cell].append(obj)
 
@@ -141,10 +176,11 @@ class Field:
                         yield old
 
     def problem(self, obj, extra=(), *, original=False):
+        obj = self.cover.get(obj.pin, obj)
         k = kind(obj)
         if edge_gap(self.frame, obj) < self.gaps[k, "Board Outline"]:
             return "铜距板边不足"
-        if obj.hole and edge_gap(self.frame, hole(obj)) < self.gaps["Hole", "Board Outline"]:
+        if obj.hole and edge_gap(self.frame, self.drill(obj)) < self.gaps["Hole", "Board Outline"]:
             return "圆孔距板边不足"
         for old in (*self.nearby(obj), *extra):
             if not old.layers & obj.layers:
@@ -152,8 +188,15 @@ class Field:
             other = kind(old)
             same = obj.net and obj.net == old.net
             # 同网线可在端点引入孔，不能把新过孔叠在同网焊盘或另一孔上。
-            if obj.hole and old.hole and hole(obj).gap(hole(old)) <= 0:
+            if obj.hole and old.hole and self.drill(obj).gap(self.drill(old)) <= 0:
                 return f"钻孔重叠 {old.pin or old.key}"
+            if same and (obj.pin in self.drilled or old.pin in self.drilled):
+                for pad, track in ((obj, old), (old, obj)):
+                    region = self.drilled.get(pad.pin)
+                    if region and region.rect and kind(track) == "Track":
+                        x, y, u, v = region.box
+                        if all(x <= px <= u and y <= py <= v for px, py in (track.a, track.b)):
+                            return "整段线位于长槽孔包络内部，不能证明连通 "+pad.pin
             if same and not ("Via" in (k, other) and "Track" not in (k, other)):
                 if not original and k == other == "Track" and overlap(obj, old):
                     return f"已有同网重叠线段 {old.key}"
@@ -164,7 +207,7 @@ class Field:
                 return (f"层 {sorted(obj.layers & old.layers)} 与 {old.net or '无网'} {old.pin or old.key} "
                         f"净距 {gap:.6f} mil，需 {need:.6f} mil")
             for drilled, copper, copper_kind in ((obj, old, other), (old, obj, k)):
-                if drilled.hole and hole(drilled).gap(copper) < self.gaps["Hole", copper_kind]:
+                if drilled.hole and self.drill(drilled).gap(copper) < self.gaps["Hole", copper_kind]:
                     return "孔与铜净距不足 "+(old.pin or old.key)
         return None
 

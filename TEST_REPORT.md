@@ -44,7 +44,7 @@
 ## 2026-12-19 · V0.2 与 V0.3
 
 - 14:28–14:30，在正式仓库运行 `py -3 -X utf8 mentor.py --out <本机独立验收目录>/layout2 layout <本机独立验收目录>/connect4`，实机退出码 0。检查 R3 锁定、一个闭合板框、两层、三个器件、六个焊盘、四段走线及一个通孔。重开后两网连通、中心线长 18.288 mm，原生无错误，四组连接表均 2/2。七个源文件和备份保持一致。[结果](reports/layout-1219/result.json) · [源摘要](reports/layout-1219/source-hashes.json) · [原生视图](reports/layout-1219/board.png)。
-- 分别运行 `py -3 -X utf8 mentor.py --out reports/review-connected review examples/connected.json` 和对应 open 负例。已连样板返回 0，未布线样板按约定返回 3。两者的网表都匹配，铜图元结果从 0/2 变为 2/2。生成了[通过报告](reports/review-connected/review.md)与[拒绝报告](reports/review-open/review.md)。这是离线复算。
+- 分别运行 `py -3 -X utf8 mentor.py --out reports/review-connected review examples/connected.json` 和对应 open 负例。已连样板返回 0，未布线样板按约定返回 3。两者的网表都匹配，铜图元结果从 0/2 变为 2/2。离线复算的历史快照保留在 11bceeb 的[通过报告](https://github.com/qiao37f-design/PCB-Mentor/blob/11bceebab14829455064fa5777ca7509cf825c03/reports/review-connected/review.md)和[拒绝报告](https://github.com/qiao37f-design/PCB-Mentor/blob/11bceebab14829455064fa5777ca7509cf825c03/reports/review-open/review.md)。新版报告可按[用户手册](docs/用户手册.md)生成。
 - 14:33，故障实验的独立四器件原理图与 PCB 重开通过，初态无走线，8 个断开焊盘。首次器件查询异常，换用完整型号复查后通过，严格核对封装和料号。
 - 19:30，系统冷启动打开空白会话时返回 BRIDGE_NOT_READY，未返回会话 ID，未写工程。检查桥接版本与零活动会话后另开副本。新增预热保护的两条测试为模拟。运行 `py -3 -X utf8 -m unittest discover -s tests`，27 项离线测试全部通过。
 

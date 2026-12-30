@@ -99,7 +99,7 @@ py -3 -X utf8 scripts/smoke_windows.py runs/portable
 
 ## 真实操作与适用范围
 
-- **演示版本**。仓库保留 [115 秒参赛候选演示](reports/guided/PCB-Mentor-rc3.mp4) 与 [对应记录](reports/guided/README.md)，版本为 v1.0.0-rc.3。另有 [早期命令行演示](reports/demo/PCB-Mentor.mp4) 和 [画面来源](reports/demo/README.md)。当前版本操作见上方复现步骤。
+- [134 秒演示与 11bceeb 同版复核资料](https://github.com/qiao37f-design/PCB-Mentor/releases/tag/ai-agent-11bceeb)提供视频、源码与四题复核入口。更早的记录见 [RC3 演示说明](reports/guided/README.md)和[命令行演示说明](reports/demo/README.md)。
 - **工程读数**。实机使用嘉立创 EDA 专业版全离线模式，测试版本 4.1.78。只选已授权、已关闭的独立工程副本。两侧来源摘要保持不变才输出对比结论。量测复用本次读数，编辑后请重读。生成指示板后，附加报告取自成品重开时的记录。缺页可以只读补查，写入状态不明时先核实日志和工程。[实机记录](reports/desktop/README.md)
 - **模型边界**。默认复核历史回答，程序另查对象和权限。[新版同题记录](reports/astra/README.md)采集于 `3865325`，六题结果只适用于当时的题目和范围。[早期拒绝记录](reports/model/README.md)和 [Gemini 两轮记录](reports/gemini/README.md) 保留供对照。在线服务是可选功能。
 - **工程限制**。仅支持文档列出的电路、几何和局部操作。平面长度不计过孔纵深。未验证任意工程自动布通率、实物性能或制造适用性。原生工程、私人报告、运行输出和密钥不随源码提供。

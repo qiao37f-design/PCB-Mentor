@@ -59,6 +59,15 @@ class PracticeDrills(TestCase):
     def run_audit(self, through=THROUGH, via=VIA):
         return audit(self.board,self.proofs,through,via,native=self.native)
 
+    def test_complete_via_at_end_of_file(self):
+        text = self.path.read_text(encoding="utf8")
+        self.path.write_text(text[:-1],encoding="utf8")
+        self.assertEqual(native_records(self.path),self.native)
+        for invalid in (text[:-2], text.replace("|\n","\n",1), text[:-1]+"{}"):
+            self.path.write_text(invalid,encoding="utf8")
+            with self.assertRaises(Refusal):
+                native_records(self.path)
+
     def test_absolute_reversed_slot_and_same_number(self):
         result = self.run_audit()
         self.assertEqual((result["pads"],result["total"],result["slot_horizontal"]),(2,3,1))

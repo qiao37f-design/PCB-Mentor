@@ -88,8 +88,11 @@ def native_records(epcb2):
                 kind = meta["type"]
                 if kind not in ("DOCHEAD","COMPONENT","VIA","PAD"):
                     continue
-                check(raw.endswith("|"), "原生记录不完整")
-                data = json.loads(raw[:-1],object_pairs_hook=_unique)
+                # 4.1.78 的最后一条 VIA 在文件尾可直接以 JSON 结束。
+                # 行内仍需分隔符，尾记录也必须能完整解析并绑定到回执。
+                check(raw.endswith("|") or not line.endswith("\n"), "原生记录不完整")
+                data = json.loads(raw.removesuffix("|"),object_pairs_hook=_unique)
+                check(isinstance(data,dict), "原生记录体无效")
                 if kind == "DOCHEAD":
                     active = data["docType"] == "PCB"
                     check(not (active and found), "原生 PCB 文档不唯一")

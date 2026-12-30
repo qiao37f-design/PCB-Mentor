@@ -15,6 +15,8 @@ from src.pcb.actions import MIL
 
 SAG = .0005
 ROUNDING = 1e-7
+# TPcbSinglePolygon 的近端自动闭合约为 0.1 mil。这里只接受远小于该区间的量化尾差。
+CLOSURE = .0002
 
 
 def _number(v):
@@ -76,7 +78,14 @@ def _polygon(raw):
         else:
             raise Refusal("未知或暂不支持的泪滴路径指令")
         check(len(pts) <= 1025, "泪滴顶点数超出上限")
-    check(len(pts) >= 4 and pts[0] == pts[-1], "路径未精确闭合")
+    check(len(pts) >= 4, "路径边数不足")
+    if pts[0] != pts[-1]:
+        residual = dist(pts[0], pts[-1])
+        # 最后一条短弧的端点扰动传播不超过残差。大圆弧不适用此界，留给人工核查。
+        check(residual <= CLOSURE and (op != "ARC" or abs(raw[-3]) <= 180),
+              "路径未闭合或尾弧误差不能确定")
+        pts[-1] = pts[0]
+        error += 2*residual
     error += ROUNDING
     edges = list(pairwise(pts))
     check(abs(sum(a[0]*b[1]-a[1]*b[0] for a, b in edges)) > ROUNDING, "轮廓面积退化")
@@ -167,8 +176,8 @@ def _rule(board):
     return mm
 
 
-def audit(board, path):
-    """逐对保留证据和间距区间。不读入 DRC 答案，不回传工程路径、设备或用户信息。"""
+def audit(board, path, *, compact=False):
+    """完整模式逐对保留区间。精简模式只省略包围盒已能严格证明安全的对。"""
     result = dict(scope="只复核泪滴与同层异网直线，未检查焊盘、过孔及其他图元",
                   error_scope="区间仅覆盖读数几何的弓高和浮点误差，不含编辑器导出或制造公差",
                   ok=False, status="unknown", records=0, active=0, deleted=[], pairs=0,
@@ -182,12 +191,19 @@ def audit(board, path):
         result.update(required_mm=mm, required_mil=need)
         layers = {v["id"] for v in board["layers"]}
         check(len(layers) == board["count"] and layers, "铜层信息不完整")
+        check(type(compact) is bool, "精简模式值必须明确")
+        bounds = {}
+        skipped = 0
         ids = set()
         for line in board["lines"]:
             check(type(line["id"]) is str and line["id"] and line["id"] not in ids and type(line["net"]) is str and line["net"]
                   and type(line["layer"]) is int and line["layer"] in layers and _number(line["width"]) and line["width"] > 0
                   and _point(*line["start"]) != _point(*line["end"]), "直线的网名、层、宽度或身份不明")
             ids.add(line["id"])
+            if compact:
+                x,y = line["start"]
+                u,v = line["end"]
+                bounds[line["id"]] = (min(x,u), min(y,v), max(x,u), max(y,v), line["width"]/2)
         refs_by_id = {x["id"]:x for x in board["lines"]+board.get("vias", [])+
                       [pad for c in board.get("components", []) for pad in c["pads"]]}
         check(result["active"] > 0, "未得到可核实的泪滴")
@@ -204,20 +220,38 @@ def audit(board, path):
                           and (k not in ids or refs_by_id[k]["layer"] == layer) for k in refs),
                       "泪滴引用与当前铜对象、网络或层不符")
                 points, error = _polygon(item["path"])
+                path_data = item["path"]
+                residual = 0. if path_data[0] == "CIRCLE" else dist(path_data[:2], path_data[-2:])
                 checks = []
+                separated = 0
+                if compact:
+                    xs, ys = zip(*points)
+                    left, bottom, right, top = min(xs), min(ys), max(xs), max(ys)
                 for line in board["lines"]:
                     if line["layer"] == layer and line["net"] != net:
+                        if compact:
+                            x,y,u,v,r = bounds[line["id"]]
+                            # 输入直线的包围盒按半线宽扩张，离散泪滴按弓高与舍入误差扩张。
+                            gap = max(x-right, left-u, y-top, bottom-v)
+                            if gap > need + error + r + ROUNDING:
+                                separated += 1
+                                continue
                         row = _distance(points, line, error, need)
                         checks.append(row)
                         if row["status"] != "pass":
                             target = "violations" if row["status"] == "violation" else "unknown"
                             result[target].append(dict(teardrop_id=ident, net=net, layer=layer, **row))
-                result["pairs"] += len(checks)
+                result["pairs"] += len(checks) + separated
+                skipped += separated
                 result["teardrops"].append(dict(id=ident, net=net, layer=layer, ticket=ticket, record=record,
-                    refs=refs, segments=len(points)-1, error_mil=error, checks=checks))
+                    refs=refs, closure_mil=residual, segments=len(points)-1, error_mil=error, checks=checks))
+                if compact:
+                    result["teardrops"][-1]["bounded_pairs"] = separated
             except (KeyError, ValueError, TypeError, ArithmeticError, IndexError, Refusal) as exc:
                 result["unknown"].append(dict(teardrop_id=ident, record=record,
                     reason=str(exc) if isinstance(exc, Refusal) else "无法确认路径或关联数据"))
+        if compact:
+            result["bounded_pairs"] = skipped
         check(result["pairs"] > 0, "没有可复核的同层异网直线对")
         result["status"] = "violation" if result["violations"] else "unknown" if result["unknown"] else "pass"
         result["ok"] = result["status"] == "pass"

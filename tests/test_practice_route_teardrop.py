@@ -45,6 +45,36 @@ class TeardropTests(TestCase):
         self.assertNotIn(str(self.file.parent), str(result))
         return result
 
+    def test_compact_proof_is_conservative(self):
+        b = board(track("far", 80), track("near", 11.9), track("border", 12), track("back", 3, layer=2))
+        whole = self.read(b, record(self.square))
+        compact = audit(b, self.file, compact=True)
+        for key in ("ok", "status", "violations", "unknown", "pairs", "active"):
+            self.assertEqual(whole[key], compact[key])
+        self.assertEqual(compact["bounded_pairs"], 1)
+        self.assertEqual(len(compact["teardrops"][0]["checks"]), 2)
+        self.assertEqual(audit(b, self.file, compact=1)["status"], "unknown")
+
+    def test_arc_margin_is_not_lost_to_preselection(self):
+        b = board(track("a", 16.9999), track("b", 17.00001), track("c", 21))
+        whole = self.read(b, record(["CIRCLE", 0, 0, 10]))
+        fast = audit(b, self.file, compact=True)
+        self.assertEqual(fast["pairs"], 3)
+        self.assertEqual(fast["bounded_pairs"], 1)
+        self.assertEqual(whole["unknown"], fast["unknown"])
+        self.assertEqual(whole["violations"], fast["violations"])
+
+    def test_only_quantized_ends_are_bounded(self):
+        model = board(track("near", 12.0001))
+        shape = self.square[:-1] + [-4.9999]
+        r = self.read(model, record(shape))
+        self.assertEqual(r["status"], "unknown")
+        self.assertAlmostEqual(r["teardrops"][0]["closure_mil"], .0001)
+        self.assertGreater(r["teardrops"][0]["error_mil"], .00019)
+        self.assertTrue(self.read(board(track("far", 40)), record(shape))["ok"])
+        self.assertEqual(self.read(model, record(self.square[:-1]+[-4.99]))["status"], "unknown")
+        self.assertEqual(self.read(model, record(self.square[:-1]+[-4.99]))["teardrops"], [])
+
     def test_signed_arc_and_interval(self):
         def semidisk(angle):
             return record([-10,0,"ARC",angle,10,0,"L",-10,0])

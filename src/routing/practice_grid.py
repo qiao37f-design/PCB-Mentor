@@ -45,7 +45,7 @@ def _write(*items):
 
 
 def _prepare(board, nets, pitch, selected, paths, follows, terminals,
-             obstacles, diameter, hole, budget):
+             obstacles, diameter, hole, budget, clock_margin_mil):
     field = Field(board, nets, None, obstacles)
     x0, y0, x1, y1 = field.frame
     wide, high = x1-x0, y1-y0
@@ -54,6 +54,7 @@ def _prepare(board, nets, pitch, selected, paths, follows, terminals,
           "网格分辨率或板图规模超限")
     check(type(budget) is int and 1 <= budget <= 12_000_000, "每网搜索预算无效")
     rule = field.rule
+    check(number(clock_margin_mil) and 0 <= clock_margin_mil <= 1000, "附加时钟净距无效")
     diameter = rule["diameter"] if diameter is None else diameter
     hole = rule["hole"] if hole is None else hole
     values = board["rule"]["via"]["viaSize"]["form"]
@@ -69,6 +70,7 @@ def _prepare(board, nets, pitch, selected, paths, follows, terminals,
     check(set(paths) <= set(order) and set(follows) <= set(order), "选层与引导只能用于所选网络")
     check(not any(v["locked"] and v["net"] in order for v in board["lines"]+board["vias"]),
           "所选网络已有锁定铜")
+    check(not clock_margin_mil or set(order)=={"XI","XO"}, "时钟余量仅能用于独立时钟预演")
     ids = {n:i+1 for i,n in enumerate(sorted(nets))}
     check(len(ids) <= 1024, "网格网络过多")
     table = pins(board)
@@ -91,7 +93,8 @@ def _prepare(board, nets, pitch, selected, paths, follows, terminals,
             a, b = (a[0], b[1]), (b[0], a[1])
         rows.append(_write(ids.get(obj.net, 0), mask(obj.layers), int(obj.rect), int(land),
                            a[0]-x0, y1-a[1], b[0]-x0, y1-b[1], obj.radius,
-                           gaps[cls, "Track"], gaps[cls, "Via"]))
+                           max(gaps[cls, "Track"], clock_margin_mil if obj.net not in ("XI","XO","GND") else 0.),
+                           gaps[cls, "Via"]))
 
     for item in field.original:
         add(field.cover.get(item.pin, item), kind(item), bool(item.pin or item.hole))
@@ -140,12 +143,12 @@ def _prepare(board, nets, pitch, selected, paths, follows, terminals,
 
 
 def prepare(board, nets, *, pitch=4, selected=None, paths=None, follows=None, terminals=None,
-            obstacles=(), diameter=None, hole=None, budget=1_000_000):
+            obstacles=(), diameter=None, hole=None, budget=1_000_000, clock_margin_mil=0.):
     """生成本地求解输入。临时禁区与已有铜线保持只读。"""
     try:
         return _prepare(board, nets, pitch, selected, {} if paths is None else paths,
                         {} if follows is None else follows, {} if terminals is None else terminals,
-                        obstacles, diameter, hole, budget)
+                        obstacles, diameter, hole, budget, clock_margin_mil)
     except (KeyError, TypeError, AttributeError, ValueError, ArithmeticError, IndexError) as exc:
         raise Refusal("网格边界、网络或求解参数不可核对") from exc
 

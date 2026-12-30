@@ -1,5 +1,11 @@
 # 正式测试记录
 
+## 2026-12-30　局部改版与模型复验
+
+`一键复验改版.cmd --no-pause` 返回 0。两家各四道题与历史首答一致。新增两项独立回归均通过。`py -3 -B -X utf8 -m unittest tests.test_local_change tests.test_module_loop tests.test_differential tests.test_compat_versions tests.test_practice_review tests.test_regression` 共 49 项通过。整套回归另记。
+
+两份 [STM32 真实回执](reports/agent_change/README.md) 分别对应装配预留与附加晶振余量。C1 移动 144 和 104 mil，两端引线分别缩短 7.3152 和 5.2832 mm，均为 9/9 网、原生 0 → 0。两次更改都在独立副本完成，保留原件。此处没有仿真或上电结论。
+
 ## 2026-12-30　预览 7
 
 | 环节 | 实测结果 |

@@ -3,7 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from scripts.compare_versions import compare, snapshot, verify_samples
+from scripts.compare_versions import ROOT, compare, compare_usb_upgrade, read, snapshot, verify_samples
 
 
 class CompareVersionsTest(unittest.TestCase):
@@ -25,6 +25,25 @@ class CompareVersionsTest(unittest.TestCase):
         for patch in ({"length": 15.961578}, {"over": 0}):
             changed = dict(self.original["reading"], **patch)
             self.assertEqual(compare(self.original, dict(self.original, reading=changed))["changed"], ["reading"])
+
+    def test_allow_only_registered_rules_and_their_exact_count(self):
+        rules = read(ROOT / "rules/engineering.json")
+        old = dict(self.original, knowledge=dict(rules=rules[:7]), **{"learn-demo":dict(rules=7)})
+        new = dict(self.original, knowledge=dict(rules=rules), **{"learn-demo":dict(rules=12)})
+        self.assertEqual(compare(old,new)["changed"], ["knowledge","learn-demo"])
+        result = compare_usb_upgrade(old,new)
+        self.assertEqual(result["raw_changed"], ["knowledge","learn-demo"])
+        self.assertEqual(result["changed"], [])
+        for idx in (0,-1):
+            bad = list(rules)
+            bad[idx] = dict(rules[idx], principle="篡改")
+            self.assertEqual(compare_usb_upgrade(old,dict(new,knowledge=dict(rules=bad)))["changed"], ["knowledge"])
+        for wrong in (13,12.0,False):
+            changed = dict(new, **{"learn-demo":dict(rules=wrong)})
+            self.assertEqual(compare_usb_upgrade(old,changed)["changed"], ["learn-demo"])
+        self.assertEqual(compare_usb_upgrade(old,dict(new, reading={}))["changed"], ["reading"])
+        with self.assertRaises(ValueError):
+            compare_usb_upgrade(new,new)
 
     def test_missing_case(self):
         self.assertEqual(compare(self.original, {"cli": self.original["cli"]})["changed"], ["reading"])

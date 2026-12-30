@@ -141,10 +141,30 @@ def compare(old, new):
     return dict(checked=len(old), added=added, changed=changed)
 
 
+def compare_usb_upgrade(old, new):
+    """保留原始差异，只允许在预览 7 后按登记次序追加五条 USB 课程规则。"""
+    strict = compare(old, new)
+    source = read(ROOT / "rules/engineering.json")
+    expected = ["CLK-8041","USB-AC-8041","USB-PAIR-8041","USB-COURSE","EDA-TEAR"]
+    baseline = ["NET-01","WIDTH-01","SILK-01","POWER-01","REF-01","DEC-01","XTAL-01"]
+    if ([row["id"] for row in source] != baseline + expected or
+            [row["id"] for row in old["knowledge"]["rules"]] != baseline or
+            type(old["learn-demo"]["rules"]) is not int or old["learn-demo"]["rules"] != len(baseline)):
+        raise ValueError("指定的升级对照仅限原七条及登记的五条规则")
+    prior = dict(old, knowledge=dict(old["knowledge"], rules=old["knowledge"]["rules"]+source[len(baseline):]),
+                 **{"learn-demo":dict(old["learn-demo"], rules=len(source))})
+    result = compare(prior, new)
+    result.update(raw_changed=strict["changed"], expected_rule_additions=expected)
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("baseline", type=Path, help="已核实可信的旧版源码目录，将执行其中的 Python")
-    base = parser.parse_args().baseline.resolve()
+    parser.add_argument("--expect-usb-rules", action="store_true",
+                        help="按预览 7 之后登记的五条 USB 课题知识及计数对照，保留原始差异")
+    args = parser.parse_args()
+    base = args.baseline.resolve()
     if base == ROOT or not (base / "mentor.py").is_file():
         parser.error("请指定另一份可信源码")
     try:
@@ -154,7 +174,8 @@ def main():
     (ROOT / "runs").mkdir(exist_ok=True)
     stage = Path(tempfile.mkdtemp(prefix="compat-", dir=ROOT / "runs"))
     print("本次独立目录", stage, flush=True)
-    result = compare(collect(base, stage / "old"), collect(ROOT, stage / "new"))
+    validator = compare_usb_upgrade if args.expect_usb_rules else compare
+    result = validator(collect(base, stage / "old"), collect(ROOT, stage / "new"))
     result.update(samples=samples, newline_only=line_endings)
     (stage / "summary.json").write_text(json.dumps(result, indent=2), encoding="utf8")
     print(result)

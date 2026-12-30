@@ -6,6 +6,16 @@
 
 [用户手册](docs/用户手册.md) · [离线复验](docs/离线复验.md) · [桌面操作](docs/桌面使用.md) · [架构](docs/架构.md) · [测试记录](TEST_REPORT.md) · [更新记录](CHANGELOG.md)
 
+## 用一句中文提出改版
+
+源码版面向 STM32 教学样板，模型选出应该移动的去耦电容，程序计算它能移动多远。遇到装配预留区、晶振保护边界或已锁定的器件会收紧范围或停止。需要 Python 3.12 或更高版本。双击 [一键复验改版.cmd](一键复验改版.cmd) 可在本地核对两家模型各四题和两次嘉立创实机回执，无需账号。命令行等价操作如下。
+
+```powershell
+py -3 -B -X utf8 scripts/replay_change.py --receipts
+```
+
+预期为装配限制 144 mil、锁定拒绝、模糊要求澄清及用户收紧至 85 mil。两次实际编辑用不同约束，分别缩短 7.3152 和 5.2832 mm。[同题回答、工程证据和新任务步骤](reports/agent_change/README.md) · [模块布局与四层课题](docs/模块布局与课程复核.md)。此入口比预览 7 桌面版更新。
+
 ## 免安装体验
 
 ![智绘 PCB 的双障碍补线记录。绿色是新增铜线，红色为规划禁行区](reports/wires/figures/wire-cross.png)
@@ -70,7 +80,7 @@ py -3 -B -X utf8 mentor.py --out runs/first revision --example fault
 | 单元测试与核心复算 | `py -3 -B -X utf8 scripts/accept.py` | `runs/verify-*/tests.txt` 和 `final/index.html`。Windows 也可双击 `验收.cmd`。 |
 | 完整离线复验 | `py -3 -B -X utf8 scripts/regression.py` | 另需能执行 `node`。按输出路径查看 `runs/regression-*/README.md` 和 `summary.json`。 |
 
-在 [测试记录](TEST_REPORT.md) 中分别查看参赛候选及后续各版本的结果。完整流程有 26 步，含单测、核心复算、原有 108 题、通道训练、144 题独立后测、5 组补线实测回放与体验页来源检查。另验 Windows 桌面、实机读写和[旧版兼容性](docs/版本兼容性.md)。自己运行时请检查本次退出码与 `summary.json`。
+在 [测试记录](TEST_REPORT.md) 中分别查看参赛候选及后续各版本的结果。完整流程有 28 步，含单测、核心复算、原有 108 题、通道训练、144 题独立后测、5 组补线实测回放与体验页来源检查，另核同题改版与实机回执。另验 Windows 桌面、实机读写和[旧版兼容性](docs/版本兼容性.md)。自己运行时请检查本次退出码与 `summary.json`。
 
 ## 构建 Windows 桌面程序
 

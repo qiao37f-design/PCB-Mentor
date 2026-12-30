@@ -4,6 +4,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import subprocess
+from tempfile import mkdtemp
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -86,16 +87,31 @@ def replay(base):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--out", type=Path, help="runs 下的新目录，默认自动建立")
+    parser.add_argument("--receipts", action="store_true", help="同时独立复核两次 STM32 实机改版证据")
     args=parser.parse_args()
     try:
         runs=ROOT/"runs"
         runs.mkdir(exist_ok=True)
-        out=args.out.absolute()
-        check(plain(out.parent).is_relative_to(plain(runs)) and out.name not in ("",".",".."), "使用 runs 下的新目录")
-        out.mkdir(exist_ok=False)
+        root=plain(runs)
+        if args.out is None:
+            out=Path(mkdtemp(prefix="change-",dir=root))
+        else:
+            out=args.out.absolute()
+            check(plain(out.parent).is_relative_to(root) and out.name not in ("",".",".."), "使用 runs 下的新目录")
+            out.mkdir(exist_ok=False)
+        print("本次只读复验",out,flush=True)
         r=replay(plain(out))
         print("同版主辅模型各 4 题与本机复算一致。额外在线调用 0 次，工程写入 0 次。",r["source"][:7])
+        print("装配预留区限制到 144 mil，锁定件拒绝，模糊请求先澄清，另一个任务限制到 85 mil。")
+        if args.receipts:
+            from scripts.verify_agent_receipts import audit
+            actual=audit()
+            save(out/"receipts.json",actual)
+            print("另核两次已保存的嘉立创实机回执，均为 9/9 网络连通，原生 DRC 0→0。")
+            for n,row in actual.items():
+                print(row["stopped_by"],"限制到",n,"mil，两端引线合计缩短",row["mm"],"mm。")
+            print("以上为两种任务边界。没有让两个模型各自操作编辑器。")
         return 0
     except (OSError,Refusal,KeyError,TypeError,ValueError,subprocess.SubprocessError) as err:
         print("复核停止",err,file=sys.stderr)

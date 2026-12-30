@@ -54,6 +54,8 @@ PLAN = (
     ("channels", "本地通道重训与逐题报告", ("scripts/train_hints.py", "--check", "--out", "{out}")),
     ("holdout", "独立 144 题双模式复算", ("scripts/holdout_channels.py", "--replay", "--detail")),
     ("demo", "双击体验页来源复核", ("scripts/demo_page.py", "--check")),
+    ("changes", "受控改版双模型同题回放", ("scripts/replay_change.py", "--out", "{out}")),
+    ("changed", "两次 STM32 局改重开回执", ("scripts/verify_agent_receipts.py",)),
 )
 LAB_FILES = {"pcb-lab.json", "results.json", "line.csv", "rf.csv", "supply.csv", "使用说明.txt", "index.html"}
 
@@ -412,7 +414,27 @@ def evidence(key, stage, log, old):
         return "144 题各按当前规则和辅助重算一轮，每种模式完成 120 题，24 道封死均拒绝"
     if key == "demo":
         return demo(log)
-    data = json.loads(log)
+    if key == "changes":
+        data = read(out/"summary.json")
+        require(data["source"] == read(ROOT/"reports/agent_change/answers.json")["commit"]
+                and data["edits"] == data["model_requests"] == 0
+                and set(data["results"]) == {"astra", "gemini"}, "缺少同版厂商记录或发生副作用")
+        for vendor, rows in data["results"].items():
+            require([v["key"] for v in rows] == ["t1","t2","t3","t4"] and
+                    [v["movement"] for v in rows] == [144,None,None,85] and
+                    [v["status"] for v in rows] == ["已预演","拒绝","澄清","已预演"],
+                    "约束、锁定或澄清结果异常")
+            for row in rows:
+                result = read(out/vendor/row["key"]/"result.json")
+                require(result["executed"] is False and result["status"] == row["status"], "回放状态不符")
+        return "两家各四题，历史首答一致，未写入"
+    data = json.loads(log, object_pairs_hook=strict)
+    if key == "changed":
+        from scripts.verify_agent_receipts import audit
+        require(canonical(data) == canonical(audit()) and set(data) == {"104","144"} and
+                all(r["connected"] == [9,9] and r["drc"] == [0,0] for r in data.values()),
+                "两次独立实机回执复算不符")
+        return "两次均 9/9，原生 0→0，分别缩短 7.3152 和 5.2832 mm"
     if key == "revisions":
         require(set(data) == {"move", "part", "fault", "copper", "open"}
                 and data["open"]["verdict"] == "stop", "缺少改版样板或未检出反向断线")

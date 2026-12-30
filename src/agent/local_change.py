@@ -52,6 +52,26 @@ def inputs(source=None, locked=False):
     return d["board"],d["spec"],d["bodies"],d["contours"],d["disk"]["reopened"]
 
 
+def request_caps(request):
+    """只解析明确标注的上限。小数 mil 或无法解释的数量要求重述。"""
+    from decimal import Decimal
+    import unicodedata
+    message = unicodedata.normalize("NFKC",request)
+    prefix = r"(?:最多|不超过|上限|不大于|至多|最大(?:移动距离|位移|距离)?|不得超过|不能超过|<=|≤)"
+    action = r"(?:向上|向下|向左|向右)?(?:移动|平移|挪动|位移|挪|移)?(?:距离)?(?:为|是)?"
+    quantity = r"([+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+))\s*(mil(?:s)?|mm|毫米|密耳)(?![A-Za-z0-9])"
+    caps = []
+    for match in re.finditer(prefix+r"\s*"+action+r"\s*[:=]?\s*"+quantity, message, re.I | re.ASCII):
+        value, unit = match.groups()
+        check(not value.startswith(("+","-")) and len(value)<=16, "位移上限需为非负的明确数值")
+        if unit.lower() in ("mm","毫米"):
+            caps.append(int(Decimal(value)/Decimal("0.0254")))
+        else:
+            check(value.isdigit(),"中文位移上限需明确为整数 mil")
+            caps.append(int(value))
+    return caps
+
+
 def task(request, cap, board, spec, bodies, margin, reserved):
     check(type(request) is str and 0<len(request.strip())<=500 and request.isprintable(),
           "请输入一行清晰的中文局部改版要求")
@@ -66,12 +86,10 @@ def task(request, cap, board, spec, bodies, margin, reserved):
     lock=sorted(k for k,item in members.items() if item["locked"])
     check(set(lock)-set(guard["protected"]) <= set(measured), "存在未识别的锁定对象")
     guard["protected"]=sorted(set(guard["protected"])|set(lock))
-    # 用户自然语言中的单个显式移动上限只能收紧操作者的许可。
-    stated=re.findall(r"(?:最多|不超过|上限(?:为)?|不大于|至多)\s*([0-9]+(?:\.[0-9]+)?)\s*mil\b",
-                      request,flags=re.IGNORECASE|re.ASCII)
-    check(all(x.isdigit() for x in stated),"中文位移上限需明确为整数 mil")
+    # 采用十进制做单位换算，取不超出用户文字上限的整数 mil。提案不能补授缺失的操作权限。
+    stated = request_caps(request)
     if cap is not None and stated:
-        cap=min(cap,*map(int,stated))
+        cap=min(cap,*stated)
     return dict(request=request, scope="仅本项目 STM32 教学板的实测最长去耦支路，电源与地末段必须都缩短",
                 cap_mil=cap, branches=records, keep=guard["protected"], nets=["GND","VDD33"],guard=guard)
 

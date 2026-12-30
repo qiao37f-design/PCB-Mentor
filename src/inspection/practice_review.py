@@ -5,7 +5,11 @@ from src.eda.client import check, load, manifest, plain, save
 from src.eda.flow import check_parts
 from src.geometry.contact import connectivity
 from src.inspection.practice_clock import audit as clock
-from src.inspection.practice_pairs import measure_pairs
+from src.inspection.practice_pairs import hub_pairs, measure_pairs
+from src.inspection.practice_drills import native_records
+from src.inspection.practice_layers import protected_view
+from src.inspection.differential import inspect as check_spacing, match_drc
+from src.routing.practice_precision import bind_native
 from src.inspection.practice_usb import audit as usb
 from src.learning.store import database, propose, topics
 from src.pcb.actions import MIL, xy
@@ -94,7 +98,28 @@ def power(board, intent):
                         "VBUS 钳位不能证明数据线受保护，未评估动态钳位电压和静电抗扰度。"])
 
 
-def inspect(stage, *, parasitic_pf=None):
+def spacing_review(board, spec, *, reference=None):
+    """分段组来自已检查的芯片与接口顺序。无声明时可用另一稿的规则作预警。"""
+    if not board.get("pairs") and reference is None:
+        return None
+    declarations = []
+    for pair in hub_pairs(spec):
+        for p, m in zip(pair["positive"], pair["negative"], strict=True):
+            check(p[0].endswith("P") and m[0] == p[0][:-1]+"M", "发送或接收差分极性不符")
+            declarations.append(dict(name="PM_"+p[0][:-1], positiveNet=p[0], negativeNet=m[0]))
+    check(len(declarations)==20, "差分子组不完整")
+    if board.get("pairs"):
+        check(reference is None and board.get("pair_cfg"), "已声明的差分组须使用本次现场规则")
+        raw = board["pair_cfg"]
+    else:
+        raw = reference
+    result = check_spacing(board, {"Physics":{"Differential Pair":raw}}, declared=declarations)
+    if result["native"]:
+        match_drc(board, result)
+    return result
+
+
+def inspect(stage, *, parasitic_pf=None, layout=None, comparison=None):
     """输入为封存或另建的只读走线阶段目录，复核时不启动 EDA。"""
     root = plain(stage)
     indexes = list(plain(root/"design").rglob("*.eprj3"))
@@ -104,22 +129,37 @@ def inspect(stage, *, parasitic_pf=None):
     expected = load(plain(root/"design-hashes.json"))
     check(manifest(index.parent) == expected["saved"] == expected["reopened"], "保存重开后文件已变化")
     spec, sch, board = (load(plain(root/f)) for f in ("intent.json","re-sch.json","re-pcb.json"))
-    check(not board["fills"] and not board["poured"] and not board["pours"],
-          "此入口只接受含走线的阶段，新增接地参考须按实测铜区另验")
+    details = None
+    has_regions = bool(board["fills"] or board["keepouts"])
+    if has_regions:
+        check(layout and board.get("pairs"), "有地铜的课题需要模块外形、原生禁区和差分组")
+        documents = list(index.parent.rglob("*.epcb2"))
+        check(len(documents)==1, "需核实单板原生孔径")
+        board, diffs = bind_native(board, native_records(documents[0])["VIA"])
     check_parts(spec, board)
     check(all(r["ok"] for r in verify_schematic(spec, sch).values()), "原理图与意图不符")
     nets = normal(spec["nets"])
     check(parse_pads(board["pads"]) == nets, "PCB 网表与原理图不符")
     proofs = proofs_for(board, index)
     real = adapt(board, sch, nets, proofs=proofs)
-    field = Field(real["board"], real["nets"], None, ())
+    clock_view = board
+    if has_regions:
+        view = protected_view(real, layout["outlines"], margin_mil=layout["clock_margin_mil"],
+                              neck_mil=layout["neck_mil"])
+        field = Field(view["board"], real["nets"], None, ())
+        details = dict(guard=view["guard"], ground=view["reference"], regions=len(board["keepouts"]),
+                       via_corrections=len({v["id"] for v in diffs}))
+        clock_view = dict(board, fills=[], keepouts=[])
+    else:
+        field = Field(real["board"], real["nets"], None, ())
     state = connectivity(real["board"], real["nets"])
     check(state["ok"] and not sch["drc"] and board["drc"]["pass"] and not board["drc"]["issues"],
           "先解决原生违规、短路、未连或未知图元")
     t = tears(board,index.parent,compact=True)
     n = neighbors(board,index.parent)
     check(t["ok"] and n["ok"], "泪滴边距有冲突或尚未证实")
-    oscillator = clock(spec, sch, board, parasitic_pf=parasitic_pf)
+    oscillator = clock(spec, sch, clock_view, parasitic_pf=parasitic_pf)
+    spacing = spacing_review(board, spec, reference=comparison)
     pairs = measure_pairs(sch, board, spec)
     link = usb(board, sch, spec, pairs)
     check(link["summary"]["full_set"], "信号组不完整")
@@ -137,6 +177,7 @@ def inspect(stage, *, parasitic_pf=None):
                             connected=state["matched"],total=state["total"],drc=0,tears=t["active"],
                             interaction_count=t["pairs"]+n["pairs"]),
                 clock=oscillator, differential=pairs, link=link, power=ports, rules=rules,
+                spacing=spacing, protected=details,
                 placement=dict(mean_cap_to_connector_mm=round(fsum(lengths)/len(lengths),6),
                                max_return_gap_mm=round(max(known),6) if known else None,
                                return_unknown=len(holes)-len(known)),
@@ -155,6 +196,12 @@ def proposals(report):
         "USB-COURSE":f"需复核 VBUS 保护的端口数为 {len(report['power']['missing'])}。数据静电与供电能力另验。",
         "EDA-TEAR":f"实读 {native['tears']} 个有效泪滴，核对 {native['interaction_count']} 对。原生回读仍须独立检查。",
     }
+    spacing = report.get("spacing")
+    if spacing:
+        role = "原生分组复核" if spacing["native"] else "借用同题规则的预检"
+        notes["USB-PAIR-8041"] += f" {role}发现 {spacing['issues']} 处同对线距不足。"
+    else:
+        notes["USB-PAIR-8041"] += " 本稿缺少差分间距专项复核。"
     return [dict(name=k,scope=scope,kind="工程知识",note=v,options={},
                  evidence=report["rules"][k]["source"]) for k,v in notes.items()]
 

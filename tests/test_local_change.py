@@ -42,6 +42,21 @@ class ChangeTests(TestCase):
         with self.assertRaises(Refusal):
             accept(self.data(cap=100),answer(d))
 
+    def test_written_limits_cannot_increase_permission(self):
+        def given(text,cap=200):
+            return task(text,cap,self.b,self.spec,self.hulls,14,[])
+        for text,want in (("最多移动 90 mil",90),("平移上限为 2.54 毫米",100),
+                          ("最多 2.53 mm，移动距离≤80密耳",80),("最大位移５０ｍｉｌ",50),
+                          ("位移 <= 100 mils",100),("移动不超过 0.01 mm",0)):
+            data=given(text)
+            self.assertEqual(data["cap_mil"],want)
+            with self.assertRaises(Refusal):
+                accept(data,answer(data,limit_mil=want+1))
+        self.assertIsNone(given("最多平移 2.54mm",None)["cap_mil"])
+        for invalid in ("最多移动 3.5 mil","移动上限为 -20 mil"):
+            with self.assertRaises(Refusal):
+                given(invalid)
+
     def test_full_sweep_and_reopened_geometry(self):
         old=deepcopy(self.b)
         p=self.plan(self.data(regions=[BOX]))
